@@ -15,8 +15,9 @@
     <div>
         <x-input-label for="account" :value="__('Smart Finance Account')" />
         <x-select id="account" name="account" class="mt-1 block w-full" required>
+            <option value="">{{ __('Select an account') }}</option>
             @foreach (\App\Models\Expense::ACCOUNTS as $value => $label)
-                <option value="{{ $value }}" @selected(old('account', $expense?->account ?? 'operating') === $value)>{{ __($label) }}</option>
+                <option value="{{ $value }}" @selected(old('account', $expense?->account) === $value)>{{ __($label) }}</option>
             @endforeach
         </x-select>
         <x-input-error class="mt-2" :messages="$errors->get('account')" />
