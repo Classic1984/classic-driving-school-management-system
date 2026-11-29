@@ -1,0 +1,187 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\CorporatePayment;
+use App\Models\Expense;
+use App\Models\Payment;
+use App\Models\SmartAllocationSetting;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
+use Illuminate\Validation\ValidationException;
+
+/**
+ * Splits every confirmed payment the school receives across the four
+ * Smart Finance accounts (Business Operating, Savings, Projects,
+ * Personal) by whatever percentages the Director has configured, and
+ * tracks each account's running balance against what's actually been
+ * spent from it. Nothing here is a separate system of record - like
+ * GeneralLedgerService, every figure is derived from Payments,
+ * CorporatePayments and Expenses that already exist; a reversed/refunded
+ * Payment already drops out of its source query, so it automatically
+ * stops contributing to any balance here too.
+ */
+class SmartFinanceService
+{
+    /**
+     * The given amount split across the four accounts, using whichever
+     * setting was actually in effect on the given date - never today's
+     * setting, so a later percentage change never reaches back and
+     * silently recalculates how an old payment was allocated.
+     *
+     * @return array<string, float>
+     */
+    public static function allocationForAmount(float $amount, Carbon|string $date): array
+    {
+        $setting = SmartAllocationSetting::effectiveOn($date);
+
+        $allocation = [];
+
+        foreach (array_keys(Expense::ACCOUNTS) as $account) {
+            $allocation[$account] = $setting === null ? 0.0 : round($amount * $setting->percentageFor($account) / 100, 2);
+        }
+
+        return $allocation;
+    }
+
+    /**
+     * Each account's running position: everything ever allocated to it
+     * minus everything ever spent from it. An income-category expense
+     * (e.g. an investment/saving return) tops the account back up
+     * instead of drawing it down - the same debit/credit reversal
+     * GeneralLedgerService::expenseEntry() applies.
+     *
+     * @return array<string, array{allocated: float, spent: float, available: float}>
+     */
+    public static function balances(): array
+    {
+        $allocated = array_fill_keys(array_keys(Expense::ACCOUNTS), 0.0);
+
+        foreach (self::eligibleIncome() as $income) {
+            foreach (self::allocationForAmount($income['amount'], $income['date']) as $account => $amount) {
+                $allocated[$account] += $amount;
+            }
+        }
+
+        $spent = array_fill_keys(array_keys(Expense::ACCOUNTS), 0.0);
+
+        Expense::paid()
+            ->whereNotNull('account')
+            ->get(['account', 'amount', 'category'])
+            ->each(function (Expense $expense) use (&$spent) {
+                $signedAmount = $expense->isIncome() ? -(float) $expense->amount : (float) $expense->amount;
+                $spent[$expense->account] = ($spent[$expense->account] ?? 0.0) + $signedAmount;
+            });
+
+        $balances = [];
+
+        foreach (array_keys(Expense::ACCOUNTS) as $account) {
+            $balances[$account] = [
+                'allocated' => round($allocated[$account], 2),
+                'spent' => round($spent[$account], 2),
+                'available' => round($allocated[$account] - $spent[$account], 2),
+            ];
+        }
+
+        return $balances;
+    }
+
+    /**
+     * How much is currently available to spend from the given account -
+     * what an expense's amount is checked against before it's allowed to
+     * actually be paid (see ExpenseController::store() and
+     * ExpenseApprovalController::pay()).
+     */
+    public static function available(string $account): float
+    {
+        return self::balances()[$account]['available'] ?? 0.0;
+    }
+
+    /**
+     * The spending guard: rejects an expense amount that would overdraw
+     * its account, the same way a normal validation failure would. Only
+     * call this for an actual outflow - never for an income-category
+     * expense (a return/top-up can't overdraw anything).
+     *
+     * A no-op until a Director has actually configured allocation
+     * percentages at least once - Smart Finance ships dormant, it must
+     * never start blocking every expense in a school that hasn't opted
+     * into it yet.
+     *
+     * @throws ValidationException
+     */
+    public static function assertCanAfford(string $account, float $amount): void
+    {
+        if (SmartAllocationSetting::current() === null) {
+            return;
+        }
+
+        $available = self::available($account);
+
+        if ($amount > $available) {
+            $accountLabel = Expense::ACCOUNTS[$account] ?? $account;
+
+            throw ValidationException::withMessages([
+                'amount' => "This would exceed the {$accountLabel} account's available balance (₦".number_format($available, 2).' available).',
+            ]);
+        }
+    }
+
+    /**
+     * A combined, chronological transaction history for one account -
+     * every allocation it received from income, and every expense paid
+     * from it - for that account's own drill-down view.
+     *
+     * @return Collection<int, array{date: Carbon, type: string, description: string, amount: float, person: string|null}>
+     */
+    public static function transactionsFor(string $account): Collection
+    {
+        $allocationRows = self::eligibleIncome()
+            ->map(function (array $income) use ($account) {
+                $amount = self::allocationForAmount($income['amount'], $income['date'])[$account] ?? 0.0;
+
+                return $amount == 0.0 ? null : [
+                    'date' => $income['date'],
+                    'type' => 'allocation',
+                    'description' => 'Allocated from income received',
+                    'amount' => $amount,
+                    'person' => null,
+                ];
+            })
+            ->filter()
+            ->values();
+
+        $expenseRows = Expense::paid()
+            ->where('account', $account)
+            ->with(['resolvedBy', 'requestedBy'])
+            ->get()
+            ->map(fn (Expense $expense) => [
+                'date' => $expense->expense_date,
+                'type' => $expense->isIncome() ? 'return' : 'expense',
+                'description' => Expense::CATEGORIES[$expense->category] ?? $expense->category,
+                'amount' => $expense->isIncome() ? (float) $expense->amount : -(float) $expense->amount,
+                'person' => $expense->resolvedBy?->name ?? $expense->requestedBy?->name,
+            ]);
+
+        return $allocationRows->concat($expenseRows)->sortBy('date')->values();
+    }
+
+    /**
+     * Every paid student Payment and every CorporatePayment - the two
+     * income streams Smart Finance allocates across the four accounts.
+     *
+     * @return Collection<int, array{amount: float, date: Carbon}>
+     */
+    protected static function eligibleIncome(): Collection
+    {
+        $payments = Payment::where('status', 'paid')
+            ->get(['amount', 'payment_date'])
+            ->map(fn (Payment $payment) => ['amount' => (float) $payment->amount, 'date' => $payment->payment_date]);
+
+        $corporatePayments = CorporatePayment::query()
+            ->get(['amount', 'payment_date'])
+            ->map(fn (CorporatePayment $payment) => ['amount' => (float) $payment->amount, 'date' => $payment->payment_date]);
+
+        return $payments->concat($corporatePayments);
+    }
+}

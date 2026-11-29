@@ -26,6 +26,7 @@ class UpdateExpenseRequest extends FormRequest
     {
         return [
             'category' => ['required', Rule::in(array_keys(Expense::CATEGORIES))],
+            'account' => ['nullable', Rule::in(array_keys(Expense::ACCOUNTS))],
             'amount' => ['required', 'numeric', 'min:0.01'],
             'expense_date' => ['required', 'date'],
             'description' => ['nullable', 'string'],
