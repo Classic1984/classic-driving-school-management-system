@@ -6,6 +6,7 @@ use App\Models\CorporateInvoice;
 use App\Models\CorporatePayment;
 use App\Models\Expense;
 use App\Models\Payment;
+use App\Models\SmartAccountTransfer;
 use App\Models\SmartAllocationSetting;
 use App\Models\User;
 use App\Services\SmartFinanceService;
@@ -321,5 +322,91 @@ class SmartFinanceTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('Fuel');
+    }
+
+    // --- Transfers --------------------------------------------------
+
+    public function test_a_director_can_transfer_money_between_accounts(): void
+    {
+        $this->setAllocation();
+        $director = User::factory()->director()->create();
+        Payment::factory()->create(['amount' => 100000, 'payment_date' => now()->toDateString(), 'status' => 'paid']);
+        // Savings available: ₦20,000.
+
+        $this->actingAs($director)->post(route('smart-finance.transfer.store'), [
+            'from_account' => 'savings',
+            'to_account' => 'operating',
+            'amount' => 5000,
+            'reason' => 'Covering fuel shortfall',
+        ])->assertRedirect(route('smart-finance.index'));
+
+        $this->assertDatabaseHas('smart_account_transfers', [
+            'from_account' => 'savings',
+            'to_account' => 'operating',
+            'amount' => 5000,
+            'reason' => 'Covering fuel shortfall',
+            'created_by' => $director->id,
+        ]);
+
+        $balances = SmartFinanceService::balances();
+        $this->assertSame(15000.0, $balances['savings']['available']);
+        $this->assertSame(45000.0, $balances['operating']['available']);
+    }
+
+    public function test_a_transfer_is_blocked_if_the_source_account_cannot_afford_it(): void
+    {
+        $this->setAllocation();
+        $director = User::factory()->director()->create();
+        Payment::factory()->create(['amount' => 100000, 'payment_date' => now()->toDateString(), 'status' => 'paid']);
+        // Savings available: ₦20,000.
+
+        $this->actingAs($director)->post(route('smart-finance.transfer.store'), [
+            'from_account' => 'savings',
+            'to_account' => 'operating',
+            'amount' => 25000,
+        ])->assertSessionHasErrors('amount');
+
+        $this->assertDatabaseCount('smart_account_transfers', 0);
+    }
+
+    public function test_a_transfer_cannot_target_the_same_account_it_came_from(): void
+    {
+        $director = User::factory()->director()->create();
+
+        $this->actingAs($director)->post(route('smart-finance.transfer.store'), [
+            'from_account' => 'operating',
+            'to_account' => 'operating',
+            'amount' => 1000,
+        ])->assertSessionHasErrors('to_account');
+    }
+
+    public function test_non_directors_cannot_record_a_transfer(): void
+    {
+        $accountant = User::factory()->accountant()->create();
+
+        $this->actingAs($accountant)->get(route('smart-finance.transfer.create'))->assertForbidden();
+        $this->actingAs($accountant)->post(route('smart-finance.transfer.store'), [
+            'from_account' => 'savings',
+            'to_account' => 'operating',
+            'amount' => 1000,
+        ])->assertForbidden();
+    }
+
+    public function test_a_transfer_shows_up_in_both_accounts_transaction_history(): void
+    {
+        $director = User::factory()->director()->create();
+        SmartAccountTransfer::factory()->create([
+            'from_account' => 'savings',
+            'to_account' => 'operating',
+            'amount' => 7500,
+            'reason' => 'Fuel shortfall',
+            'created_by' => $director->id,
+        ]);
+
+        $fromHistory = SmartFinanceService::transactionsFor('savings');
+        $toHistory = SmartFinanceService::transactionsFor('operating');
+
+        $this->assertTrue($fromHistory->contains(fn (array $row) => $row['type'] === 'transfer' && $row['amount'] === -7500.0));
+        $this->assertTrue($toHistory->contains(fn (array $row) => $row['type'] === 'transfer' && $row['amount'] === 7500.0));
     }
 }

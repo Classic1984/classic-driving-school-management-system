@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\CorporatePayment;
 use App\Models\Expense;
 use App\Models\Payment;
+use App\Models\SmartAccountTransfer;
 use App\Models\SmartAllocationSetting;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -49,7 +50,11 @@ class SmartFinanceService
      * minus everything ever spent from it. An income-category expense
      * (e.g. an investment/saving return) tops the account back up
      * instead of drawing it down - the same debit/credit reversal
-     * GeneralLedgerService::expenseEntry() applies.
+     * GeneralLedgerService::expenseEntry() applies. A Director's transfer
+     * between accounts (see SmartAccountTransfer) reduces the source
+     * account the same way an expense would, and tops up the destination
+     * the same way a return would - it's an internal reassignment, not
+     * new income or a new outflow.
      *
      * @return array<string, array{allocated: float, spent: float, available: float}>
      */
@@ -71,6 +76,12 @@ class SmartFinanceService
             ->each(function (Expense $expense) use (&$spent) {
                 $signedAmount = $expense->isIncome() ? -(float) $expense->amount : (float) $expense->amount;
                 $spent[$expense->account] = ($spent[$expense->account] ?? 0.0) + $signedAmount;
+            });
+
+        SmartAccountTransfer::all(['from_account', 'to_account', 'amount'])
+            ->each(function (SmartAccountTransfer $transfer) use (&$spent) {
+                $spent[$transfer->from_account] = ($spent[$transfer->from_account] ?? 0.0) + (float) $transfer->amount;
+                $spent[$transfer->to_account] = ($spent[$transfer->to_account] ?? 0.0) - (float) $transfer->amount;
             });
 
         $balances = [];
@@ -163,7 +174,25 @@ class SmartFinanceService
                 'person' => $expense->resolvedBy?->name ?? $expense->requestedBy?->name,
             ]);
 
-        return $allocationRows->concat($expenseRows)->sortBy('date')->values();
+        $transferRows = SmartAccountTransfer::where('from_account', $account)
+            ->orWhere('to_account', $account)
+            ->with('createdBy')
+            ->get()
+            ->map(function (SmartAccountTransfer $transfer) use ($account) {
+                $isOutgoing = $transfer->from_account === $account;
+                $otherAccount = Expense::ACCOUNTS[$isOutgoing ? $transfer->to_account : $transfer->from_account]
+                    ?? ($isOutgoing ? $transfer->to_account : $transfer->from_account);
+
+                return [
+                    'date' => $transfer->created_at,
+                    'type' => 'transfer',
+                    'description' => ($isOutgoing ? 'Transfer to ' : 'Transfer from ').$otherAccount.($transfer->reason ? " ({$transfer->reason})" : ''),
+                    'amount' => $isOutgoing ? -(float) $transfer->amount : (float) $transfer->amount,
+                    'person' => $transfer->createdBy?->name,
+                ];
+            });
+
+        return $allocationRows->concat($expenseRows)->concat($transferRows)->sortBy('date')->values();
     }
 
     /**
