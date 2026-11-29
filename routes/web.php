@@ -52,6 +52,7 @@ use App\Http\Controllers\ReminderController;
 use App\Http\Controllers\ServiceApplicationController;
 use App\Http\Controllers\ServiceCompletionReportController;
 use App\Http\Controllers\ServiceController;
+use App\Http\Controllers\SmartAccountTransferController;
 use App\Http\Controllers\SmartAllocationSettingController;
 use App\Http\Controllers\SmartFinanceController;
 use App\Http\Controllers\StudentAccessController;
@@ -195,6 +196,8 @@ Route::middleware(['auth', 'not-instructor', 'not-student'])->group(function () 
         Route::patch('expenses/{expense}/approve', [ExpenseApprovalController::class, 'approve'])->name('expenses.approve');
         Route::get('smart-finance/settings', [SmartAllocationSettingController::class, 'edit'])->name('smart-finance.settings.edit');
         Route::post('smart-finance/settings', [SmartAllocationSettingController::class, 'store'])->name('smart-finance.settings.store');
+        Route::get('smart-finance/transfer', [SmartAccountTransferController::class, 'create'])->name('smart-finance.transfer.create');
+        Route::post('smart-finance/transfer', [SmartAccountTransferController::class, 'store'])->name('smart-finance.transfer.store');
         Route::patch('expenses/{expense}/reject', [ExpenseApprovalController::class, 'reject'])->name('expenses.reject');
         Route::get('finance', [FinanceController::class, 'summary'])->name('finance.summary');
         Route::get('finance/export', [FinanceController::class, 'export'])->name('finance.export');
