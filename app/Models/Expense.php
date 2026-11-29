@@ -77,6 +77,19 @@ class Expense extends Model
     public const INCOME_CATEGORIES = ['investment_return'];
 
     /**
+     * The four Smart Finance accounts every expense draws from (or, for
+     * an income category, tops back up) - see SmartFinanceService.
+     *
+     * @var array<string, string>
+     */
+    public const ACCOUNTS = [
+        'operating' => 'Business Operating',
+        'savings' => 'Savings',
+        'projects' => 'Projects',
+        'personal' => 'Personal',
+    ];
+
+    /**
      * Whether this entry is money coming back in (an investment/saving
      * return) rather than an outflow.
      */
@@ -92,6 +105,7 @@ class Expense extends Model
      */
     protected $fillable = [
         'category',
+        'account',
         'amount',
         'expense_date',
         'description',

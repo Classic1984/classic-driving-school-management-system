@@ -6,6 +6,7 @@ use App\Models\ActivityLog;
 use App\Models\Expense;
 use App\Notifications\ExpenseApprovedNotification;
 use App\Notifications\ExpenseRejectedNotification;
+use App\Services\SmartFinanceService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Redirect;
@@ -72,6 +73,14 @@ class ExpenseApprovalController extends Controller
     public function pay(Expense $expense): RedirectResponse
     {
         abort_unless($expense->isApproved(), 404);
+
+        // This is the moment the money actually leaves its account, so
+        // this is where Smart Finance has to check it can actually
+        // afford it - approving a request only cleared it to be paid,
+        // it never checked the balance (see approve() above).
+        if (! $expense->isIncome() && $expense->account !== null) {
+            SmartFinanceService::assertCanAfford($expense->account, (float) $expense->amount);
+        }
 
         $expense->update([
             'status' => 'paid',

@@ -52,6 +52,8 @@ use App\Http\Controllers\ReminderController;
 use App\Http\Controllers\ServiceApplicationController;
 use App\Http\Controllers\ServiceCompletionReportController;
 use App\Http\Controllers\ServiceController;
+use App\Http\Controllers\SmartAllocationSettingController;
+use App\Http\Controllers\SmartFinanceController;
 use App\Http\Controllers\StudentAccessController;
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\StudentCorrectionRequestController;
@@ -65,6 +67,7 @@ use App\Http\Controllers\TrainingProgressController;
 use App\Http\Controllers\TrainingReportController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\VehicleController;
+use App\Models\Expense;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -177,11 +180,21 @@ Route::middleware(['auth', 'not-instructor', 'not-student'])->group(function () 
         Route::get('expenses/last-updated', [ExpenseController::class, 'lastUpdated'])->name('expenses.last-updated');
         Route::resource('expenses', ExpenseController::class)->only(['index', 'create', 'store', 'show']);
         Route::patch('expenses/{expense}/pay', [ExpenseApprovalController::class, 'pay'])->name('expenses.pay');
+
+        // Smart Finance's four account balances are viewable by the same
+        // roles that can already see expense totals; only the allocation
+        // percentages themselves (below, Director-only) control anything.
+        Route::get('smart-finance', [SmartFinanceController::class, 'index'])->name('smart-finance.index');
+        Route::get('smart-finance/{account}', [SmartFinanceController::class, 'show'])
+            ->whereIn('account', array_keys(Expense::ACCOUNTS))
+            ->name('smart-finance.show');
     });
 
     Route::middleware('director')->group(function () {
         Route::resource('expenses', ExpenseController::class)->only(['edit', 'update', 'destroy']);
         Route::patch('expenses/{expense}/approve', [ExpenseApprovalController::class, 'approve'])->name('expenses.approve');
+        Route::get('smart-finance/settings', [SmartAllocationSettingController::class, 'edit'])->name('smart-finance.settings.edit');
+        Route::post('smart-finance/settings', [SmartAllocationSettingController::class, 'store'])->name('smart-finance.settings.store');
         Route::patch('expenses/{expense}/reject', [ExpenseApprovalController::class, 'reject'])->name('expenses.reject');
         Route::get('finance', [FinanceController::class, 'summary'])->name('finance.summary');
         Route::get('finance/export', [FinanceController::class, 'export'])->name('finance.export');

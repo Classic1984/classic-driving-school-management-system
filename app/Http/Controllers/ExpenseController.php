@@ -8,6 +8,7 @@ use App\Models\ActivityLog;
 use App\Models\Expense;
 use App\Models\User;
 use App\Notifications\ExpenseRequestedNotification;
+use App\Services\SmartFinanceService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -96,6 +97,7 @@ class ExpenseController extends Controller
     {
         $data = $request->validated();
         unset($data['receipt_photo']);
+        $data['account'] ??= 'operating';
 
         if ($request->hasFile('receipt_photo')) {
             $data['receipt_photo_path'] = $request->file('receipt_photo')->store('expense-receipts', 'public');
@@ -105,6 +107,15 @@ class ExpenseController extends Controller
             $data['requested_by'] = $request->user()->id;
             $data['status'] = 'pending';
         } else {
+            // A Director's own entry skips approval and is immediately a
+            // real outflow (see Expense::STATUSES) - Smart Finance has to
+            // check the account can actually afford it right here, since
+            // there's no later "mark paid" step where this would
+            // otherwise be caught (compare ExpenseApprovalController::pay()).
+            if (! in_array($data['category'], Expense::INCOME_CATEGORIES, true)) {
+                SmartFinanceService::assertCanAfford($data['account'], (float) $data['amount']);
+            }
+
             $data['status'] = 'paid';
             $data['paid_at'] = now();
         }

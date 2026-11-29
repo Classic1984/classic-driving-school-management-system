@@ -58,6 +58,11 @@
         <x-responsive-nav-link :href="auth()->user()->isDirector() ? route('payments.index') : route('payments.record.create')" :active="request()->routeIs('payments.*')">
             {{ __('Payments') }}
         </x-responsive-nav-link>
+        @if (auth()->user()->isDirector() || auth()->user()->isAccountant())
+            <x-responsive-nav-link :href="route('smart-finance.index')" :active="request()->routeIs('smart-finance.*')">
+                {{ __('Smart Finance') }}
+            </x-responsive-nav-link>
+        @endif
         @if (auth()->user()->isDirector())
             <x-responsive-nav-link :href="route('finance.summary')" :active="request()->routeIs('finance.*') || (request()->routeIs('expenses.*') && request()->query('category') !== 'investment_return')">
                 {{ __('Financial Reports') }}

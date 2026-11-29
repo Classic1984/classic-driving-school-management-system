@@ -24,7 +24,11 @@ cmds = ["npm ci", "npm run build"]
 # so a database that predates one of them would otherwise leave that page
 # looking broken with no indication why; app:ensure-service-catalog-exists
 # only creates what's missing and never touches a director's own pricing
-# changes, unlike re-running the full seeder - ensure the public/storage
+# changes, unlike re-running the full seeder - same idea for
+# app:ensure-smart-finance-allocation-exists, which creates the Director's
+# starting allocation split only if none exists yet, so Smart Finance is
+# live from day one without ever overwriting a split the Director has
+# since changed - ensure the public/storage
 # symlink exists (without it, every uploaded file - expense receipts,
 # student ID/license documents, theory class materials - stores fine but
 # 404s when linked to, since Storage::disk('public')->url() points
@@ -55,4 +59,4 @@ cmds = ["npm ci", "npm run build"]
 # so a real permissions problem is diagnosable from the deploy log
 # instead of guessed at.
 [start]
-cmd = "mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/testing storage/framework/views storage/logs storage/app/public; echo '--- storage/framework after mkdir ---'; ls -la storage storage/framework storage/framework/views storage/logs 2>&1; php artisan migrate --force || exit 1; php artisan app:ensure-service-catalog-exists || true; php artisan storage:link || true; php artisan serve --host=0.0.0.0 --port=$PORT"
+cmd = "mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/testing storage/framework/views storage/logs storage/app/public; echo '--- storage/framework after mkdir ---'; ls -la storage storage/framework storage/framework/views storage/logs 2>&1; php artisan migrate --force || exit 1; php artisan app:ensure-service-catalog-exists || true; php artisan app:ensure-smart-finance-allocation-exists || true; php artisan storage:link || true; php artisan serve --host=0.0.0.0 --port=$PORT"
