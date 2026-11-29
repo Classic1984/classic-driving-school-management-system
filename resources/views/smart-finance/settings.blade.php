@@ -29,10 +29,10 @@
                 <div
                     class="p-4 sm:p-8"
                     x-data="{
-                        operating: {{ old('operating_percentage', $current?->operating_percentage ?? 40) }},
-                        savings: {{ old('savings_percentage', $current?->savings_percentage ?? 20) }},
-                        projects: {{ old('projects_percentage', $current?->projects_percentage ?? 25) }},
-                        personal: {{ old('personal_percentage', $current?->personal_percentage ?? 15) }},
+                        operating: {{ old('operating_percentage', $current?->operating_percentage ?? 50) }},
+                        savings: {{ old('savings_percentage', $current?->savings_percentage ?? 25) }},
+                        projects: {{ old('projects_percentage', $current?->projects_percentage ?? 15) }},
+                        personal: {{ old('personal_percentage', $current?->personal_percentage ?? 10) }},
                         get total() {
                             return (Number(this.operating) || 0) + (Number(this.savings) || 0) + (Number(this.projects) || 0) + (Number(this.personal) || 0);
                         },

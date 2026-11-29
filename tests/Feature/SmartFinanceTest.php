@@ -21,6 +21,29 @@ class SmartFinanceTest extends TestCase
         return SmartAllocationSetting::factory()->create($overrides);
     }
 
+    public function test_ensure_allocation_exists_creates_the_directors_chosen_starting_split(): void
+    {
+        $this->artisan('app:ensure-smart-finance-allocation-exists')->assertExitCode(0);
+
+        $current = SmartAllocationSetting::current();
+
+        $this->assertNotNull($current);
+        $this->assertSame(50.0, (float) $current->operating_percentage);
+        $this->assertSame(25.0, (float) $current->savings_percentage);
+        $this->assertSame(15.0, (float) $current->projects_percentage);
+        $this->assertSame(10.0, (float) $current->personal_percentage);
+    }
+
+    public function test_ensure_allocation_exists_never_overwrites_a_split_the_director_has_already_changed(): void
+    {
+        $this->setAllocation(['operating_percentage' => 70, 'savings_percentage' => 10, 'projects_percentage' => 10, 'personal_percentage' => 10]);
+
+        $this->artisan('app:ensure-smart-finance-allocation-exists')->assertExitCode(0);
+
+        $this->assertDatabaseCount('smart_allocation_settings', 1);
+        $this->assertSame(70.0, (float) SmartAllocationSetting::current()->operating_percentage);
+    }
+
     // --- Settings ---------------------------------------------------
 
     public function test_a_director_can_set_allocation_percentages(): void
