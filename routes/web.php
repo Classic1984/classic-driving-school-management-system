@@ -377,14 +377,15 @@ Route::middleware(['auth', 'not-instructor', 'not-student'])->group(function () 
     Route::post('students/{student}/services', [StudentServiceController::class, 'store'])->name('students.services.store');
     Route::patch('student-services/{studentService}/processing-status', [StudentServiceController::class, 'updateProcessingStatus'])->name('student-services.processing-status.update');
 
-    // Driver's License, Learner's Permit, and Online Certificate customers
-    // are not necessarily driving students - these give each its own
-    // standalone section (a combined register-and-pay form as the landing
-    // page, plus a separate applicant list), backed by the same Service/
-    // StudentService records the Dashboard widgets already use, rather
-    // than filing every paying customer under Students. The landing route
-    // is the form (not the list) so staff can register and charge someone
-    // in one action the moment they click into the section.
+    // Driver's License, Learner's Permit, Online Certificate, and School
+    // Certificate customers are not necessarily driving students - these
+    // give each its own standalone section (a combined register-and-pay
+    // form as the landing page, plus a separate applicant list), backed by
+    // the same Service/StudentService records the Dashboard widgets
+    // already use, rather than filing every paying customer under
+    // Students. The landing route is the form (not the list) so staff can
+    // register and charge someone in one action the moment they click
+    // into the section.
     Route::get('driver-license', [ServiceApplicationController::class, 'driversLicenseIndex'])->name('driver-license.index');
     Route::post('driver-license', [ServiceApplicationController::class, 'driversLicenseStore'])->name('driver-license.store');
     Route::get('driver-license/applicants', [ServiceApplicationController::class, 'driversLicenseApplicants'])->name('driver-license.applicants');
@@ -394,6 +395,9 @@ Route::middleware(['auth', 'not-instructor', 'not-student'])->group(function () 
     Route::get('online-certificate', [ServiceApplicationController::class, 'onlineCertificateIndex'])->name('online-certificate.index');
     Route::post('online-certificate', [ServiceApplicationController::class, 'onlineCertificateStore'])->name('online-certificate.store');
     Route::get('online-certificate/applicants', [ServiceApplicationController::class, 'onlineCertificateApplicants'])->name('online-certificate.applicants');
+    Route::get('school-certificate', [ServiceApplicationController::class, 'schoolCertificateIndex'])->name('school-certificate.index');
+    Route::post('school-certificate', [ServiceApplicationController::class, 'schoolCertificateStore'])->name('school-certificate.store');
+    Route::get('school-certificate/applicants', [ServiceApplicationController::class, 'schoolCertificateApplicants'])->name('school-certificate.applicants');
 
     // The unified overview across every service above, plus the
     // standalone Service Applicant profile - see

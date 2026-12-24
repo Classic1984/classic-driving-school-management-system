@@ -431,6 +431,38 @@ class StudentTest extends TestCase
         $this->assertSame(45000.0, $enrollment->pivot->balance());
     }
 
+    /**
+     * Picking a course without also picking Course Type fails validation
+     * and bounces the whole submission back - including the payment that
+     * was meant to go with it. On a long form reloaded at the top, that
+     * error is easy to miss, which reads as "my payment didn't save" and
+     * sends staff to a separate payment screen to "finish" it instead.
+     * The redisplayed form must mark the error so it's impossible to miss
+     * (see resources/views/layouts/app.blade.php's scroll-to-first-error).
+     */
+    public function test_submitting_a_course_without_a_course_type_redisplays_the_form_with_a_marked_error(): void
+    {
+        $user = User::factory()->create();
+        $course = Course::factory()->create();
+
+        $response = $this->actingAs($user)->from('/students/create')->post('/students', [
+            'name' => 'Jane Doe',
+            'phone' => '555-0199',
+            'date_of_birth' => '2000-01-15',
+            'email' => 'jane@example.com',
+            'enrollment_date' => now()->toDateString(),
+            'course_id' => $course->id,
+            'amount_paid' => 50000,
+            'payment_method' => 'cash',
+        ]);
+
+        $response->assertSessionHasErrors('course_type');
+        $response->assertRedirect('/students/create');
+        $this->assertDatabaseMissing('students', ['email' => 'jane@example.com']);
+
+        $this->get('/students/create')->assertSee('data-form-error', false);
+    }
+
     public function test_registering_a_student_always_sets_status_to_active_automatically(): void
     {
         $user = User::factory()->create();

@@ -25,9 +25,7 @@ class ServiceApplication extends Model
     use HasFactory;
 
     /**
-     * The four service categories this module covers. School Certificate
-     * is defined here so the dashboard can show it (at zero) even before
-     * its own registration flow is built.
+     * The four service categories this module covers.
      */
     public const CATEGORIES = [
         'drivers_license' => "Driver's Licence",

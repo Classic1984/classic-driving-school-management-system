@@ -23,7 +23,8 @@ use Illuminate\Support\Facades\Redirect;
 use Illuminate\View\View;
 
 /**
- * Driver's License Processing, Learner's Permit and Online Certificate are
+ * Driver's License Processing, Learner's Permit, Online Certificate and
+ * School Certificate are
  * flat catalog Services (see Service/StudentService) billed independently
  * of any course enrollment - this controller gives each its own
  * standalone section (a combined register-and-pay form as the landing
@@ -42,15 +43,14 @@ use Illuminate\View\View;
 class ServiceApplicationController extends Controller
 {
     /**
-     * The catalog Service name backing each live category. School
-     * Certificate has no registration flow yet, so it isn't listed here -
-     * see ServiceApplication::CATEGORIES for the full set the dashboard
-     * shows.
+     * The catalog Service name backing each live category. See
+     * ServiceApplication::CATEGORIES for the full set the dashboard shows.
      */
     public const SERVICE_NAMES = [
         'drivers_license' => "Driver's License Processing",
         'learners_permit' => "Learner's Permit",
         'online_certificate' => 'Online Certificate',
+        'school_certificate' => 'School Certificate',
     ];
 
     public function driversLicenseIndex(): View
@@ -68,6 +68,11 @@ class ServiceApplicationController extends Controller
         return $this->form('Online Certificate', 'online-certificate', 'Online Certificate', 'online_certificate');
     }
 
+    public function schoolCertificateIndex(): View
+    {
+        return $this->form('School Certificate', 'school-certificate', 'School Certificate', 'school_certificate');
+    }
+
     public function driversLicenseApplicants(Request $request): View
     {
         return $this->applicants($request, "Driver's License Processing", 'driver-license', "Driver's License", 'drivers_license');
@@ -83,6 +88,11 @@ class ServiceApplicationController extends Controller
         return $this->applicants($request, 'Online Certificate', 'online-certificate', 'Online Certificate', 'online_certificate');
     }
 
+    public function schoolCertificateApplicants(Request $request): View
+    {
+        return $this->applicants($request, 'School Certificate', 'school-certificate', 'School Certificate', 'school_certificate');
+    }
+
     public function driversLicenseStore(StoreServiceRegistrationRequest $request): RedirectResponse
     {
         return $this->store($request, "Driver's License Processing", 'drivers_license');
@@ -96,6 +106,11 @@ class ServiceApplicationController extends Controller
     public function onlineCertificateStore(StoreServiceRegistrationRequest $request): RedirectResponse
     {
         return $this->store($request, 'Online Certificate', 'online_certificate');
+    }
+
+    public function schoolCertificateStore(StoreServiceRegistrationRequest $request): RedirectResponse
+    {
+        return $this->store($request, 'School Certificate', 'school_certificate');
     }
 
     /**
