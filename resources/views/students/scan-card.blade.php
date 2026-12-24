@@ -10,6 +10,9 @@
             print-color-adjust: exact;
             -webkit-print-color-adjust: exact;
         }
+        @media print {
+            @page { size: 4in 2.5in; margin: 0; }
+        }
     </style>
 
     <div class="py-12 print:py-0">

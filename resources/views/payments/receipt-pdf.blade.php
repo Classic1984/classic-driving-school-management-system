@@ -4,21 +4,22 @@
     <meta charset="utf-8">
     <title>Receipt {{ $payment->receipt_number }}</title>
     <style>
-        body { font-family: 'DejaVu Sans', sans-serif; font-size: 12px; color: #111827; }
-        h1 { font-size: 18px; margin-bottom: 0; }
-        h2 { font-size: 11px; font-weight: normal; color: #6b7280; margin-top: 4px; }
-        h3 { font-size: 14px; margin-top: 20px; margin-bottom: 8px; }
-        table { width: 100%; border-collapse: collapse; margin-top: 8px; }
-        th, td { border: 1px solid #d1d5db; padding: 6px 8px; text-align: left; }
-        th { background-color: #f3f4f6; text-transform: uppercase; font-size: 10px; }
+        @page { margin: 16px; }
+        body { font-family: 'DejaVu Sans', sans-serif; font-size: 9px; color: #111827; }
+        h1 { font-size: 14px; margin-bottom: 0; }
+        h2 { font-size: 8px; font-weight: normal; color: #6b7280; margin-top: 2px; }
+        h3 { font-size: 10px; margin-top: 12px; margin-bottom: 4px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 4px; }
+        th, td { border: 1px solid #d1d5db; padding: 3px 5px; text-align: left; }
+        th { background-color: #f3f4f6; text-transform: uppercase; font-size: 7px; }
         tfoot td { font-weight: bold; border-top: 2px solid #9ca3af; }
         .text-right { text-align: right; }
-        .student-info { margin-top: 16px; }
-        .student-info td { border: none; padding: 2px 8px 2px 0; }
-        .student-info th { border: none; background: none; text-transform: none; font-size: 12px; font-weight: bold; color: #111827; width: 140px; }
-        .no-refund { margin-top: 24px; text-align: center; font-size: 10px; font-weight: bold; color: #dc2626; }
-        .signatures { width: 100%; margin-top: 32px; }
-        .signatures td { border: none; border-top: 1px solid #9ca3af; padding-top: 4px; font-size: 10px; color: #6b7280; text-align: center; }
+        .student-info { margin-top: 10px; }
+        .student-info td { border: none; padding: 1px 8px 1px 0; }
+        .student-info th { border: none; background: none; text-transform: none; font-size: 9px; font-weight: bold; color: #111827; width: 95px; }
+        .no-refund { margin-top: 14px; text-align: center; font-size: 8px; font-weight: bold; color: #dc2626; }
+        .signatures { width: 100%; margin-top: 18px; }
+        .signatures td { border: none; border-top: 1px solid #9ca3af; padding-top: 3px; font-size: 8px; color: #6b7280; text-align: center; }
     </style>
 </head>
 <body>

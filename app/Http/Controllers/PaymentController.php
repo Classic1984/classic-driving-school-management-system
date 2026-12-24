@@ -158,7 +158,7 @@ class PaymentController extends Controller
      */
     public function receiptPdf(Payment $payment): Response
     {
-        $pdf = Pdf::loadView('payments.receipt-pdf', $payment->receiptData());
+        $pdf = Pdf::loadView('payments.receipt-pdf', $payment->receiptData())->setPaper('a5');
 
         return $pdf->download("{$payment->receipt_number}.pdf");
     }
