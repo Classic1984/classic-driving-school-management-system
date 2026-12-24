@@ -398,7 +398,11 @@ Route::middleware(['auth', 'not-instructor', 'not-student'])->group(function () 
     // The unified overview across every service above, plus the
     // standalone Service Applicant profile - see
     // ServiceManagementDashboardController and ServiceApplicantController.
+    // The dashboard's summary tiles drill down into these: one applicant
+    // list, one combined cross-category applications list.
     Route::get('service-management', [ServiceManagementDashboardController::class, 'index'])->name('service-management.index');
+    Route::get('service-management/applications', [ServiceManagementDashboardController::class, 'applications'])->name('service-management.applications');
+    Route::get('service-applicants', [ServiceApplicantController::class, 'index'])->name('service-applicants.index');
     Route::get('service-applicants/{serviceApplicant}', [ServiceApplicantController::class, 'show'])->name('service-applicants.show');
     Route::patch('service-applicants/{serviceApplicant}/applications/{serviceApplication}/status', [ServiceApplicantController::class, 'updateStatus'])->name('service-applicants.applications.status.update');
 

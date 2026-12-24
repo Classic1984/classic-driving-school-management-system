@@ -12,6 +12,7 @@ use App\Models\ServiceApplication;
 use App\Models\ServiceApplicationPayment;
 use App\Models\Student;
 use App\Models\StudentService;
+use App\Services\ServiceApplicationRows;
 use App\Services\ServiceApplicationStats;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -40,8 +41,6 @@ use Illuminate\View\View;
  */
 class ServiceApplicationController extends Controller
 {
-    protected const PERIODS = ['today', 'week', 'month', 'year', 'all_time'];
-
     /**
      * The catalog Service name backing each live category. School
      * Certificate has no registration flow yet, so it isn't listed here -
@@ -255,15 +254,19 @@ class ServiceApplicationController extends Controller
         $period = $request->query('period', 'all_time');
         $source = $request->query('source');
         $status = $request->query('status');
+        $completed = $request->query('completed');
+        $outstanding = $request->boolean('outstanding');
 
-        $rows = $this->studentServiceRows($service)->merge($this->serviceApplicationRows($category));
+        $rows = ServiceApplicationRows::forCategory($category, $service);
 
         $paymentStatuses = ['paid', 'part_payment', 'unpaid'];
 
-        $rows = $this->filterByDate($rows, $date, $period)
+        $rows = ServiceApplicationRows::filterByDate($rows, $date, $period)
             ->when($source, fn (Collection $collection) => $collection->where('source', $source))
             ->when($status && in_array($status, $paymentStatuses, true), fn (Collection $collection) => $collection->where('payment_status', $status))
             ->when($status && ! in_array($status, $paymentStatuses, true), fn (Collection $collection) => $collection->where('status_key', $status))
+            ->when($completed !== null, fn (Collection $collection) => $collection->where('completed', (bool) $completed))
+            ->when($outstanding, fn (Collection $collection) => $collection->where('has_balance', true))
             ->sortByDesc('created_at')
             ->values();
 
@@ -289,96 +292,9 @@ class ServiceApplicationController extends Controller
             'date' => $date,
             'source' => $source,
             'status' => $status,
+            'completed' => $completed,
+            'outstanding' => $outstanding,
         ]);
-    }
-
-    /**
-     * Every StudentService charge for this catalog Service, as a plain row
-     * shaped identically to serviceApplicationRows() below, so both can be
-     * merged, filtered and sorted together without caring which table a
-     * row actually came from.
-     */
-    protected function studentServiceRows(Service $service): Collection
-    {
-        return collect(StudentService::where('service_id', $service->id)
-            ->with('student.courses')
-            ->get()
-            ->map(function (StudentService $studentService) {
-                $isWalkIn = $studentService->student->courses->isEmpty();
-
-                return [
-                    'type' => 'student_service',
-                    'source' => $isWalkIn ? 'walk_in' : 'existing_student',
-                    'created_at' => $studentService->created_at,
-                    'name' => $studentService->student->name,
-                    'identifier' => $studentService->student->student_id_number,
-                    'price' => (float) $studentService->price,
-                    'payment_status' => $studentService->status(),
-                    'status_key' => $studentService->processing_status,
-                    'status_label' => $studentService->processingStatusLabel(),
-                    'status_color' => ['not_started' => 'gray', 'processing' => 'blue', 'completed' => 'green'][$studentService->processing_status],
-                    'view_url' => route('students.show', $studentService->student_id),
-                ];
-            })
-            ->all());
-    }
-
-    /**
-     * Every ServiceApplication for this category, shaped the same way as
-     * studentServiceRows() above.
-     */
-    protected function serviceApplicationRows(string $category): Collection
-    {
-        $statusColors = [
-            'new_application' => 'gray',
-            'payment_confirmed' => 'blue',
-            'processing' => 'blue',
-            'awaiting_approval' => 'amber',
-            'completed' => 'green',
-            'collected' => 'green',
-            'rejected' => 'red',
-        ];
-
-        return collect(ServiceApplication::where('category', $category)
-            ->with(['applicant', 'payments'])
-            ->get()
-            ->map(fn (ServiceApplication $application) => [
-                'type' => 'service_application',
-                'source' => 'walk_in',
-                'created_at' => $application->created_at,
-                'name' => $application->applicant->name,
-                'identifier' => $application->reference,
-                'price' => (float) $application->amount,
-                'payment_status' => $application->paymentStatus(),
-                'status_key' => $application->status,
-                'status_label' => $application->statusLabel(),
-                'status_color' => $statusColors[$application->status],
-                'view_url' => route('service-applicants.show', $application->service_applicant_id),
-            ])
-            ->all());
-    }
-
-    protected function filterByDate(Collection $rows, ?string $date, string $period): Collection
-    {
-        if ($date !== null) {
-            return $rows->filter(fn (array $row) => $row['created_at']->toDateString() === $date);
-        }
-
-        if (! in_array($period, self::PERIODS, true) || $period === 'all_time') {
-            return $rows;
-        }
-
-        return $rows->filter(function (array $row) use ($period) {
-            $createdAt = $row['created_at'];
-
-            return match ($period) {
-                'today' => $createdAt->isToday(),
-                'week' => $createdAt->between(now()->startOfWeek(), now()->endOfWeek()),
-                'month' => $createdAt->year === now()->year && $createdAt->month === now()->month,
-                'year' => $createdAt->year === now()->year,
-                default => true,
-            };
-        });
     }
 
     /**
