@@ -179,5 +179,20 @@
                 </div>
             </div>
         @endauth
+
+        {{-- On a long form, a validation error can land far below the
+        fold after the page reloads at the top - easy to miss, which
+        then reads as "I submitted and nothing happened" rather than
+        "fix this field." Jump straight to the first one instead. --}}
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                const firstError = document.querySelector('[data-form-error]');
+                if (! firstError) return;
+
+                firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                firstError.classList.add('animate-pulse');
+                setTimeout(() => firstError.classList.remove('animate-pulse'), 2000);
+            });
+        </script>
     </body>
 </html>
