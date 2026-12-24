@@ -24,6 +24,34 @@ class ServiceApplicantTest extends TestCase
         $applicant = ServiceApplicant::factory()->create();
 
         $this->get(route('service-applicants.show', $applicant))->assertRedirect('/login');
+        $this->get(route('service-applicants.index'))->assertRedirect('/login');
+    }
+
+    public function test_the_index_page_lists_every_applicant_with_their_outstanding_balance(): void
+    {
+        $user = User::factory()->create();
+        $applicant = ServiceApplicant::factory()->create(['name' => 'Chinedu Okafor', 'phone' => '08011112222']);
+        $application = ServiceApplication::factory()->create(['service_applicant_id' => $applicant->id, 'amount' => 50000]);
+        $application->payments()->create(['amount' => 20000, 'payment_method' => 'cash', 'paid_at' => now()->toDateString()]);
+
+        $response = $this->actingAs($user)->get(route('service-applicants.index'));
+
+        $response->assertOk();
+        $response->assertSee('Chinedu Okafor');
+        $response->assertSee('30,000.00');
+    }
+
+    public function test_the_index_page_searches_by_name_phone_or_email(): void
+    {
+        $user = User::factory()->create();
+        ServiceApplicant::factory()->create(['name' => 'Ngozi Adeyemi', 'phone' => '08033334444']);
+        ServiceApplicant::factory()->create(['name' => 'Tunde Bakare', 'phone' => '08055556666']);
+
+        $response = $this->actingAs($user)->get(route('service-applicants.index', ['search' => 'Ngozi']));
+
+        $response->assertOk();
+        $response->assertSee('Ngozi Adeyemi');
+        $response->assertDontSee('Tunde Bakare');
     }
 
     public function test_the_profile_page_shows_every_application_across_every_category(): void

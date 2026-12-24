@@ -18,6 +18,30 @@ use Illuminate\View\View;
  */
 class ServiceApplicantController extends Controller
 {
+    /**
+     * Every Service Applicant on file - the "Total Service Applicants"
+     * drilldown from the Service Management dashboard. Distinct from the
+     * combined applications list (ServiceManagementDashboardController)
+     * since this counts people, not applications - one applicant can hold
+     * several applications across categories.
+     */
+    public function index(Request $request): View
+    {
+        $search = $request->query('search');
+
+        $applicants = ServiceApplicant::withCount('applications')
+            ->with('applications.payments')
+            ->when($search, fn ($query) => $query->where(fn ($query) => $query
+                ->where('name', 'like', "%{$search}%")
+                ->orWhere('phone', 'like', "%{$search}%")
+                ->orWhere('email', 'like', "%{$search}%")))
+            ->orderByDesc('created_at')
+            ->paginate(15)
+            ->withQueryString();
+
+        return view('service-applicants.index', ['applicants' => $applicants, 'search' => $search]);
+    }
+
     public function show(ServiceApplicant $serviceApplicant): View
     {
         $serviceApplicant->load(['applications.payments', 'applications.registeredBy', 'student']);

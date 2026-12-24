@@ -6,8 +6,8 @@
     $applications is a plain array (not an Eloquent model) shaped the same
     way whether it came from a StudentService charge (an existing,
     already-enrolled student) or a ServiceApplication (a standalone Service
-    Applicant) - see ServiceApplicationController::studentServiceRows() and
-    serviceApplicationRows(). The landing page for each section is the
+    Applicant) - see App\Services\ServiceApplicationRows. The landing page
+    for each section is the
     combined register-and-pay form (index.blade.php) instead - see the
     "Register Applicant" link above.
 --}}
@@ -74,6 +74,19 @@
                     @endforeach
                 </div>
             </div>
+
+            @if ($completed !== null || $outstanding)
+                <div class="mb-4 flex items-center gap-2 text-sm text-gray-600">
+                    <span>{{ __('Showing') }}:</span>
+                    @if ($completed !== null)
+                        <x-badge color="blue">{{ $completed ? __('Completed') : __('Pending') }}</x-badge>
+                    @endif
+                    @if ($outstanding)
+                        <x-badge color="red">{{ __('Outstanding Balance') }}</x-badge>
+                    @endif
+                    <a href="{{ route("{$routePrefix}.applicants") }}" class="text-gold-600 hover:underline">{{ __('Clear') }}</a>
+                </div>
+            @endif
 
             <div class="bg-gold-50/40 ring-1 ring-gold-200 border-l-4 border-gold-500 rounded-xl p-6 mb-6">
                 <h3 class="text-lg font-bold text-gray-900 mb-4">{{ __('Filter Applicants') }}</h3>

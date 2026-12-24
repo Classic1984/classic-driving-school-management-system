@@ -38,28 +38,28 @@
 
                     <div class="relative grid grid-cols-2 sm:grid-cols-4 gap-3">
                         @foreach ([
-                            ['value' => $totalApplicants, 'label' => 'Total Service Applicants'],
-                            ['value' => $overall['total'], 'label' => 'Total Applications'],
-                            ['value' => $overall['completed'], 'label' => 'Completed'],
-                            ['value' => $overall['pending'], 'label' => 'Pending'],
+                            ['value' => $totalApplicants, 'label' => 'Total Service Applicants', 'href' => route('service-applicants.index')],
+                            ['value' => $overall['total'], 'label' => 'Total Applications', 'href' => route('service-management.applications')],
+                            ['value' => $overall['completed'], 'label' => 'Completed', 'href' => route('service-management.applications', ['completed' => 1])],
+                            ['value' => $overall['pending'], 'label' => 'Pending', 'href' => route('service-management.applications', ['completed' => 0])],
                         ] as $tile)
-                            <div class="flex flex-col items-center text-center rounded-xl bg-white/5 ring-1 ring-gold-400/30 p-4">
+                            <a href="{{ $tile['href'] }}" class="flex flex-col items-center text-center rounded-xl bg-white/5 ring-1 ring-gold-400/30 p-4 hover:bg-white/10 transition">
                                 <p class="text-2xl font-extrabold text-gold-400">{{ $tile['value'] }}</p>
                                 <p class="text-xs text-gray-400">{{ __($tile['label']) }}</p>
-                            </div>
+                            </a>
                         @endforeach
                     </div>
 
                     @if (auth()->user()->isDirector())
                         <div class="relative grid grid-cols-2 gap-3 mt-3">
-                            <div class="rounded-xl bg-white/5 ring-1 ring-gold-400/30 p-4 text-center">
+                            <a href="{{ route('service-management.applications') }}" class="rounded-xl bg-white/5 ring-1 ring-gold-400/30 p-4 text-center hover:bg-white/10 transition">
                                 <p class="text-xl font-extrabold text-white">₦{{ number_format($overall['revenue'], 2) }}</p>
                                 <p class="text-xs text-gray-400">{{ __('Total Service Revenue') }}</p>
-                            </div>
-                            <div class="rounded-xl bg-white/5 ring-1 ring-gold-400/30 p-4 text-center">
+                            </a>
+                            <a href="{{ route('service-management.applications', ['outstanding' => 1]) }}" class="rounded-xl bg-white/5 ring-1 ring-gold-400/30 p-4 text-center hover:bg-white/10 transition">
                                 <p class="text-xl font-extrabold text-white">₦{{ number_format($overall['outstanding'], 2) }}</p>
                                 <p class="text-xs text-gray-400">{{ __('Total Outstanding') }}</p>
-                            </div>
+                            </a>
                         </div>
                     @endif
                 </div>
@@ -68,26 +68,26 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 @foreach ($routePrefixes as $category => $routePrefix)
                     @php $card = $cards[$category]; @endphp
-                    <a href="{{ route("{$routePrefix}.applicants") }}" class="block rounded-xl ring-1 ring-gray-200 bg-white p-5 hover:ring-gold-300 hover:bg-gold-50/40 transition">
+                    <div class="rounded-xl ring-1 ring-gray-200 bg-white p-5 hover:ring-gold-300 transition">
                         <div class="flex items-center justify-between mb-3">
                             <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-gold-50 text-gold-500">
                                 <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $categoryIcon }}" /></svg>
                             </span>
-                            <span class="inline-flex items-center gap-1 rounded-lg bg-navy px-2.5 py-1 text-xs font-bold text-gold-400">{{ __('Register') }} →</span>
+                            <a href="{{ route("{$routePrefix}.applicants") }}" class="inline-flex items-center gap-1 rounded-lg bg-navy hover:bg-navy-600 px-2.5 py-1 text-xs font-bold text-gold-400 transition">{{ __('Register') }} →</a>
                         </div>
                         <p class="text-sm font-bold text-gray-900">{{ __($categories[$category]) }}</p>
                         <div class="mt-3 grid grid-cols-2 gap-2 text-xs text-gray-500">
-                            <p>{{ __('Total') }}: <span class="font-semibold text-gray-800">{{ $card['total'] }}</span></p>
-                            <p>{{ __('Pending') }}: <span class="font-semibold text-gray-800">{{ $card['pending'] }}</span></p>
-                            <p>{{ __('Completed') }}: <span class="font-semibold text-gray-800">{{ $card['completed'] }}</span></p>
+                            <a href="{{ route("{$routePrefix}.applicants") }}" class="hover:underline hover:text-gold-600">{{ __('Total') }}: <span class="font-semibold text-gray-800">{{ $card['total'] }}</span></a>
+                            <a href="{{ route("{$routePrefix}.applicants", ['completed' => 0]) }}" class="hover:underline hover:text-gold-600">{{ __('Pending') }}: <span class="font-semibold text-gray-800">{{ $card['pending'] }}</span></a>
+                            <a href="{{ route("{$routePrefix}.applicants", ['completed' => 1]) }}" class="hover:underline hover:text-gold-600">{{ __('Completed') }}: <span class="font-semibold text-gray-800">{{ $card['completed'] }}</span></a>
                             @if (auth()->user()->isDirector())
-                                <p>{{ __('Outstanding') }}: <span class="font-semibold text-red-600">₦{{ number_format($card['outstanding'], 2) }}</span></p>
+                                <a href="{{ route("{$routePrefix}.applicants", ['outstanding' => 1]) }}" class="hover:underline">{{ __('Outstanding') }}: <span class="font-semibold text-red-600">₦{{ number_format($card['outstanding'], 2) }}</span></a>
                             @endif
                         </div>
                         @if (auth()->user()->isDirector())
-                            <p class="mt-3 pt-3 border-t border-gray-100 text-xs text-gray-400">{{ __('Revenue') }}: <span class="font-semibold text-gray-800">₦{{ number_format($card['revenue'], 2) }}</span></p>
+                            <a href="{{ route("{$routePrefix}.applicants") }}" class="mt-3 pt-3 border-t border-gray-100 text-xs text-gray-400 hover:underline block">{{ __('Revenue') }}: <span class="font-semibold text-gray-800">₦{{ number_format($card['revenue'], 2) }}</span></a>
                         @endif
-                    </a>
+                    </div>
                 @endforeach
 
                 <a href="{{ route('students.index') }}" class="block rounded-xl ring-1 ring-gray-200 bg-white p-5 hover:ring-gold-300 hover:bg-gold-50/40 transition">

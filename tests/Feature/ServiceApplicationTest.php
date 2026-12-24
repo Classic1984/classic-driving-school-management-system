@@ -384,6 +384,58 @@ class ServiceApplicationTest extends TestCase
         $response->assertDontSee('Pending Applicant');
     }
 
+    public function test_the_applicants_page_filters_by_the_completed_tile_drilldown(): void
+    {
+        $user = User::factory()->create();
+        Service::factory()->create(['name' => "Driver's License Processing"]);
+
+        ServiceApplication::factory()->create([
+            'category' => 'drivers_license',
+            'service_applicant_id' => ServiceApplicant::factory()->create(['name' => 'Pending Applicant'])->id,
+            'status' => 'processing',
+        ]);
+        ServiceApplication::factory()->create([
+            'category' => 'drivers_license',
+            'service_applicant_id' => ServiceApplicant::factory()->create(['name' => 'Finished Applicant'])->id,
+            'status' => 'collected',
+        ]);
+
+        $completed = $this->actingAs($user)->get('/driver-license/applicants?completed=1');
+        $completed->assertOk();
+        $completed->assertSee('Finished Applicant');
+        $completed->assertDontSee('Pending Applicant');
+
+        $pending = $this->actingAs($user)->get('/driver-license/applicants?completed=0');
+        $pending->assertOk();
+        $pending->assertSee('Pending Applicant');
+        $pending->assertDontSee('Finished Applicant');
+    }
+
+    public function test_the_applicants_page_filters_by_the_outstanding_tile_drilldown(): void
+    {
+        $user = User::factory()->create();
+        Service::factory()->create(['name' => "Driver's License Processing"]);
+
+        $paidApplication = ServiceApplication::factory()->create([
+            'category' => 'drivers_license',
+            'service_applicant_id' => ServiceApplicant::factory()->create(['name' => 'Paid In Full'])->id,
+            'amount' => 50000,
+        ]);
+        $paidApplication->payments()->create(['amount' => 50000, 'payment_method' => 'cash', 'paid_at' => now()->toDateString()]);
+
+        ServiceApplication::factory()->create([
+            'category' => 'drivers_license',
+            'service_applicant_id' => ServiceApplicant::factory()->create(['name' => 'Still Owing'])->id,
+            'amount' => 50000,
+        ]);
+
+        $response = $this->actingAs($user)->get('/driver-license/applicants?outstanding=1');
+
+        $response->assertOk();
+        $response->assertSee('Still Owing');
+        $response->assertDontSee('Paid In Full');
+    }
+
     public function test_the_applicants_page_filters_by_payment_status(): void
     {
         $user = User::factory()->create();
