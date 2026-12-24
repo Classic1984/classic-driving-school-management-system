@@ -49,9 +49,11 @@ use App\Http\Controllers\PublicLeadController;
 use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\ReferralSourceReportController;
 use App\Http\Controllers\ReminderController;
+use App\Http\Controllers\ServiceApplicantController;
 use App\Http\Controllers\ServiceApplicationController;
 use App\Http\Controllers\ServiceCompletionReportController;
 use App\Http\Controllers\ServiceController;
+use App\Http\Controllers\ServiceManagementDashboardController;
 use App\Http\Controllers\SmartAccountTransferController;
 use App\Http\Controllers\SmartAllocationSettingController;
 use App\Http\Controllers\SmartFinanceController;
@@ -392,6 +394,13 @@ Route::middleware(['auth', 'not-instructor', 'not-student'])->group(function () 
     Route::get('online-certificate', [ServiceApplicationController::class, 'onlineCertificateIndex'])->name('online-certificate.index');
     Route::post('online-certificate', [ServiceApplicationController::class, 'onlineCertificateStore'])->name('online-certificate.store');
     Route::get('online-certificate/applicants', [ServiceApplicationController::class, 'onlineCertificateApplicants'])->name('online-certificate.applicants');
+
+    // The unified overview across every service above, plus the
+    // standalone Service Applicant profile - see
+    // ServiceManagementDashboardController and ServiceApplicantController.
+    Route::get('service-management', [ServiceManagementDashboardController::class, 'index'])->name('service-management.index');
+    Route::get('service-applicants/{serviceApplicant}', [ServiceApplicantController::class, 'show'])->name('service-applicants.show');
+    Route::patch('service-applicants/{serviceApplicant}/applications/{serviceApplication}/status', [ServiceApplicantController::class, 'updateStatus'])->name('service-applicants.applications.status.update');
 
     Route::resource('students', StudentController::class)->except(['destroy']);
     Route::resource('courses', CourseController::class)->only(['index', 'show']);
