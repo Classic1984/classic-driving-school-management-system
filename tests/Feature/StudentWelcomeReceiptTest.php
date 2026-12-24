@@ -131,4 +131,21 @@ class StudentWelcomeReceiptTest extends TestCase
         $response->assertOk();
         $this->assertStringContainsString('application/pdf', $response->headers->get('Content-Type'));
     }
+
+    /**
+     * Regression test for a reported receipt printing on a full A4 sheet
+     * for what's only a few lines of content - it should print at roughly
+     * half that size instead (see PaymentController::receiptPdf()).
+     */
+    public function test_the_receipt_pdf_is_sized_at_a5_not_the_default_full_a4(): void
+    {
+        $director = User::factory()->director()->create();
+        $student = Student::factory()->create();
+        $payment = Payment::factory()->create(['student_id' => $student->id, 'status' => 'paid']);
+
+        $response = $this->actingAs($director)->get(route('payments.receipt.pdf', $payment));
+
+        $response->assertOk();
+        $this->assertStringContainsString('/MediaBox [0.000 0.000 419.530 595.280]', $response->getContent());
+    }
 }

@@ -272,7 +272,7 @@ class StudentController extends Controller
     protected function sendWelcomeReceipt(Student $student, Payment $payment): void
     {
         try {
-            $pdfContent = Pdf::loadView('payments.receipt-pdf', $payment->receiptData())->output();
+            $pdfContent = Pdf::loadView('payments.receipt-pdf', $payment->receiptData())->setPaper('a5')->output();
 
             Mail::to($student->email)->send(new StudentReceiptMail($student, $payment, $pdfContent));
         } catch (\Throwable $e) {
@@ -343,7 +343,10 @@ class StudentController extends Controller
      */
     public function scanCardPdf(Student $student): Response
     {
-        $pdf = Pdf::loadView('students.scan-card-pdf', compact('student'));
+        // A wallet-card-sized page (4in x 2.5in, close to a standard ID
+        // card) instead of dompdf's full-A4 default, so the printed card
+        // is actually pocket-sized rather than a mostly-blank A4 sheet.
+        $pdf = Pdf::loadView('students.scan-card-pdf', compact('student'))->setPaper([0, 0, 288, 180]);
 
         return $pdf->download("{$student->name}-scan-code.pdf");
     }

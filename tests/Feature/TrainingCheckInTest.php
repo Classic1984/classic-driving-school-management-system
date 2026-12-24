@@ -256,6 +256,23 @@ class TrainingCheckInTest extends TestCase
             ->assertHeader('content-type', 'application/pdf');
     }
 
+    /**
+     * Regression test for a reported scan card printing on a full A4
+     * sheet - it should print at a small, wallet-card size instead so a
+     * student can actually carry it (see
+     * StudentController::scanCardPdf()).
+     */
+    public function test_the_scan_card_pdf_is_sized_like_a_wallet_card_not_the_default_full_a4(): void
+    {
+        $secretary = User::factory()->secretary()->create();
+        $student = Student::factory()->create();
+
+        $response = $this->actingAs($secretary)->get(route('students.scan-code.pdf', $student));
+
+        $response->assertOk();
+        $this->assertStringContainsString('/MediaBox [0.000 0.000 288.000 180.000]', $response->getContent());
+    }
+
     public function test_guests_cannot_view_the_scan_card(): void
     {
         $student = Student::factory()->create();
