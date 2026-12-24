@@ -68,6 +68,7 @@ class Service extends Model
             ['name' => "Driver's License Processing", 'price' => 50000, 'processing_days' => 30],
             ['name' => "Learner's Permit", 'price' => 6000, 'processing_days' => null],
             ['name' => 'Online Certificate', 'price' => 20000, 'processing_days' => null],
+            ['name' => 'School Certificate', 'price' => 5000, 'processing_days' => null],
         ];
     }
 

@@ -22,7 +22,7 @@ class ServiceManagementDashboardTest extends TestCase
         $this->get('/service-management')->assertRedirect('/login');
     }
 
-    public function test_the_dashboard_shows_a_card_for_every_category_including_the_unbuilt_one(): void
+    public function test_the_dashboard_shows_a_card_for_every_category(): void
     {
         $user = User::factory()->create();
 
@@ -33,8 +33,8 @@ class ServiceManagementDashboardTest extends TestCase
         $response->assertSee("Learner's Permit");
         $response->assertSee('Online Certificate');
         $response->assertSee('School Certificate');
-        $response->assertSee('Coming Soon');
         $response->assertSee('Driving Lessons');
+        $response->assertSee(route('school-certificate.applicants'), false);
     }
 
     public function test_the_dashboard_totals_count_applicants_across_categories(): void

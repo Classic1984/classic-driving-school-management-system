@@ -16,8 +16,9 @@ use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
 /**
- * The standalone Driver's License, Learner's Permit and Online Certificate
- * sections. An already-enrolled student buying one of these services is
+ * The standalone Driver's License, Learner's Permit, Online Certificate
+ * and School Certificate sections. An already-enrolled student buying one
+ * of these services is
  * still billed through StudentService (the "existing" mode), since that
  * purchase belongs on their student profile. Everyone else goes through
  * ServiceApplicant/ServiceApplication instead - a separate identity from
@@ -510,6 +511,52 @@ class ServiceApplicationTest extends TestCase
         $response->assertOk();
         $response->assertSee("isn't set up yet");
         $response->assertSee('Online Certificate');
+    }
+
+    public function test_guests_are_redirected_to_login_from_the_school_certificate_section(): void
+    {
+        $this->get('/school-certificate')->assertRedirect('/login');
+        $this->get('/school-certificate/applicants')->assertRedirect('/login');
+    }
+
+    public function test_registering_a_new_applicant_for_a_school_certificate_charges_and_pays_in_one_step(): void
+    {
+        $user = User::factory()->create();
+        Service::factory()->create(['name' => 'School Certificate', 'price' => 5000]);
+
+        $response = $this->actingAs($user)->post('/school-certificate', $this->newApplicantPayload(['amount' => '5000']));
+
+        $response->assertSessionHasNoErrors();
+        $applicant = ServiceApplicant::where('phone', '08011112222')->firstOrFail();
+
+        $application = ServiceApplication::where('service_applicant_id', $applicant->id)->firstOrFail();
+        $this->assertSame('school_certificate', $application->category);
+        $this->assertSame(5000.0, $application->amountPaid());
+        $this->assertSame('paid', $application->paymentStatus());
+    }
+
+    public function test_the_school_certificate_applicants_page_lists_charges_made_for_it(): void
+    {
+        $user = User::factory()->create();
+        $service = Service::factory()->create(['name' => 'School Certificate']);
+        $applicant = Student::factory()->create(['name' => 'School Certificate Applicant']);
+        $this->chargeFor($applicant, $service);
+
+        $response = $this->actingAs($user)->get('/school-certificate/applicants');
+
+        $response->assertOk();
+        $response->assertSee('School Certificate Applicant');
+    }
+
+    public function test_the_school_certificate_form_shows_a_friendly_message_when_the_catalog_service_is_missing(): void
+    {
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)->get('/school-certificate');
+
+        $response->assertOk();
+        $response->assertSee("isn't set up yet");
+        $response->assertSee('School Certificate');
     }
 
     public function test_the_form_page_shows_a_friendly_message_when_the_catalog_service_is_missing(): void
