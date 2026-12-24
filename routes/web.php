@@ -30,6 +30,7 @@ use App\Http\Controllers\ExpenseApprovalController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\FinanceController;
 use App\Http\Controllers\FinancialStatementController;
+use App\Http\Controllers\FrontDeskCheckInController;
 use App\Http\Controllers\GeneralLedgerController;
 use App\Http\Controllers\InstructorAccessController;
 use App\Http\Controllers\InstructorActivityReportController;
@@ -363,6 +364,10 @@ Route::middleware(['auth', 'not-instructor', 'not-student'])->group(function () 
     // desk/Secretary is who actually prints it.
     Route::get('students/{student}/scan-code', [StudentController::class, 'scanCard'])->name('students.scan-code');
     Route::get('students/{student}/scan-code/pdf', [StudentController::class, 'scanCardPdf'])->name('students.scan-code.pdf');
+    // The always-open "scan station" screen for a dedicated front-desk PC
+    // wired to a USB scanner - open to any staff role, same reasoning as
+    // the scan code itself above.
+    Route::get('front-desk/check-in', [FrontDeskCheckInController::class, 'index'])->name('front-desk.check-in');
     Route::get('students/{student}/correction-requests/create', [StudentCorrectionRequestController::class, 'create'])->name('student-correction-requests.create');
     Route::post('students/{student}/correction-requests', [StudentCorrectionRequestController::class, 'store'])->name('student-correction-requests.store');
 

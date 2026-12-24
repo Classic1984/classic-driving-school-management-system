@@ -139,6 +139,19 @@ class TrainingCheckInTest extends TestCase
         $response->assertSee('Invalid Code');
     }
 
+    /**
+     * Regression test for the Front Desk Check-In kiosk
+     * (resources/views/front-desk/check-in.blade.php), which embeds this
+     * page in an iframe and needs to know the result to auto-reset.
+     */
+    public function test_the_page_reports_its_result_to_a_parent_window_for_the_kiosk_screen(): void
+    {
+        $response = $this->get('/public/training-check-in/not-a-real-token');
+
+        $response->assertOk();
+        $response->assertSee('cdsmsCheckIn: true, result: "invalid"', false);
+    }
+
     public function test_a_student_with_no_active_enrollment_cannot_check_in(): void
     {
         $student = Student::factory()->create();
