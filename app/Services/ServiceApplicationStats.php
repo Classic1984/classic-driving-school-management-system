@@ -52,8 +52,7 @@ class ServiceApplicationStats
     }
 
     /**
-     * The same figures, summed across every live category (everything
-     * except School Certificate, which has no registration flow yet).
+     * The same figures, summed across every live category.
      *
      * @return array{total: int, new_applicant: int, existing_student: int, pending: int, completed: int, revenue: float, outstanding: float}
      */
