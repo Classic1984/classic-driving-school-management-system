@@ -6,6 +6,8 @@ use App\Models\Course;
 use App\Models\Payment;
 use App\Models\PaymentAllocation;
 use App\Models\Service;
+use App\Models\ServiceApplicant;
+use App\Models\ServiceApplication;
 use App\Models\Student;
 use App\Models\StudentService;
 use App\Models\User;
@@ -14,15 +16,17 @@ use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
 /**
- * The standalone Driver's License and Learner's Permit sections: each is
- * its own list of StudentService charges for one catalog Service, kept
- * separate from Students so a walk-in-only customer never has to be
- * treated as a "driving student" - see ServiceApplicationController.
+ * The standalone Driver's License, Learner's Permit and Online Certificate
+ * sections. An already-enrolled student buying one of these services is
+ * still billed through StudentService (the "existing" mode), since that
+ * purchase belongs on their student profile. Everyone else goes through
+ * ServiceApplicant/ServiceApplication instead - a separate identity from
+ * Student, so a license-only visitor is never treated as a "driving
+ * student" - see ServiceApplicationController and ServiceApplicant.
  *
  * Clicking into a section lands on a combined register-and-pay form
- * (index), not the applicant list (applicants) - staff can charge and
- * pay for the service in one submission, for either an existing student
- * or a brand new walk-in.
+ * (index), not the applicant list (applicants) - staff can charge and pay
+ * for the service in one submission.
  */
 class ServiceApplicationTest extends TestCase
 {
@@ -36,10 +40,10 @@ class ServiceApplicationTest extends TestCase
         ], $overrides));
     }
 
-    protected function walkInPayload(array $overrides = []): array
+    protected function newApplicantPayload(array $overrides = []): array
     {
         return array_merge([
-            'mode' => 'walk_in',
+            'mode' => 'new_applicant',
             'name' => 'Okoro Emeka',
             'email' => 'okoro.emeka@example.com',
             'phone' => '08011112222',
@@ -68,7 +72,8 @@ class ServiceApplicationTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('Existing Chisom');
-        $response->assertSee('New Walk-in Applicant');
+        $response->assertSee('New Applicant');
+        $response->assertSee('Existing Applicant');
 
         // Regression test: the payment section's fields once silently
         // failed to render at all (an escaped-quote :for/:id binding that
@@ -78,32 +83,31 @@ class ServiceApplicationTest extends TestCase
         // not just that surrounding static text is present.
         $response->assertSee('id="existing_amount"', false);
         $response->assertSee('value="50000.00"', false);
-        $response->assertSee('id="walk_in_amount"', false);
+        $response->assertSee('id="new_applicant_amount"', false);
         $response->assertSee('Register & Record Payment');
     }
 
-    public function test_registering_a_new_walk_in_applicant_charges_and_pays_in_one_step(): void
+    public function test_registering_a_new_applicant_charges_and_pays_in_one_step(): void
     {
         $user = User::factory()->create();
-        $service = Service::factory()->create(['name' => "Driver's License Processing", 'price' => 50000]);
+        Service::factory()->create(['name' => "Driver's License Processing", 'price' => 50000]);
 
-        $response = $this->actingAs($user)->post('/driver-license', $this->walkInPayload());
+        $response = $this->actingAs($user)->post('/driver-license', $this->newApplicantPayload());
 
         $response->assertSessionHasNoErrors();
-        $student = Student::where('email', 'okoro.emeka@example.com')->firstOrFail();
 
-        $this->assertTrue($student->courses->isEmpty());
-        $response->assertRedirect(route('students.show', $student));
+        $applicant = ServiceApplicant::where('phone', '08011112222')->firstOrFail();
+        $this->assertSame('Okoro Emeka', $applicant->name);
+        $this->assertDatabaseCount('students', 0);
 
-        $this->assertDatabaseHas('student_services', [
-            'student_id' => $student->id,
-            'service_id' => $service->id,
-            'price' => 50000,
-        ]);
+        $application = ServiceApplication::where('service_applicant_id', $applicant->id)->firstOrFail();
+        $this->assertSame('drivers_license', $application->category);
+        $this->assertMatchesRegularExpression('/^CDS-LIC-\d{5}$/', $application->reference);
+        $this->assertSame(50000.0, $application->amountPaid());
+        $this->assertSame('paid', $application->paymentStatus());
+        $this->assertSame('payment_confirmed', $application->status);
 
-        $studentService = StudentService::where('student_id', $student->id)->where('service_id', $service->id)->firstOrFail();
-        $this->assertSame(50000.0, $studentService->amountPaid());
-        $this->assertSame('paid', $studentService->status());
+        $response->assertRedirect(route('service-applicants.show', $applicant));
     }
 
     public function test_registering_an_existing_student_charges_and_pays_in_one_step(): void
@@ -129,19 +133,73 @@ class ServiceApplicationTest extends TestCase
         $this->assertSame('paid', $studentService->status());
     }
 
-    public function test_a_part_payment_leaves_the_charge_partially_paid(): void
+    public function test_registering_an_existing_applicant_for_another_service_reuses_their_profile(): void
+    {
+        $user = User::factory()->create();
+        Service::factory()->create(['name' => "Driver's License Processing", 'price' => 50000]);
+        $applicant = ServiceApplicant::factory()->create(['name' => 'Previously Registered']);
+
+        $response = $this->actingAs($user)->post('/driver-license', [
+            'mode' => 'existing_applicant',
+            'service_applicant_id' => $applicant->id,
+            'amount' => '50000',
+            'payment_method' => 'cash',
+            'payment_date' => now()->toDateString(),
+        ]);
+
+        $response->assertSessionHasNoErrors();
+        $this->assertDatabaseCount('service_applicants', 1);
+        $response->assertRedirect(route('service-applicants.show', $applicant));
+
+        $application = ServiceApplication::where('service_applicant_id', $applicant->id)->firstOrFail();
+        $this->assertSame('drivers_license', $application->category);
+        $this->assertSame(50000.0, $application->amountPaid());
+    }
+
+    public function test_a_part_payment_leaves_the_application_partially_paid(): void
     {
         $user = User::factory()->create();
         Service::factory()->create(['name' => "Driver's License Processing", 'price' => 50000]);
 
-        $response = $this->actingAs($user)->post('/driver-license', $this->walkInPayload(['amount' => '20000']));
+        $response = $this->actingAs($user)->post('/driver-license', $this->newApplicantPayload(['amount' => '20000']));
 
         $response->assertSessionHasNoErrors();
-        $student = Student::where('email', 'okoro.emeka@example.com')->firstOrFail();
 
-        $studentService = StudentService::where('student_id', $student->id)->firstOrFail();
-        $this->assertSame(20000.0, $studentService->amountPaid());
-        $this->assertSame('part_payment', $studentService->status());
+        $application = ServiceApplication::where('category', 'drivers_license')->firstOrFail();
+        $this->assertSame(50000.0, (float) $application->amount);
+        $this->assertSame(20000.0, $application->amountPaid());
+        $this->assertSame('part_payment', $application->paymentStatus());
+        $this->assertSame('new_application', $application->status);
+    }
+
+    public function test_paying_for_an_applicants_open_application_adds_to_it_instead_of_duplicating(): void
+    {
+        $user = User::factory()->create();
+        Service::factory()->create(['name' => "Driver's License Processing", 'price' => 50000]);
+        $applicant = ServiceApplicant::factory()->create();
+        $application = ServiceApplication::factory()->create([
+            'service_applicant_id' => $applicant->id,
+            'category' => 'drivers_license',
+            'amount' => 50000,
+            'status' => 'new_application',
+        ]);
+        $application->payments()->create(['amount' => 20000, 'payment_method' => 'cash', 'paid_at' => now()->toDateString()]);
+
+        $response = $this->actingAs($user)->post('/driver-license', [
+            'mode' => 'existing_applicant',
+            'service_applicant_id' => $applicant->id,
+            'amount' => '30000',
+            'payment_method' => 'cash',
+            'payment_date' => now()->toDateString(),
+        ]);
+
+        $response->assertSessionHasNoErrors();
+        $this->assertDatabaseCount('service_applications', 1);
+
+        $application->refresh();
+        $this->assertSame(50000.0, $application->amountPaid());
+        $this->assertSame('paid', $application->paymentStatus());
+        $this->assertSame('payment_confirmed', $application->status);
     }
 
     public function test_paying_for_an_existing_students_open_charge_adds_to_it_instead_of_duplicating(): void
@@ -169,27 +227,27 @@ class ServiceApplicationTest extends TestCase
         $this->assertSame('paid', $existingCharge->status());
     }
 
-    public function test_registering_a_walk_in_applicant_requires_the_core_fields(): void
+    public function test_registering_a_new_applicant_requires_the_core_fields(): void
     {
         $user = User::factory()->create();
         Service::factory()->create(['name' => "Learner's Permit"]);
 
-        $response = $this->actingAs($user)->post('/learners-permit', ['mode' => 'walk_in']);
+        $response = $this->actingAs($user)->post('/learners-permit', ['mode' => 'new_applicant']);
 
-        $response->assertSessionHasErrors(['name', 'email', 'phone', 'date_of_birth', 'amount', 'payment_method', 'payment_date']);
-        $this->assertDatabaseCount('students', 0);
+        $response->assertSessionHasErrors(['name', 'phone', 'amount', 'payment_method', 'payment_date']);
+        $this->assertDatabaseCount('service_applicants', 0);
     }
 
-    public function test_registering_a_walk_in_applicant_rejects_a_duplicate_email(): void
+    public function test_registering_a_new_applicant_with_a_phone_already_on_file_is_rejected(): void
     {
         $user = User::factory()->create();
         Service::factory()->create(['name' => "Learner's Permit"]);
-        Student::factory()->create(['email' => 'taken@example.com']);
+        ServiceApplicant::factory()->create(['phone' => '08011112222', 'name' => 'Already Registered']);
 
-        $response = $this->actingAs($user)->post('/learners-permit', $this->walkInPayload(['email' => 'taken@example.com']));
+        $response = $this->actingAs($user)->post('/learners-permit', $this->newApplicantPayload());
 
-        $response->assertSessionHasErrors('email');
-        $this->assertDatabaseCount('students', 1);
+        $response->assertSessionHasErrors('phone');
+        $this->assertDatabaseCount('service_applicants', 1);
     }
 
     public function test_selecting_an_existing_student_requires_a_valid_student_id(): void
@@ -207,13 +265,30 @@ class ServiceApplicationTest extends TestCase
         $response->assertSessionHasErrors('student_id');
     }
 
-    public function test_the_applicants_page_separates_walk_in_customers_from_existing_students(): void
+    public function test_selecting_an_existing_applicant_requires_a_valid_applicant_id(): void
+    {
+        $user = User::factory()->create();
+        Service::factory()->create(['name' => "Driver's License Processing"]);
+
+        $response = $this->actingAs($user)->post('/driver-license', [
+            'mode' => 'existing_applicant',
+            'amount' => '50000',
+            'payment_method' => 'cash',
+            'payment_date' => now()->toDateString(),
+        ]);
+
+        $response->assertSessionHasErrors('service_applicant_id');
+    }
+
+    public function test_the_applicants_page_separates_service_applicants_from_existing_students(): void
     {
         $user = User::factory()->create();
         $service = Service::factory()->create(['name' => "Driver's License Processing"]);
 
-        $walkIn = Student::factory()->create(['name' => 'Amaka Walk-in']);
-        $this->chargeFor($walkIn, $service);
+        ServiceApplication::factory()->create([
+            'category' => 'drivers_license',
+            'service_applicant_id' => ServiceApplicant::factory()->create(['name' => 'Amaka Applicant'])->id,
+        ]);
 
         $existingStudent = Student::factory()->create(['name' => 'Daniel Trainee']);
         $existingStudent->courses()->attach(Course::factory()->create()->id, ['enrolled_at' => now(), 'status' => 'active']);
@@ -223,10 +298,10 @@ class ServiceApplicationTest extends TestCase
 
         $response->assertOk();
         $response->assertSee("Driver's License");
-        $response->assertSee('Amaka Walk-in');
+        $response->assertSee('Amaka Applicant');
         $response->assertSee('Daniel Trainee');
         $response->assertViewHas('stats', fn (array $stats) => $stats['total'] === 2
-            && $stats['walk_in'] === 1
+            && $stats['new_applicant'] === 1
             && $stats['existing_student'] === 1);
     }
 
@@ -285,16 +360,21 @@ class ServiceApplicationTest extends TestCase
         $response->assertDontSee('Daniel Trainee');
     }
 
-    public function test_the_applicants_page_filters_by_processing_status(): void
+    public function test_the_applicants_page_filters_by_application_status(): void
     {
         $user = User::factory()->create();
-        $service = Service::factory()->create(['name' => "Driver's License Processing"]);
+        Service::factory()->create(['name' => "Driver's License Processing"]);
 
-        $notStarted = Student::factory()->create(['name' => 'Pending Applicant']);
-        $this->chargeFor($notStarted, $service, ['processing_status' => 'not_started']);
-
-        $completed = Student::factory()->create(['name' => 'Finished Applicant']);
-        $this->chargeFor($completed, $service, ['processing_status' => 'completed']);
+        ServiceApplication::factory()->create([
+            'category' => 'drivers_license',
+            'service_applicant_id' => ServiceApplicant::factory()->create(['name' => 'Pending Applicant'])->id,
+            'status' => 'new_application',
+        ]);
+        ServiceApplication::factory()->create([
+            'category' => 'drivers_license',
+            'service_applicant_id' => ServiceApplicant::factory()->create(['name' => 'Finished Applicant'])->id,
+            'status' => 'completed',
+        ]);
 
         $response = $this->actingAs($user)->get('/driver-license/applicants?status=completed');
 
@@ -330,11 +410,12 @@ class ServiceApplicationTest extends TestCase
 
     public function test_the_week_filter_includes_a_charge_made_on_the_first_day_of_the_week(): void
     {
-        // Regression test: whereBetween() against a timestamp column with
-        // an uncast Carbon lower bound stringifies as "Y-m-d 00:00:00",
-        // which would sort *after* a charge actually created on the
-        // Monday the week starts - the same bug already fixed once in
-        // DashboardController, guarded against here via toDateString().
+        // Regression test: a naive date-range comparison against an
+        // uncast Carbon lower bound stringifies as "Y-m-d 00:00:00", which
+        // would sort *after* a charge actually created on the Monday the
+        // week starts - the same bug already fixed once in
+        // DashboardController, guarded against here via a between() check
+        // on the real Carbon instance instead of a string comparison.
         $this->travelTo(Carbon::parse('next Monday')->setTime(10, 0));
 
         $user = User::factory()->create();
@@ -391,20 +472,20 @@ class ServiceApplicationTest extends TestCase
         $this->get('/online-certificate/applicants')->assertRedirect('/login');
     }
 
-    public function test_registering_a_walk_in_applicant_for_an_online_certificate_charges_and_pays_in_one_step(): void
+    public function test_registering_a_new_applicant_for_an_online_certificate_charges_and_pays_in_one_step(): void
     {
         $user = User::factory()->create();
-        $service = Service::factory()->create(['name' => 'Online Certificate', 'price' => 20000]);
+        Service::factory()->create(['name' => 'Online Certificate', 'price' => 20000]);
 
-        $response = $this->actingAs($user)->post('/online-certificate', $this->walkInPayload(['amount' => '20000']));
+        $response = $this->actingAs($user)->post('/online-certificate', $this->newApplicantPayload(['amount' => '20000']));
 
         $response->assertSessionHasNoErrors();
-        $student = Student::where('email', 'okoro.emeka@example.com')->firstOrFail();
-        $response->assertRedirect(route('students.show', $student));
+        $applicant = ServiceApplicant::where('phone', '08011112222')->firstOrFail();
 
-        $studentService = StudentService::where('student_id', $student->id)->where('service_id', $service->id)->firstOrFail();
-        $this->assertSame(20000.0, $studentService->amountPaid());
-        $this->assertSame('paid', $studentService->status());
+        $application = ServiceApplication::where('service_applicant_id', $applicant->id)->firstOrFail();
+        $this->assertSame('online_certificate', $application->category);
+        $this->assertSame(20000.0, $application->amountPaid());
+        $this->assertSame('paid', $application->paymentStatus());
     }
 
     public function test_the_online_certificate_applicants_page_lists_charges_made_for_it(): void
@@ -490,13 +571,13 @@ class ServiceApplicationTest extends TestCase
         $response->assertDontSee(route('services.create'), false);
     }
 
-    public function test_registering_a_walk_in_applicant_fails_gracefully_when_the_catalog_service_is_missing(): void
+    public function test_registering_a_new_applicant_fails_gracefully_when_the_catalog_service_is_missing(): void
     {
         $user = User::factory()->create();
 
-        $response = $this->actingAs($user)->post('/driver-license', $this->walkInPayload(['email' => 'no.catalog@example.com']));
+        $response = $this->actingAs($user)->post('/driver-license', $this->newApplicantPayload(['email' => 'no.catalog@example.com']));
 
         $response->assertSessionHasErrors('name');
-        $this->assertDatabaseCount('students', 0);
+        $this->assertDatabaseCount('service_applicants', 0);
     }
 }

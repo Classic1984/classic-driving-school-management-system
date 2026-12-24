@@ -1,11 +1,15 @@
 {{--
-    Shared applicant-list page for both the Driver's License and
-    Learner's Permit sections. Rendered by
+    Shared applicant-list page for the Driver's License, Learner's Permit
+    and Online Certificate sections. Rendered by
     ServiceApplicationController::applicants() with
-    $title/$service/$routePrefix varying per section - one file instead of
-    two near-identical blade views. The landing page for each section is
-    the combined register-and-pay form (index.blade.php) instead - see
-    the "Register Applicant" link above for why.
+    $title/$service/$routePrefix/$category varying per section. Each row in
+    $applications is a plain array (not an Eloquent model) shaped the same
+    way whether it came from a StudentService charge (an existing,
+    already-enrolled student) or a ServiceApplication (a standalone Service
+    Applicant) - see ServiceApplicationController::studentServiceRows() and
+    serviceApplicationRows(). The landing page for each section is the
+    combined register-and-pay form (index.blade.php) instead - see the
+    "Register Applicant" link above.
 --}}
 <x-app-layout>
     <x-slot name="header">
@@ -16,16 +20,10 @@
 
     @php
         $idCardIconPath = 'M15 9h3.75M15 12h3.75M15 15h3.75M4.5 19.5h15a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25v10.5A2.25 2.25 0 0 0 4.5 19.5Zm6.75-10.5a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Zm-4.5 4.5a4.5 4.5 0 0 1 4.5 0';
-
         $paymentStatusAccent = [
             'paid' => ['color' => 'green', 'border' => 'border-green-500'],
             'part_payment' => ['color' => 'amber', 'border' => 'border-gold-500'],
             'unpaid' => ['color' => 'red', 'border' => 'border-red-500'],
-        ];
-        $processingStatusColor = [
-            'not_started' => 'gray',
-            'processing' => 'blue',
-            'completed' => 'green',
         ];
     @endphp
 
@@ -38,7 +36,7 @@
                     </span>
                     <div>
                         <h3 class="text-2xl font-extrabold text-gray-900">{{ $title }}</h3>
-                        <p class="text-sm text-gray-500">{{ __('Walk-in applicants and students paying for this service, tracked separately from training') }}</p>
+                        <p class="text-sm text-gray-500">{{ __('Service Applicants and students paying for this service, tracked separately from training') }}</p>
                     </div>
                 </div>
 
@@ -54,9 +52,9 @@
                 <div class="relative grid grid-cols-2 sm:grid-cols-4 gap-3">
                     @foreach ([
                         ['value' => $stats['total'], 'label' => 'Total Applicants', 'icon' => 'M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 22.5c-2.676 0-5.216-.584-7.499-1.632Z', 'color' => 'purple'],
-                        ['value' => $stats['walk_in'], 'label' => 'Walk-in Customers', 'icon' => 'M2.25 21h19.5m-18-18v18m10.5-18v18m6-13.5V21M6.75 6.75h.75m-.75 3h.75m-.75 3h.75m3-6h.75m-.75 3h.75m-.75 3h.75M6.75 21v-3.375c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21', 'color' => 'blue'],
+                        ['value' => $stats['new_applicant'], 'label' => 'Service Applicants', 'icon' => 'M2.25 21h19.5m-18-18v18m10.5-18v18m6-13.5V21M6.75 6.75h.75m-.75 3h.75m-.75 3h.75m3-6h.75m-.75 3h.75m-.75 3h.75M6.75 21v-3.375c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21', 'color' => 'blue'],
                         ['value' => $stats['existing_student'], 'label' => 'Existing Students', 'icon' => 'M4.26 10.147a60.436 60.436 0 0 0-.491 6.347A48.62 48.62 0 0 1 12 20.904a48.62 48.62 0 0 1 8.232-4.41 60.46 60.46 0 0 0-.491-6.347m-15.482 0a50.636 50.636 0 0 0-2.658-.813A59.906 59.906 0 0 1 12 3.493a59.903 59.903 0 0 1 10.399 5.84A50.654 50.654 0 0 0 19.74 10.147m-15.482 0a50.717 50.717 0 0 1 7.74-3.342 50.717 50.717 0 0 1 7.74 3.342', 'color' => 'green'],
-                        ['value' => $stats['pending_processing'], 'label' => 'Pending Processing', 'icon' => 'M12 6v6l4 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z', 'color' => 'amber'],
+                        ['value' => $stats['pending'], 'label' => 'Pending', 'icon' => 'M12 6v6l4 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z', 'color' => 'amber'],
                     ] as $tile)
                         @php
                             $tileAccent = [
@@ -100,7 +98,7 @@
                         <x-input-label for="source" :value="__('Source')" />
                         <x-select id="source" name="source" class="mt-1 block w-full">
                             <option value="">{{ __('All') }}</option>
-                            <option value="walk_in" @selected($source === 'walk_in')>{{ __('Walk-in') }}</option>
+                            <option value="walk_in" @selected($source === 'walk_in')>{{ __('Service Applicant') }}</option>
                             <option value="existing_student" @selected($source === 'existing_student')>{{ __('Existing Student') }}</option>
                         </x-select>
                     </div>
@@ -118,6 +116,13 @@
                                 <option value="not_started" @selected($status === 'not_started')>{{ __('Not Started') }}</option>
                                 <option value="processing" @selected($status === 'processing')>{{ __('Processing') }}</option>
                                 <option value="completed" @selected($status === 'completed')>{{ __('Completed') }}</option>
+                            </optgroup>
+                            <optgroup label="{{ __('Service Applicant') }}">
+                                <option value="new_application" @selected($status === 'new_application')>{{ __('New Application') }}</option>
+                                <option value="payment_confirmed" @selected($status === 'payment_confirmed')>{{ __('Payment Confirmed') }}</option>
+                                <option value="awaiting_approval" @selected($status === 'awaiting_approval')>{{ __('Awaiting External Approval') }}</option>
+                                <option value="collected" @selected($status === 'collected')>{{ __('Collected or Delivered') }}</option>
+                                <option value="rejected" @selected($status === 'rejected')>{{ __('Rejected or Cancelled') }}</option>
                             </optgroup>
                         </x-select>
                     </div>
@@ -144,43 +149,41 @@
                                     <th class="px-3 py-3">{{ __('Price') }}</th>
                                 @endif
                                 <th class="px-3 py-3">{{ __('Payment') }}</th>
-                                <th class="px-3 py-3">{{ __('Processing') }}</th>
+                                <th class="px-3 py-3">{{ __('Status') }}</th>
                                 <th class="px-3 py-3"></th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-100">
-                            @forelse ($applications as $application)
+                            @forelse ($applications as $row)
                                 @php
-                                    $paymentStatus = $application->status();
-                                    $paymentAccent = $paymentStatusAccent[$paymentStatus];
-                                    $isWalkIn = $application->student->courses->isEmpty();
-                                    $initials = collect(explode(' ', $application->student->name))->map(fn ($part) => mb_substr($part, 0, 1))->take(2)->implode('');
+                                    $paymentAccent = $paymentStatusAccent[$row['payment_status']];
+                                    $initials = collect(explode(' ', $row['name']))->map(fn ($part) => mb_substr($part, 0, 1))->take(2)->implode('');
                                 @endphp
                                 <tr class="border-l-4 {{ $paymentAccent['border'] }}">
                                     <td class="px-3 py-3 text-sm align-top">
                                         <div class="flex items-center gap-2">
                                             <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-navy text-gold-400 text-xs font-bold">{{ $initials }}</span>
                                             <div>
-                                                <p class="font-semibold text-gray-800">{{ $application->student->name }}</p>
-                                                <p class="text-xs font-mono text-gray-400">{{ $application->student->student_id_number }}</p>
+                                                <p class="font-semibold text-gray-800">{{ $row['name'] }}</p>
+                                                <p class="text-xs font-mono text-gray-400">{{ $row['identifier'] }}</p>
                                             </div>
                                         </div>
                                     </td>
                                     <td class="px-3 py-3 text-sm align-top">
-                                        <x-badge :color="$isWalkIn ? 'gray' : 'blue'">{{ $isWalkIn ? __('Walk-in') : __('Existing Student') }}</x-badge>
+                                        <x-badge :color="$row['source'] === 'walk_in' ? 'gray' : 'blue'">{{ $row['source'] === 'walk_in' ? __('Service Applicant') : __('Existing Student') }}</x-badge>
                                     </td>
-                                    <td class="px-3 py-3 text-sm align-top text-gray-600">{{ $application->created_at->format('M j, Y') }}</td>
+                                    <td class="px-3 py-3 text-sm align-top text-gray-600">{{ $row['created_at']->format('M j, Y') }}</td>
                                     @if (auth()->user()->isDirector())
-                                        <td class="px-3 py-3 text-sm align-top font-semibold text-gray-800">₦{{ number_format($application->price, 2) }}</td>
+                                        <td class="px-3 py-3 text-sm align-top font-semibold text-gray-800">₦{{ number_format($row['price'], 2) }}</td>
                                     @endif
                                     <td class="px-3 py-3 text-sm align-top">
-                                        <x-badge :color="$paymentAccent['color']">{{ __(ucwords(str_replace('_', ' ', $paymentStatus))) }}</x-badge>
+                                        <x-badge :color="$paymentAccent['color']">{{ __(ucwords(str_replace('_', ' ', $row['payment_status']))) }}</x-badge>
                                     </td>
                                     <td class="px-3 py-3 text-sm align-top">
-                                        <x-badge :color="$processingStatusColor[$application->processing_status]">{{ $application->processingStatusLabel() }}</x-badge>
+                                        <x-badge :color="$row['status_color']">{{ $row['status_label'] }}</x-badge>
                                     </td>
                                     <td class="px-3 py-3 text-sm align-top text-right">
-                                        <a href="{{ route('students.show', $application->student_id) }}" class="text-sm font-semibold text-gold-600 hover:underline">{{ __('View') }}</a>
+                                        <a href="{{ $row['view_url'] }}" class="text-sm font-semibold text-gold-600 hover:underline">{{ __('View') }}</a>
                                     </td>
                                 </tr>
                             @empty

@@ -1,12 +1,19 @@
 {{--
-    The landing page for both the Driver's License and Learner's Permit
-    sections - register an applicant (existing student or new walk-in)
-    and take their payment in one combined form, so staff never have to
-    jump to a separate payment screen to finish the job. Rendered by
-    ServiceApplicationController::form() with $title/$service/$routePrefix
-    varying per section - one file instead of two near-identical views.
-    The applicant list lives at "{routePrefix}.applicants" instead - see
-    the link below.
+    The landing page for the Driver's License, Learner's Permit and Online
+    Certificate sections - register an applicant and take their payment in
+    one combined form, so staff never have to jump to a separate payment
+    screen to finish the job. Rendered by ServiceApplicationController::form()
+    with $title/$service/$routePrefix/$category varying per section - one
+    file instead of three near-identical views. The applicant list lives at
+    "{routePrefix}.applicants" instead - see the link below.
+
+    Three tabs, matching Section 12 of the Service Applicants proposal:
+    "Existing Student" (unchanged - billed through StudentService, since the
+    purchase belongs on their student profile), "Existing Applicant" (someone
+    who already has a Service Applicant profile from an earlier application,
+    applying for another service), and "New Applicant" (a brand new profile -
+    the server checks for a phone/email match before creating one, see
+    StoreServiceRegistrationRequest::withValidator()).
 --}}
 <x-app-layout>
     <x-slot name="header">
@@ -40,7 +47,7 @@
             </div>
 
             <div x-data="{ tab: '{{ $activeTab }}' }" class="p-4 sm:p-8 bg-white shadow-sm ring-1 ring-gray-200 sm:rounded-xl">
-                <div class="flex gap-2 border-b border-gray-200 mb-6">
+                <div class="flex flex-wrap gap-2 border-b border-gray-200 mb-6">
                     <button
                         type="button"
                         @click="tab = 'existing'"
@@ -51,11 +58,19 @@
                     </button>
                     <button
                         type="button"
-                        @click="tab = 'walk_in'"
-                        :class="tab === 'walk_in' ? 'border-gold-500 text-gold-600' : 'border-transparent text-gray-500 hover:text-gray-700'"
+                        @click="tab = 'existing_applicant'"
+                        :class="tab === 'existing_applicant' ? 'border-gold-500 text-gold-600' : 'border-transparent text-gray-500 hover:text-gray-700'"
                         class="px-4 py-2.5 text-sm font-semibold border-b-2 transition"
                     >
-                        {{ __('New Walk-in Applicant') }}
+                        {{ __('Existing Applicant') }}
+                    </button>
+                    <button
+                        type="button"
+                        @click="tab = 'new_applicant'"
+                        :class="tab === 'new_applicant' ? 'border-gold-500 text-gold-600' : 'border-transparent text-gray-500 hover:text-gray-700'"
+                        class="px-4 py-2.5 text-sm font-semibold border-b-2 transition"
+                    >
+                        {{ __('New Applicant') }}
                     </button>
                 </div>
 
@@ -85,12 +100,38 @@
                     </form>
                 </div>
 
-                <div x-show="tab === 'walk_in'" x-cloak>
+                <div x-show="tab === 'existing_applicant'" x-cloak>
+                    <p class="text-sm text-gray-500 mb-4">{{ __('Already has a Service Applicant profile from an earlier application? Select them below.') }}</p>
+
+                    <form method="post" action="{{ route("{$routePrefix}.store") }}" class="space-y-6">
+                        @csrf
+                        <input type="hidden" name="mode" value="existing_applicant">
+
+                        <div>
+                            <x-input-label for="service_applicant_id" :value="__('Applicant')" />
+                            <x-select id="service_applicant_id" name="service_applicant_id" class="mt-1 block w-full" required>
+                                <option value="">{{ __('Select an applicant') }}</option>
+                                @foreach ($applicants as $availableApplicant)
+                                    <option value="{{ $availableApplicant->id }}" @selected((string) old('service_applicant_id') === (string) $availableApplicant->id)>{{ $availableApplicant->name }} ({{ $availableApplicant->phone }})</option>
+                                @endforeach
+                            </x-select>
+                            <x-input-error class="mt-2" :messages="$errors->get('service_applicant_id')" />
+                        </div>
+
+                        @include('service-applications.partials.payment-fields', ['idPrefix' => 'existing_applicant'])
+
+                        <div class="flex items-center gap-4">
+                            <x-primary-button>{{ __('Register & Record Payment') }}</x-primary-button>
+                        </div>
+                    </form>
+                </div>
+
+                <div x-show="tab === 'new_applicant'" x-cloak>
                     <p class="text-sm text-gray-500 mb-4">{{ __('Only here to process :title? Register their basic details, then confirm the payment.', ['title' => $title]) }}</p>
 
                     <form method="post" action="{{ route("{$routePrefix}.store") }}" class="space-y-6">
                         @csrf
-                        <input type="hidden" name="mode" value="walk_in">
+                        <input type="hidden" name="mode" value="new_applicant">
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
                             <div>
@@ -100,25 +141,37 @@
                             </div>
 
                             <div>
-                                <x-input-label for="email" :value="__('Email')" />
-                                <x-text-input id="email" name="email" type="email" class="mt-1 block w-full" :value="old('email')" required />
-                                <x-input-error class="mt-2" :messages="$errors->get('email')" />
-                            </div>
-
-                            <div>
                                 <x-input-label for="phone" :value="__('Phone')" />
                                 <x-text-input id="phone" name="phone" type="text" class="mt-1 block w-full" :value="old('phone')" required />
                                 <x-input-error class="mt-2" :messages="$errors->get('phone')" />
                             </div>
 
                             <div>
-                                <x-input-label for="date_of_birth" :value="__('Date of Birth')" />
-                                <x-text-input id="date_of_birth" name="date_of_birth" type="date" class="mt-1 block w-full" :value="old('date_of_birth')" :max="now()->subDay()->toDateString()" required />
+                                <x-input-label for="alternative_phone" :value="__('Alternative Phone (optional)')" />
+                                <x-text-input id="alternative_phone" name="alternative_phone" type="text" class="mt-1 block w-full" :value="old('alternative_phone')" />
+                                <x-input-error class="mt-2" :messages="$errors->get('alternative_phone')" />
+                            </div>
+
+                            <div>
+                                <x-input-label for="email" :value="__('Email (optional)')" />
+                                <x-text-input id="email" name="email" type="email" class="mt-1 block w-full" :value="old('email')" />
+                                <x-input-error class="mt-2" :messages="$errors->get('email')" />
+                            </div>
+
+                            <div>
+                                <x-input-label for="date_of_birth" :value="__('Date of Birth (optional)')" />
+                                <x-text-input id="date_of_birth" name="date_of_birth" type="date" class="mt-1 block w-full" :value="old('date_of_birth')" :max="now()->subDay()->toDateString()" />
                                 <x-input-error class="mt-2" :messages="$errors->get('date_of_birth')" />
+                            </div>
+
+                            <div>
+                                <x-input-label for="address" :value="__('Address (optional)')" />
+                                <x-text-input id="address" name="address" type="text" class="mt-1 block w-full" :value="old('address')" />
+                                <x-input-error class="mt-2" :messages="$errors->get('address')" />
                             </div>
                         </div>
 
-                        @include('service-applications.partials.payment-fields', ['idPrefix' => 'walk_in'])
+                        @include('service-applications.partials.payment-fields', ['idPrefix' => 'new_applicant'])
 
                         <div class="flex items-center gap-4">
                             <x-primary-button>{{ __('Register & Record Payment') }}</x-primary-button>
