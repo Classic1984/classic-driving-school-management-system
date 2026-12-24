@@ -82,6 +82,9 @@
         <x-responsive-nav-link :href="route('certificates.index')" :active="request()->routeIs('certificates.*')">
             {{ __('Certificates') }}
         </x-responsive-nav-link>
+        <x-responsive-nav-link :href="route('front-desk.check-in')" :active="request()->routeIs('front-desk.check-in')">
+            {{ __('Front Desk Check-In') }}
+        </x-responsive-nav-link>
         @if (auth()->user()->isDirector())
             <x-responsive-nav-link :href="route('approvals.index')" :active="request()->routeIs('approvals.*')">
                 {{ __('Approval Centre') }}

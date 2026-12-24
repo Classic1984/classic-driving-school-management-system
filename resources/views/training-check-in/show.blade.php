@@ -106,4 +106,14 @@
     <p class="mt-8 text-center text-xs text-gray-400">
         {{ __('Classic Driving School & Son Nigeria Limited - Training Check-In') }}
     </p>
+
+    <script>
+        // Lets the Front Desk Check-In kiosk (resources/views/front-desk/check-in.blade.php),
+        // which loads this page in an iframe, know which result landed so it
+        // can auto-reset for the next scan. No-op for a normal phone/browser
+        // visit, where there is no parent frame to tell.
+        if (window.parent !== window) {
+            window.parent.postMessage({ cdsmsCheckIn: true, result: @json($result) }, window.location.origin);
+        }
+    </script>
 </x-guest-layout>
