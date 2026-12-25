@@ -427,6 +427,43 @@ class DashboardTest extends TestCase
         $response->assertSee('Locked Course · ₦6,543.00');
     }
 
+    /**
+     * Regression test: an enrollment can go overdue without its persisted
+     * status column ever being flipped to "locked" - that only happens the
+     * next time something calls refreshStatus()/reconcile() on it (a
+     * payment, the daily app:refresh-enrollment-locks job, or someone
+     * trying to log attendance). Before this was fixed, such a student was
+     * invisible on this tile - staff only discovered they were locked when
+     * attendance logging rejected them. Loading the dashboard must catch
+     * this live, not just trust the stale column.
+     */
+    public function test_the_locked_tile_catches_an_overdue_enrollment_whose_status_column_is_still_stale(): void
+    {
+        $user = User::factory()->create();
+        $student = Student::factory()->create();
+        $course = Course::factory()->create(['name' => 'Stale Status Course', 'fee' => 7500]);
+        $student->courses()->attach($course->id, [
+            'enrolled_at' => now()->subDays(10),
+            'due_date' => now()->subDays(6),
+            // Deliberately still "active" - nothing has refreshed this
+            // enrollment since it went overdue.
+            'status' => 'active',
+            'fee' => 7500,
+        ]);
+
+        $response = $this->actingAs($user)->get('/dashboard');
+
+        $response->assertOk();
+        $response->assertSee('Stale Status Course · ₦7,500.00');
+
+        $this->assertDatabaseHas('course_student', [
+            'student_id' => $student->id,
+            'course_id' => $course->id,
+            'status' => 'locked',
+            'locked_reason' => 'overdue_balance',
+        ]);
+    }
+
     public function test_a_locked_enrollments_balance_is_excluded_from_pending_payments(): void
     {
         $user = User::factory()->create();
