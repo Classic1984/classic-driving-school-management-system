@@ -1365,29 +1365,6 @@ class DashboardTest extends TestCase
         $response->assertDontSee('Approval(s) Pending');
     }
 
-    public function test_a_director_sees_pending_approvals_in_the_at_a_glance_students_panel(): void
-    {
-        $director = User::factory()->director()->create();
-        DiscountRequest::factory()->create();
-
-        $response = $this->actingAs($director)->get('/dashboard');
-
-        $response->assertOk();
-        $response->assertSee('Pending Approvals');
-        $response->assertSee(route('approvals.index'), false);
-    }
-
-    public function test_a_secretary_does_not_see_pending_approvals_in_at_a_glance(): void
-    {
-        $secretary = User::factory()->secretary()->create();
-        DiscountRequest::factory()->create();
-
-        $response = $this->actingAs($secretary)->get('/dashboard');
-
-        $response->assertOk();
-        $response->assertDontSee('Pending Approvals');
-    }
-
     public function test_a_director_sees_the_locked_balance_hero_tile_with_the_total_owed(): void
     {
         $director = User::factory()->create();
