@@ -18,6 +18,7 @@ use App\Models\Student;
 use App\Models\StudentCorrectionRequest;
 use App\Models\StudentService;
 use App\Models\Vehicle;
+use Carbon\Carbon;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
@@ -115,17 +116,29 @@ class DashboardController extends Controller
         }
 
         // Once an enrollment actually goes overdue, the system locks it on
-        // its own (see Enrollment::applyLockingRules()) - so "overdue" was
-        // never really a third state distinct from "locked", just the same
-        // enrollment briefly caught before the lock refresh runs. Every
-        // "pending/outstanding payments" figure below (the KPI total, its
-        // list, the count, and the "Upcoming Payments" card) is meant to be
-        // everyone who owes money and ISN'T locked yet - a locked student's
-        // balance is already represented by the Locked Balance tile, so
-        // including them here too would double-count the same balance
-        // under two different widgets. A completed enrollment can still
-        // owe a balance (training completion doesn't clear it), so only
-        // "locked" is excluded here, not "completed".
+        // its own (see Enrollment::applyLockingRules()) - but only the next
+        // time something calls refreshStatus()/reconcile() on that specific
+        // enrollment (a payment, the daily app:refresh-enrollment-locks job,
+        // or someone trying to log attendance). Until then, its persisted
+        // status column still says "active" even though it's overdue in
+        // reality - which previously meant a student could go missing from
+        // the Locked tile below for up to a day, only to be "discovered"
+        // locked when staff tried to log their training. Refreshing every
+        // active enrollment here closes that gap for anyone looking at the
+        // dashboard; refreshStatus() only writes when the computed status
+        // actually changed, so this is a no-op for everyone already correct.
+        Enrollment::where('status', 'active')->get()->each->refreshStatus();
+
+        // Every "pending/outstanding payments" figure below (the KPI total,
+        // its list, the count, and the "Upcoming Payments" card) is meant to
+        // be everyone who owes money and ISN'T locked yet - a locked
+        // student's balance is already represented by the Locked Balance
+        // tile, so including them here too would double-count the same
+        // balance under two different widgets. A completed enrollment can
+        // still owe a balance (training completion doesn't clear it), so
+        // only "locked" is excluded here, not "completed". Querying fresh
+        // (rather than reusing the collection refreshStatus() just iterated)
+        // picks up any status changes the refresh above just persisted.
         $outstandingEnrollments = Enrollment::with(['student', 'course'])
             ->get()
             ->filter(fn (Enrollment $enrollment) => $enrollment->balance() > 0 && $enrollment->status !== 'locked');
@@ -455,7 +468,10 @@ class DashboardController extends Controller
             'payments_received_today' => $stats['payments'],
             'payments_pending_count' => $outstandingEnrollments->count(),
             'approaching_completion' => $approachingCompletionEnrollments->count(),
-            'locked_students' => Enrollment::where('status', 'locked')->count(),
+            // Reuses $lockedEnrollments (already refreshed live above)
+            // rather than a separate query, so this count can never drift
+            // from the list the tile actually links to.
+            'locked_students' => $lockedEnrollments->count(),
             'pending_approvals' => DiscountRequest::where('status', 'pending')->count()
                 + StudentCorrectionRequest::where('status', 'pending')->count()
                 + AssessmentRequest::where('status', 'pending')->count()
@@ -468,7 +484,7 @@ class DashboardController extends Controller
         // compared against the 6 months before it - oldest first, each a
         // real figure, not a projection or placeholder.
         $revenueTrendFull = $request->user()->isDirector()
-            ? $this->monthlyTrend(12, fn (\Carbon\Carbon $start, \Carbon\Carbon $end) => Payment::where('status', 'paid')
+            ? $this->monthlyTrend(12, fn (Carbon $start, Carbon $end) => Payment::where('status', 'paid')
                 ->whereDate('payment_date', '>=', $start->toDateString())
                 ->whereDate('payment_date', '<=', $end->toDateString())
                 ->sum('amount')
@@ -490,7 +506,7 @@ class DashboardController extends Controller
         // Registration Trend widget: new students by enrollment_date, same
         // 12-month fetch/6-month display split as above - visible to every
         // role, unlike revenue.
-        $registrationTrendFull = $this->monthlyTrend(12, fn (\Carbon\Carbon $start, \Carbon\Carbon $end) => Student::whereDate('enrollment_date', '>=', $start->toDateString())
+        $registrationTrendFull = $this->monthlyTrend(12, fn (Carbon $start, Carbon $end) => Student::whereDate('enrollment_date', '>=', $start->toDateString())
             ->whereDate('enrollment_date', '<=', $end->toDateString())
             ->count());
         $registrationTrend = array_slice($registrationTrendFull, 6);
