@@ -67,7 +67,8 @@ class ServiceApplicationTest extends TestCase
     {
         $user = User::factory()->create();
         Service::factory()->create(['name' => "Driver's License Processing", 'price' => 50000]);
-        Student::factory()->create(['name' => 'Existing Chisom']);
+        $trainee = Student::factory()->create(['name' => 'Existing Chisom']);
+        $trainee->courses()->attach(Course::factory()->create()->id, ['enrolled_at' => now(), 'status' => 'active']);
 
         $response = $this->actingAs($user)->get('/driver-license');
 
@@ -86,6 +87,29 @@ class ServiceApplicationTest extends TestCase
         $response->assertSee('value="50000.00"', false);
         $response->assertSee('id="new_applicant_amount"', false);
         $response->assertSee('Register & Record Payment');
+    }
+
+    /**
+     * Regression test: the "Existing Student" tab is explicitly for
+     * students already enrolled in a course ("Already a training student?
+     * Select them below") - a walk-in-only registrant (no course
+     * enrollment) has no business showing up there, same mix-up already
+     * fixed on the main Students list and the dashboard's Total Students
+     * tile.
+     */
+    public function test_the_existing_student_tab_excludes_a_walkin_only_registrant(): void
+    {
+        $user = User::factory()->create();
+        Service::factory()->create(['name' => "Driver's License Processing", 'price' => 50000]);
+        Student::factory()->create(['name' => 'Walkin Wale']);
+        $trainee = Student::factory()->create(['name' => 'Training Tolu']);
+        $trainee->courses()->attach(Course::factory()->create()->id, ['enrolled_at' => now(), 'status' => 'active']);
+
+        $response = $this->actingAs($user)->get('/driver-license');
+
+        $response->assertOk();
+        $response->assertSee('Training Tolu');
+        $response->assertDontSee('Walkin Wale');
     }
 
     public function test_registering_a_new_applicant_charges_and_pays_in_one_step(): void

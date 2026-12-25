@@ -132,7 +132,12 @@ class ServiceApplicationController extends Controller
             'service' => $service,
             'routePrefix' => $routePrefix,
             'category' => $category,
-            'students' => Student::orderBy('name')->get(),
+            // "Existing Student" (the "already a training student" tab
+            // below) means exactly that - a walk-in-only registrant with no
+            // course enrollment has no student profile this charge could
+            // sensibly land on, so they belong in "Existing Applicant"/"New
+            // Applicant" instead, same as everyone else here.
+            'students' => Student::whereHas('courses')->orderBy('name')->get(),
             'applicants' => ServiceApplicant::orderBy('name')->get(),
         ]);
     }
