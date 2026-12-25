@@ -15,6 +15,7 @@ use App\Notifications\GracePeriodEndingSoonNotification;
 use App\Notifications\PaymentReminderNotification;
 use App\Notifications\TrainingCompletedNotification;
 use App\Notifications\TrainingDaysRemainingNotification;
+use App\Notifications\TrainingPeriodExpiringNotification;
 use App\Services\TermiiSmsService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
@@ -514,6 +515,102 @@ class EnrollmentNotificationTest extends TestCase
 
             return in_array('A certificate has been issued and is ready for collection at the school office.', $mail->introLines, true);
         });
+    }
+
+    public function test_admins_and_the_student_are_notified_once_the_training_period_deadline_enters_the_reminder_window(): void
+    {
+        Notification::fake();
+        config(['services.termii.api_key' => 'fake-key']);
+        Http::fake(['api.ng.termii.com/*' => Http::response(['message_id' => '1'], 200)]);
+
+        $admin = User::factory()->create(['role' => 'admin']);
+        $course = Course::factory()->create(['fee' => 100, 'duration_weeks' => 4, 'name' => 'Beginner Training']);
+        $student = Student::factory()->create(['phone' => '08031234567']);
+        $course->students()->attach($student->id, [
+            'enrolled_at' => now()->subMonths(2)->addDays(5)->toDateString(),
+            'due_date' => now()->addDays(5)->toDateString(),
+            'status' => 'active',
+        ]);
+        Payment::factory()->create(['student_id' => $student->id, 'course_id' => $course->id, 'amount' => 100, 'status' => 'paid']);
+
+        $enrollment = Enrollment::where('student_id', $student->id)->where('course_id', $course->id)->firstOrFail();
+        $deadline = $enrollment->expectedCompletionDate()->format('Y-m-d');
+        $enrollment->refreshStatus();
+
+        Notification::assertSentTo($admin, TrainingPeriodExpiringNotification::class);
+        Http::assertSent(fn ($request) => $request['to'] === '2348031234567'
+            && str_contains($request['sms'], "Your training period for Beginner Training ends on {$deadline}"));
+        $this->assertDatabaseHas('message_logs', [
+            'recipient_id' => $student->id,
+            'purpose' => 'training_period_expiring',
+            'channel' => 'sms',
+            'status' => 'sent',
+        ]);
+    }
+
+    public function test_the_training_period_reminder_is_not_resent_on_every_refresh(): void
+    {
+        Notification::fake();
+
+        $admin = User::factory()->create(['role' => 'admin']);
+        $course = Course::factory()->create(['fee' => 100, 'duration_weeks' => 4]);
+        $student = Student::factory()->create();
+        $course->students()->attach($student->id, [
+            'enrolled_at' => now()->subMonths(2)->addDays(5)->toDateString(),
+            'due_date' => now()->addDays(5)->toDateString(),
+            'status' => 'active',
+        ]);
+        Payment::factory()->create(['student_id' => $student->id, 'course_id' => $course->id, 'amount' => 100, 'status' => 'paid']);
+
+        $enrollment = Enrollment::where('student_id', $student->id)->where('course_id', $course->id)->firstOrFail();
+        $enrollment->refreshStatus();
+        $enrollment->fresh()->refreshStatus();
+        $enrollment->fresh()->refreshStatus();
+
+        Notification::assertSentToTimes($admin, TrainingPeriodExpiringNotification::class, 1);
+    }
+
+    public function test_no_training_period_reminder_is_sent_while_still_far_from_the_deadline(): void
+    {
+        Notification::fake();
+
+        $admin = User::factory()->create(['role' => 'admin']);
+        $course = Course::factory()->create(['fee' => 100, 'duration_weeks' => 4]);
+        $student = Student::factory()->create();
+        $course->students()->attach($student->id, [
+            'enrolled_at' => now()->toDateString(),
+            'due_date' => now()->addMonths(2)->toDateString(),
+            'status' => 'active',
+        ]);
+        Payment::factory()->create(['student_id' => $student->id, 'course_id' => $course->id, 'amount' => 100, 'status' => 'paid']);
+
+        $enrollment = Enrollment::where('student_id', $student->id)->where('course_id', $course->id)->firstOrFail();
+        $enrollment->refreshStatus();
+
+        Notification::assertNotSentTo($admin, TrainingPeriodExpiringNotification::class);
+        $this->assertDatabaseMissing('message_logs', ['purpose' => 'training_period_expiring']);
+    }
+
+    public function test_no_training_period_reminder_is_sent_once_the_enrollment_has_already_locked_for_an_expired_training_period(): void
+    {
+        Notification::fake();
+
+        $admin = User::factory()->create(['role' => 'admin']);
+        $course = Course::factory()->create(['fee' => 100, 'duration_weeks' => 4]);
+        $student = Student::factory()->create();
+        $course->students()->attach($student->id, [
+            'enrolled_at' => now()->subMonths(3)->toDateString(),
+            'due_date' => now()->subMonths(3)->addDays(4)->toDateString(),
+            'status' => 'active',
+        ]);
+        Payment::factory()->create(['student_id' => $student->id, 'course_id' => $course->id, 'amount' => 100, 'status' => 'paid']);
+
+        $enrollment = Enrollment::where('student_id', $student->id)->where('course_id', $course->id)->firstOrFail();
+        $enrollment->refreshStatus();
+
+        $this->assertSame('locked', $enrollment->fresh()->status);
+        Notification::assertNotSentTo($admin, TrainingPeriodExpiringNotification::class);
+        $this->assertDatabaseMissing('message_logs', ['purpose' => 'training_period_expiring']);
     }
 
     public function test_one_enrollments_reminder_failing_does_not_stop_other_enrollments_from_being_refreshed(): void

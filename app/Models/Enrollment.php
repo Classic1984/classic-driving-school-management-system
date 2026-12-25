@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Notifications\EnrollmentLockedNotification;
 use App\Notifications\TrainingCompletedNotification;
 use App\Notifications\TrainingDaysRemainingNotification;
+use App\Notifications\TrainingPeriodExpiringNotification;
 use App\Services\TermiiSmsService;
 use App\Services\WebPushService;
 use App\Services\WhatsAppService;
@@ -59,6 +60,13 @@ class Enrollment extends Pivot
     public const PAYMENT_RISK_WINDOW_DAYS = 5;
 
     /**
+     * How many days out from the training-period deadline the student and
+     * staff should be proactively warned, before the enrollment actually
+     * locks on its own for an expired training period.
+     */
+    public const TRAINING_PERIOD_REMINDER_WINDOW_DAYS = 7;
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>
@@ -75,6 +83,7 @@ class Enrollment extends Pivot
             'reactivated_at' => 'date',
             'reactivation_fee' => 'decimal:2',
             'training_reminder_sent_at' => 'datetime',
+            'training_period_reminder_sent_at' => 'datetime',
             'online_certificate_fee' => 'decimal:2',
             'student_certificate_fee' => 'decimal:2',
         ];
@@ -273,6 +282,28 @@ class Enrollment extends Pivot
         $warningStart = $this->due_date->copy()->subDays(self::PAYMENT_RISK_WINDOW_DAYS)->toDateString();
 
         return $dueDate >= $today && $today >= $warningStart;
+    }
+
+    /**
+     * Whether this active enrollment's training-period deadline is
+     * approaching but hasn't passed yet - a proactive nudge to finish up
+     * or renew, before the enrollment locks on its own. Mirrors
+     * isPaymentRisk() above for the training-period deadline instead of
+     * the payment due date.
+     */
+    public function isTrainingPeriodExpiringSoon(): bool
+    {
+        $deadline = $this->expectedCompletionDate();
+
+        if ($this->status !== 'active' || $deadline === null) {
+            return false;
+        }
+
+        $today = now()->toDateString();
+        $deadlineDate = $deadline->toDateString();
+        $windowStart = $deadline->copy()->subDays(self::TRAINING_PERIOD_REMINDER_WINDOW_DAYS)->toDateString();
+
+        return $deadlineDate >= $today && $today >= $windowStart;
     }
 
     /**
@@ -800,6 +831,7 @@ class Enrollment extends Pivot
 
         $this->applyLockingRules();
         $this->maybeNotifyDaysRemaining();
+        $this->maybeNotifyTrainingPeriodExpiring();
     }
 
     /**
@@ -832,6 +864,7 @@ class Enrollment extends Pivot
 
         $this->applyLockingRules();
         $this->maybeNotifyDaysRemaining();
+        $this->maybeNotifyTrainingPeriodExpiring();
 
         $this->student->refreshStatus();
     }
@@ -886,6 +919,30 @@ class Enrollment extends Pivot
             $this->forceFill(['training_reminder_sent_at' => now()])->save();
         } elseif (! $withinThreshold && $this->training_reminder_sent_at !== null) {
             $this->forceFill(['training_reminder_sent_at' => null])->save();
+        }
+    }
+
+    /**
+     * Notify staff and the student once, the first time this enrollment's
+     * training-period deadline enters the reminder window. Re-arms if the
+     * deadline moves back out of the window, so a later re-approach
+     * notifies again.
+     */
+    protected function maybeNotifyTrainingPeriodExpiring(): void
+    {
+        $withinWindow = $this->isTrainingPeriodExpiringSoon();
+
+        if ($withinWindow && $this->training_period_reminder_sent_at === null) {
+            Notification::send(User::admins()->get(), new TrainingPeriodExpiringNotification($this));
+            $deadline = $this->expectedCompletionDate()->format('Y-m-d');
+            $this->textStudent(
+                'training_period_expiring',
+                "Classic Driving School: Your training period for {$this->course->name} ends on {$deadline}. Please complete your training soon, or contact the school office to discuss renewing your enrollment.",
+                ['1' => $this->course->name, '2' => $deadline]
+            );
+            $this->forceFill(['training_period_reminder_sent_at' => now()])->save();
+        } elseif (! $withinWindow && $this->training_period_reminder_sent_at !== null) {
+            $this->forceFill(['training_period_reminder_sent_at' => null])->save();
         }
     }
 
