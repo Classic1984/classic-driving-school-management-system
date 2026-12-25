@@ -366,7 +366,33 @@ class DashboardTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('Walk-in Students');
-        $response->assertSeeInOrder(['Total Students', '2', 'Walk-in Students', '1']);
+        // Total Students counts only the one actually enrolled in a course -
+        // the walk-in-only registrant is represented by its own tile, not
+        // folded into this total.
+        $response->assertSeeInOrder(['Total Students', '1', 'Walk-in Students', '1']);
+    }
+
+    /**
+     * Regression test: the Total Students hero tile used to add the
+     * walk-in-only count into its own figure (and its "In Program · N
+     * Walk-in" sub-caption), even though clicking it goes to the Students
+     * index - which, since walk-ins were split into their own section, no
+     * longer lists them. The tile's number must match what that page
+     * actually shows.
+     */
+    public function test_total_students_hero_tile_excludes_walkin_only_registrants(): void
+    {
+        $user = User::factory()->create();
+        $trainee = Student::factory()->create();
+        $course = Course::factory()->create();
+        $trainee->courses()->attach($course->id, ['enrolled_at' => now(), 'status' => 'active']);
+        Student::factory()->count(3)->create();
+
+        $response = $this->actingAs($user)->get('/dashboard');
+
+        $response->assertOk();
+        $response->assertSeeInOrder(['Total Students', '1']);
+        $response->assertDontSee('3 '.__('Walk-in'));
     }
 
     public function test_a_director_sees_a_shortcut_to_record_an_investment_return(): void
