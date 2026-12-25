@@ -6,6 +6,7 @@ use Database\Factories\CertificateFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Str;
 
 class Certificate extends Model
@@ -50,6 +51,20 @@ class Certificate extends Model
     public function instructor(): BelongsTo
     {
         return $this->belongsTo(Instructor::class);
+    }
+
+    public function feedback(): HasOne
+    {
+        return $this->hasOne(CertificateFeedback::class);
+    }
+
+    /**
+     * The public survey page for this certificate, created on demand the
+     * first time it's needed - see CertificateController::sendFeedbackSurvey().
+     */
+    public function feedbackSurveyUrl(): string
+    {
+        return route('public-certificate-feedback.show', $this->feedback()->firstOrCreate()->token);
     }
 
     /**
