@@ -40,6 +40,7 @@ class StudentTest extends TestCase
     {
         $user = User::factory()->create();
         $student = Student::factory()->create(['name' => 'Jane Doe']);
+        $this->enrollInCourse($student);
 
         $response = $this->actingAs($user)->get('/students');
 
@@ -51,6 +52,7 @@ class StudentTest extends TestCase
     {
         $user = User::factory()->create();
         $student = Student::factory()->create(['name' => 'Jane Doe']);
+        $this->enrollInCourse($student);
 
         $response = $this->actingAs($user)->get('/students');
 
@@ -61,9 +63,9 @@ class StudentTest extends TestCase
     public function test_student_index_can_be_filtered_by_search_term(): void
     {
         $user = User::factory()->create();
-        Student::factory()->create(['name' => 'Jane Doe', 'email' => 'jane@example.com']);
-        Student::factory()->create(['name' => 'Jane Austen', 'email' => 'austen@example.com']);
-        Student::factory()->create(['name' => 'John Smith', 'email' => 'john@example.com']);
+        $this->enrollInCourse(Student::factory()->create(['name' => 'Jane Doe', 'email' => 'jane@example.com']));
+        $this->enrollInCourse(Student::factory()->create(['name' => 'Jane Austen', 'email' => 'austen@example.com']));
+        $this->enrollInCourse(Student::factory()->create(['name' => 'John Smith', 'email' => 'john@example.com']));
 
         $response = $this->actingAs($user)->get('/students?search=Jane');
 
@@ -82,7 +84,8 @@ class StudentTest extends TestCase
         // search find nothing even though the student was right there.
         $user = User::factory()->create();
         $student = Student::factory()->create(['name' => 'Saloo Rhema Chukwuemeka Lessi']);
-        Student::factory()->create(['name' => 'Unrelated Person']);
+        $this->enrollInCourse($student);
+        $this->enrollInCourse(Student::factory()->create(['name' => 'Unrelated Person']));
 
         $response = $this->actingAs($user)->get('/students?search='.urlencode('Saloo Rhema Lessi'));
 
@@ -93,6 +96,7 @@ class StudentTest extends TestCase
     {
         $user = User::factory()->create();
         $student = Student::factory()->create(['name' => 'Lessi Saloo Rhema']);
+        $this->enrollInCourse($student);
 
         $response = $this->actingAs($user)->get('/students?search='.urlencode('Saloo Rhema Lessi'));
 
@@ -108,6 +112,7 @@ class StudentTest extends TestCase
         // contains "0" and should filter/match on it like any other digit.
         $user = User::factory()->create();
         $student = Student::factory()->create(['name' => 'Jane Doe']);
+        $this->enrollInCourse($student);
 
         $response = $this->actingAs($user)->get('/students?search=0');
 
@@ -118,7 +123,8 @@ class StudentTest extends TestCase
     {
         $user = User::factory()->create();
         $student = Student::factory()->create(['name' => 'Jane Doe', 'email' => 'jane@example.com']);
-        Student::factory()->create(['name' => 'John Smith', 'email' => 'john@example.com']);
+        $this->enrollInCourse($student);
+        $this->enrollInCourse(Student::factory()->create(['name' => 'John Smith', 'email' => 'john@example.com']));
 
         $response = $this->actingAs($user)->get('/students?search=Jane');
 
@@ -129,6 +135,7 @@ class StudentTest extends TestCase
     {
         $user = User::factory()->create();
         $student = Student::factory()->create(['name' => 'Jane Doe']);
+        $this->enrollInCourse($student);
 
         $response = $this->actingAs($user)->get('/students?search='.$student->student_id_number);
 
@@ -139,6 +146,7 @@ class StudentTest extends TestCase
     {
         $user = User::factory()->create();
         $student = Student::factory()->create(['name' => 'Jane Doe', 'phone' => '08031234567']);
+        $this->enrollInCourse($student);
 
         $response = $this->actingAs($user)->get('/students?search='.urlencode('+234 803 123 4567'));
 
@@ -160,6 +168,7 @@ class StudentTest extends TestCase
     {
         $user = User::factory()->create();
         $student = Student::factory()->create(['name' => 'Jane Doe']);
+        $this->enrollInCourse($student);
         // In a fresh database this payment's auto-increment id - and so
         // its receipt number's zero-padded suffix - lines up with the
         // student's own id, to prove the receipt lookup can't hijack a
@@ -269,6 +278,57 @@ class StudentTest extends TestCase
         $response->assertSee('1,234.56');
     }
 
+    /**
+     * A walk-in who only ever registered for a flat catalog service
+     * (Driver's License, Learner's Permit, Online Certificate, School
+     * Certificate) is still a real Student row for legacy reasons, but
+     * must not show up mixed in with people who actually registered for
+     * driver training - that's what the dedicated "walkin" filter and the
+     * Service Applicants section are for.
+     */
+    public function test_the_default_students_list_excludes_a_walkin_only_registrant(): void
+    {
+        $user = User::factory()->create();
+        $walkin = Student::factory()->create(['name' => 'Walkin Wale']);
+        $service = Service::factory()->create(['name' => "Learner's Permit"]);
+        StudentService::factory()->create(['student_id' => $walkin->id, 'service_id' => $service->id]);
+        $trainee = Student::factory()->create(['name' => 'Training Tolu']);
+        $this->enrollInCourse($trainee);
+
+        $response = $this->actingAs($user)->get('/students');
+
+        $response->assertOk();
+        $response->assertSee('Training Tolu');
+        $response->assertDontSee('Walkin Wale');
+    }
+
+    public function test_a_student_who_trains_and_also_bought_a_walkin_service_still_shows_on_the_default_list(): void
+    {
+        $user = User::factory()->create();
+        $student = Student::factory()->create(['name' => 'Both Bisi']);
+        $this->enrollInCourse($student);
+        $service = Service::factory()->create(['name' => "Learner's Permit"]);
+        StudentService::factory()->create(['student_id' => $student->id, 'service_id' => $service->id]);
+
+        $response = $this->actingAs($user)->get('/students');
+
+        $response->assertOk();
+        $response->assertSee('Both Bisi');
+    }
+
+    public function test_the_walkin_filter_still_finds_a_walkin_only_registrant(): void
+    {
+        $user = User::factory()->create();
+        $walkin = Student::factory()->create(['name' => 'Walkin Wale']);
+        $service = Service::factory()->create(['name' => "Learner's Permit"]);
+        StudentService::factory()->create(['student_id' => $walkin->id, 'service_id' => $service->id]);
+
+        $response = $this->actingAs($user)->get('/students?enrollment=walkin');
+
+        $response->assertOk();
+        $response->assertSee('Walkin Wale');
+    }
+
     public function test_a_secretary_does_not_see_the_amount_column_on_the_walkin_students_list(): void
     {
         $secretary = User::factory()->secretary()->create();
@@ -298,8 +358,8 @@ class StudentTest extends TestCase
     public function test_student_index_can_be_filtered_by_status(): void
     {
         $user = User::factory()->create();
-        Student::factory()->create(['name' => 'Active Student', 'status' => 'active']);
-        Student::factory()->create(['name' => 'Withdrawn Student', 'status' => 'withdrawn']);
+        $this->enrollInCourse(Student::factory()->create(['name' => 'Active Student', 'status' => 'active']));
+        $this->enrollInCourse(Student::factory()->create(['name' => 'Withdrawn Student', 'status' => 'withdrawn']));
 
         $response = $this->actingAs($user)->get('/students?status=withdrawn');
 
@@ -1586,7 +1646,8 @@ class StudentTest extends TestCase
     {
         $user = User::factory()->create();
         $company = CorporateCompany::factory()->create(['name' => 'Arco Worldwide']);
-        Student::factory()->create(['name' => 'Sponsored Driver', 'corporate_company_id' => $company->id]);
+        $student = Student::factory()->create(['name' => 'Sponsored Driver', 'corporate_company_id' => $company->id]);
+        $this->enrollInCourse($student);
 
         $response = $this->actingAs($user)->get('/students');
 
@@ -1624,5 +1685,16 @@ class StudentTest extends TestCase
         $response->assertOk();
         $response->assertSee('Sponsored by Arco Worldwide');
         $response->assertDontSee('invoice is overdue');
+    }
+
+    /**
+     * The default Students index only shows students actually enrolled in
+     * a course (see StudentController::index()) - a bare factory student
+     * has no course by default, so any test exercising that index needs
+     * one attached to actually show up.
+     */
+    protected function enrollInCourse(Student $student): void
+    {
+        $student->courses()->attach(Course::factory()->create()->id, ['enrolled_at' => now(), 'status' => 'active']);
     }
 }

@@ -59,6 +59,22 @@ class StudentController extends Controller
 
         $query = Student::with(['courses', 'user', 'corporateCompany.invoices']);
 
+        // A walk-in who only ever registered for a flat catalog service
+        // (Driver's License Processing, Learner's Permit, Online
+        // Certificate, School Certificate) - and never enrolled in a
+        // driving course - belongs with the other paying customers in that
+        // same boat, not mixed in here with people who actually registered
+        // for driver training. They're still a real Student row (for
+        // historical/legacy reasons - see
+        // App\Console\Commands\MigrateWalkInServiceApplicants), so they
+        // stay reachable through the dedicated "walkin" filter below rather
+        // than disappearing from the system entirely. A student who trains
+        // AND also bought one of these services still belongs here, since
+        // they're enrolled in a course either way.
+        if ($request->query('enrollment') !== 'walkin') {
+            $query->whereHas('courses');
+        }
+
         if ($hasSearch) {
             // A multi-word search (e.g. "Saloo Rhema Lessi") is almost
             // always a name lookup - matching each word independently

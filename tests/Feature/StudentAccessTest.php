@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Course;
 use App\Models\Student;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -144,6 +145,7 @@ class StudentAccessTest extends TestCase
     {
         $user = User::factory()->create();
         $student = Student::factory()->create(['name' => 'Grace Adeyemi']);
+        $student->courses()->attach(Course::factory()->create()->id, ['enrolled_at' => now(), 'status' => 'active']);
         $this->actingAs($user)->post(route('students.access.store', $student));
 
         $response = $this->actingAs($user)->get(route('students.index'));
