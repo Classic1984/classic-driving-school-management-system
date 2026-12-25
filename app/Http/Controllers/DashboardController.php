@@ -351,14 +351,6 @@ class DashboardController extends Controller
         // The exact records behind each KPI card above, normalized to one
         // row shape (name/href/meta/detail) so a click can show precisely
         // what that number was computed from - never an approximation.
-        $studentsTrainedTodayAttendances = Attendance::where('status', 'present')
-            ->whereDate('date', today())
-            ->with(['student', 'course'])
-            ->latest('created_at')
-            ->get()
-            ->unique('student_id')
-            ->values();
-
         $kpiGroups = [
             'active_students' => Student::where('status', 'active')->latest('created_at')->get()
                 ->map(fn (Student $student) => [
@@ -366,13 +358,6 @@ class DashboardController extends Controller
                     'href' => route('students.show', $student->id),
                     'meta' => null,
                     'detail' => null,
-                ]),
-            'training_today' => $studentsTrainedTodayAttendances
-                ->map(fn (Attendance $attendance) => [
-                    'name' => $attendance->student->name,
-                    'href' => route('students.show', $attendance->student_id),
-                    'meta' => $attendance->course->name,
-                    'detail' => $attendance->created_at->format('g:i A'),
                 ]),
             'pending_payments' => $outstandingEnrollments
                 ->map(fn (Enrollment $enrollment) => [
