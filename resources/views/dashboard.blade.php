@@ -431,13 +431,17 @@
                                         @if ($tag === 'a') href="{{ $row['href'] }}" @endif
                                         @if ($tag === 'button') type="button" x-on:click="$dispatch('open-modal', '{{ $row['modal'] }}')" @endif
                                         @if ($loop->index >= $visibleRowCount) x-show="expanded" @endif
-                                        class="group flex items-start justify-between gap-3 py-3 text-left w-full {{ $tag !== 'div' ? 'transition hover:bg-white/70 rounded-lg -mx-2 px-2' : '' }}"
+                                        class="group flex flex-wrap items-start justify-between gap-x-3 gap-y-1 py-3 text-left w-full {{ $tag !== 'div' ? 'transition hover:bg-white/70 rounded-lg -mx-2 px-2' : '' }}"
                                     >
-                                        <span class="flex flex-1 items-start gap-2 min-w-0 text-base text-gray-600">
+                                        <span class="flex items-start gap-2 text-base text-gray-600">
                                             <svg class="h-5 w-5 shrink-0 mt-0.5 {{ $rowColor['text'] }}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $row['icon'] }}" /></svg>
                                             <span>{{ __($row['label']) }}</span>
                                         </span>
-                                        <span class="shrink-0 text-xl font-extrabold tabular-nums whitespace-nowrap {{ $rowColor['text'] }}">{{ $row['value'] }}</span>
+                                        {{-- ml-auto, not justify-between alone, keeps the value flush
+                                             right whether it shares the line with the label or - when a
+                                             long label and a wide value (e.g. a large currency figure)
+                                             don't both fit - wraps onto a line of its own. --}}
+                                        <span class="shrink-0 ml-auto text-xl font-extrabold tabular-nums whitespace-nowrap {{ $rowColor['text'] }}">{{ $row['value'] }}</span>
                                     </{{ $tag }}>
                                 @endforeach
                             </div>
