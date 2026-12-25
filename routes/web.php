@@ -10,6 +10,7 @@ use App\Http\Controllers\Auth\TwoFactorAuthenticationController;
 use App\Http\Controllers\BackupController;
 use App\Http\Controllers\BankReconciliationController;
 use App\Http\Controllers\CertificateController;
+use App\Http\Controllers\CertificateFeedbackController;
 use App\Http\Controllers\CertificateReportController;
 use App\Http\Controllers\CertificateVerificationController;
 use App\Http\Controllers\CorporateCompanyController;
@@ -110,6 +111,17 @@ Route::post('/public/desk-stations/{token}/ping', [DeskStationPingController::cl
 Route::get('/public/training-check-in/{token}', [TrainingCheckInController::class, 'show'])
     ->middleware('throttle:30,1')
     ->name('public-training.check-in');
+
+// What a certificate's "Send Survey" link leads to - no login, no
+// session, authenticated by the feedback row's own token in the URL
+// instead of a login, the same pattern as the training check-in link
+// above.
+Route::get('/public/certificate-feedback/{token}', [CertificateFeedbackController::class, 'show'])
+    ->middleware('throttle:30,1')
+    ->name('public-certificate-feedback.show');
+Route::post('/public/certificate-feedback/{token}', [CertificateFeedbackController::class, 'store'])
+    ->middleware('throttle:30,1')
+    ->name('public-certificate-feedback.store');
 
 Route::get('/dashboard', [DashboardController::class, 'index'])
     ->middleware(['auth', 'verified', 'not-instructor', 'not-student'])
@@ -459,6 +471,7 @@ Route::middleware(['auth', 'not-instructor', 'not-student'])->group(function () 
     Route::resource('certificates', CertificateController::class)->except(['destroy']);
     Route::post('certificates/{certificate}/whatsapp', [CertificateController::class, 'whatsapp'])->name('certificates.whatsapp');
     Route::post('certificates/{certificate}/whatsapp-link', [CertificateController::class, 'whatsappLink'])->name('certificates.whatsapp-link');
+    Route::post('certificates/{certificate}/feedback-survey', [CertificateController::class, 'sendFeedbackSurvey'])->name('certificates.feedback-survey');
     Route::patch('enrollments/{enrollment}/complete', [EnrollmentController::class, 'complete'])->name('enrollments.complete');
 });
 require __DIR__.'/auth.php';

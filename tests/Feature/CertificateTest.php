@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Assessment;
 use App\Models\Certificate;
+use App\Models\CertificateFeedback;
 use App\Models\Course;
 use App\Models\Instructor;
 use App\Models\Student;
@@ -264,5 +265,42 @@ class CertificateTest extends TestCase
 
         $response->assertRedirect(route('certificates.show', $certificate));
         $this->assertSame('certificate-whatsapp-no-phone', session('status'));
+    }
+
+    public function test_a_user_can_send_a_feedback_survey_link_for_the_certificate(): void
+    {
+        $user = User::factory()->create();
+        $student = Student::factory()->create(['phone' => '08031234567']);
+        $certificate = Certificate::factory()->create(['student_id' => $student->id]);
+
+        $response = $this->actingAs($user)->post("/certificates/{$certificate->id}/feedback-survey");
+
+        $response->assertRedirect();
+        $this->assertStringStartsWith('https://wa.me/2348031234567?text=', $response->headers->get('Location'));
+        $this->assertDatabaseHas('certificate_feedbacks', ['certificate_id' => $certificate->id]);
+    }
+
+    public function test_sending_the_feedback_survey_link_fails_gracefully_when_the_student_has_no_phone(): void
+    {
+        $user = User::factory()->create();
+        $student = Student::factory()->create(['phone' => '']);
+        $certificate = Certificate::factory()->create(['student_id' => $student->id]);
+
+        $response = $this->actingAs($user)->post("/certificates/{$certificate->id}/feedback-survey");
+
+        $response->assertRedirect(route('certificates.show', $certificate));
+        $this->assertSame('certificate-feedback-no-phone', session('status'));
+    }
+
+    public function test_sending_the_feedback_survey_link_twice_reuses_the_same_token(): void
+    {
+        $user = User::factory()->create();
+        $student = Student::factory()->create(['phone' => '08031234567']);
+        $certificate = Certificate::factory()->create(['student_id' => $student->id]);
+
+        $this->actingAs($user)->post("/certificates/{$certificate->id}/feedback-survey");
+        $this->actingAs($user)->post("/certificates/{$certificate->id}/feedback-survey");
+
+        $this->assertSame(1, CertificateFeedback::where('certificate_id', $certificate->id)->count());
     }
 }

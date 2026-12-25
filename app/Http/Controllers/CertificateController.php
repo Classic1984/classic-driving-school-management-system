@@ -56,7 +56,7 @@ class CertificateController extends Controller
      */
     public function show(Certificate $certificate): View
     {
-        $certificate->load(['student', 'course', 'instructor']);
+        $certificate->load(['student', 'course', 'instructor', 'feedback']);
 
         return view('certificates.show', compact('certificate'));
     }
@@ -147,6 +147,34 @@ class CertificateController extends Controller
         }
 
         ActivityLog::record("Opened a WhatsApp chat to send certificate {$certificate->certificate_number} to {$certificate->student->name}");
+
+        return Redirect::away($link);
+    }
+
+    /**
+     * Open a WhatsApp chat with the student, pre-filled with a link to
+     * their feedback survey - the same "click to chat" fallback
+     * whatsappLink() above uses, so no Twilio template needs approving
+     * for this lower-stakes, director-initiated nudge.
+     */
+    public function sendFeedbackSurvey(WhatsAppService $whatsapp, Certificate $certificate): RedirectResponse
+    {
+        $certificate->load(['student', 'course']);
+
+        if (! $certificate->student->phone) {
+            return Redirect::route('certificates.show', $certificate)->with('status', 'certificate-feedback-no-phone');
+        }
+
+        $link = $whatsapp->waLink(
+            $certificate->student->phone,
+            "Hi {$certificate->student->name}, thanks for training with Classic Driving School! We'd love your feedback on your {$certificate->course->name} training - it only takes a minute: {$certificate->feedbackSurveyUrl()}"
+        );
+
+        if (! $link) {
+            return Redirect::route('certificates.show', $certificate)->with('status', 'certificate-feedback-no-phone');
+        }
+
+        ActivityLog::record("Sent a feedback survey request for certificate {$certificate->certificate_number} to {$certificate->student->name}");
 
         return Redirect::away($link);
     }

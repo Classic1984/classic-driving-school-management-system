@@ -32,6 +32,12 @@
                 </p>
             @elseif (session('status') === 'certificate-whatsapp-failed')
                 <p class="print:hidden mb-4 text-sm font-medium text-red-600">{{ __('WhatsApp could not deliver this message. Double-check the phone number is correct and on WhatsApp, or use "Open in WhatsApp" below to send it yourself.') }}</p>
+            @elseif (session('status') === 'certificate-feedback-no-phone')
+                <p class="print:hidden mb-4 text-sm font-medium text-red-600">
+                    {{ __('This student has no phone number on file.') }}
+                    <a href="{{ route('students.edit', $certificate->student) }}" class="underline hover:no-underline">{{ __('Add one') }}</a>
+                    {{ __('and try again.') }}
+                </p>
             @endif
             <div class="certificate-card relative bg-navy-800 text-white p-1.5 sm:p-2 rounded-2xl print:rounded-none overflow-hidden">
                 <div class="relative border-2 border-gold-500/70 rounded-xl p-8 sm:p-14 text-center">
@@ -172,8 +178,26 @@
                         {{ __('Open in WhatsApp') }}
                     </x-secondary-button>
                 </form>
+                <form method="post" action="{{ route('certificates.feedback-survey', $certificate) }}">
+                    @csrf
+                    <x-secondary-button type="submit" title="{{ __('Opens WhatsApp with a link to a quick feedback survey - you press Send.') }}">
+                        <svg class="h-4 w-4 -ml-1 mr-1.5 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 0 1 1.04 0l2.125 5.111a.563.563 0 0 0 .475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 0 0-.182.557l1.285 5.385a.562.562 0 0 1-.84.61l-4.725-2.885a.562.562 0 0 0-.586 0L6.982 21.54a.562.562 0 0 1-.84-.61l1.285-5.386a.562.562 0 0 0-.182-.557l-4.204-3.602a.562.562 0 0 1 .321-.988l5.518-.442a.563.563 0 0 0 .475-.345L11.48 3.5Z" /></svg>
+                        {{ __('Send Survey') }}
+                    </x-secondary-button>
+                </form>
                 <a href="{{ route('certificates.index') }}" class="text-sm text-gray-600 hover:underline">{{ __('Back to list') }}</a>
             </div>
+
+            @if ($certificate->feedback?->isSubmitted())
+                <div class="mt-6 print:hidden rounded-lg border border-gray-200 bg-white p-4">
+                    <p class="text-sm font-medium text-gray-700">{{ __('Student feedback') }}</p>
+                    <p class="mt-1 text-amber-500" aria-hidden="true">{{ str_repeat('★', $certificate->feedback->rating).str_repeat('☆', 5 - $certificate->feedback->rating) }}</p>
+                    <p class="sr-only">{{ __(':rating out of 5 stars', ['rating' => $certificate->feedback->rating]) }}</p>
+                    @if ($certificate->feedback->comment)
+                        <p class="mt-2 text-sm text-gray-600">&ldquo;{{ $certificate->feedback->comment }}&rdquo;</p>
+                    @endif
+                </div>
+            @endif
         </div>
     </div>
 </x-app-layout>
