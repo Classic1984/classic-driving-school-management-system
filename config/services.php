@@ -70,6 +70,7 @@ return [
             'lead_follow_up' => env('TWILIO_WHATSAPP_LEAD_FOLLOWUP_TEMPLATE_SID'),
             'absence_check_in' => env('TWILIO_WHATSAPP_ABSENCE_CHECK_IN_TEMPLATE_SID'),
             'training_days_remaining' => env('TWILIO_WHATSAPP_TRAINING_DAYS_REMAINING_TEMPLATE_SID'),
+            'training_period_expiring' => env('TWILIO_WHATSAPP_TRAINING_PERIOD_EXPIRING_TEMPLATE_SID'),
             'training_completed' => env('TWILIO_WHATSAPP_TRAINING_COMPLETED_TEMPLATE_SID'),
             'programme_upgrade_window' => env('TWILIO_WHATSAPP_PROGRAMME_UPGRADE_TEMPLATE_SID'),
         ],
