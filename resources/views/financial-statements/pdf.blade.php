@@ -68,7 +68,11 @@
     <table>
         <thead><tr><th>Liabilities</th><th class="text-right">Amount</th></tr></thead>
         <tbody>
-            <tr><td colspan="2">None tracked.</td></tr>
+            @forelse ($balanceSheet['liabilities'] as $account => $amount)
+                <tr><td>{{ $account }}</td><td class="text-right">₦{{ number_format($amount, 2) }}</td></tr>
+            @empty
+                <tr><td colspan="2">None tracked.</td></tr>
+            @endforelse
         </tbody>
         <tfoot><tr><td>Total Liabilities</td><td class="text-right">₦{{ number_format($balanceSheet['total_liabilities'], 2) }}</td></tr></tfoot>
     </table>

@@ -82,6 +82,27 @@ class AdditionalOfferRegistrationTest extends TestCase
         $this->assertDatabaseCount('payments', 0);
     }
 
+    public function test_ticking_an_offer_snapshots_its_pass_through_cost_onto_the_charge(): void
+    {
+        $user = User::factory()->create();
+        $course = Course::factory()->create(['fee' => 95000]);
+        $license = Service::factory()->create(['name' => "Driver's License Processing", 'price' => 50000, 'external_cost' => 21450]);
+
+        $this->actingAs($user)->post('/students', $this->registrationData([
+            'course_id' => $course->id,
+            'service_ids' => [$license->id],
+        ]));
+
+        $student = Student::where('email', 'jane.doe@example.com')->firstOrFail();
+
+        $this->assertDatabaseHas('student_services', [
+            'student_id' => $student->id,
+            'service_id' => $license->id,
+            'price' => 50000,
+            'external_cost' => 21450,
+        ]);
+    }
+
     public function test_per_item_allocation_records_a_separate_amount_for_training_and_each_offer(): void
     {
         $user = User::factory()->create();

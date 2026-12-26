@@ -92,6 +92,7 @@
                                     </a>
                                 </th>
                                 <th class="px-4 py-3">{{ __('Price (₦)') }}</th>
+                                <th class="px-4 py-3">{{ __('Your Income (₦)') }}</th>
                                 <th class="px-4 py-3">{{ __('Processing Days') }}</th>
                                 <th class="px-4 py-3">{{ __('Status') }}</th>
                                 <th class="px-4 py-3"></th>
@@ -109,6 +110,12 @@
                                         </div>
                                     </td>
                                     <td class="px-4 py-3 text-sm align-top text-gray-700">{{ number_format($service->price, 2) }}</td>
+                                    <td class="px-4 py-3 text-sm align-top text-gray-700">
+                                        {{ number_format($service->profit(), 2) }}
+                                        @if ((float) $service->external_cost > 0)
+                                            <span class="block text-xs text-gray-400">{{ __('₦:amount passed on', ['amount' => number_format($service->external_cost, 2)]) }}</span>
+                                        @endif
+                                    </td>
                                     <td class="px-4 py-3 text-sm align-top text-gray-600">{{ $service->processing_days ?? '—' }}</td>
                                     <td class="px-4 py-3 text-sm align-top">
                                         @if ($service->is_active)
@@ -135,7 +142,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="5" class="px-4 py-6 text-center text-sm text-gray-500">{{ __('No services yet. Add one to make it billable to students.') }}</td>
+                                    <td colspan="6" class="px-4 py-6 text-center text-sm text-gray-500">{{ __('No services yet. Add one to make it billable to students.') }}</td>
                                 </tr>
                             @endforelse
                         </tbody>

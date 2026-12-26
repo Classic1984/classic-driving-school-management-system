@@ -175,6 +175,57 @@ class ServiceManagementTest extends TestCase
             ->assertSessionHasNoErrors();
     }
 
+    public function test_a_director_can_set_a_pass_through_cost(): void
+    {
+        $director = User::factory()->director()->create();
+
+        $this->actingAs($director)->post('/services', [
+            'name' => "Driver's License Processing",
+            'price' => 50000,
+            'external_cost' => 21450,
+        ]);
+
+        $this->assertDatabaseHas('services', [
+            'name' => "Driver's License Processing",
+            'price' => 50000,
+            'external_cost' => 21450,
+        ]);
+    }
+
+    public function test_pass_through_cost_is_optional_and_defaults_to_zero(): void
+    {
+        $director = User::factory()->director()->create();
+
+        $this->actingAs($director)
+            ->post('/services', ['name' => "Learner's Permit", 'price' => 6000])
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('services', [
+            'name' => "Learner's Permit",
+            'external_cost' => 0,
+        ]);
+    }
+
+    public function test_pass_through_cost_cannot_exceed_the_price(): void
+    {
+        $director = User::factory()->director()->create();
+
+        $this->actingAs($director)
+            ->post('/services', ['name' => 'Online Certificate', 'price' => 15000, 'external_cost' => 15001])
+            ->assertSessionHasErrors('external_cost');
+    }
+
+    public function test_the_service_list_shows_income_after_the_pass_through_cost(): void
+    {
+        $director = User::factory()->director()->create();
+        Service::factory()->create(['name' => "Driver's License Processing", 'price' => 50000, 'external_cost' => 21450]);
+
+        $response = $this->actingAs($director)->get('/services');
+
+        $response->assertOk();
+        $response->assertSee('28,550.00');
+    }
+
     public function test_a_director_can_set_a_services_processing_days(): void
     {
         $director = User::factory()->director()->create();

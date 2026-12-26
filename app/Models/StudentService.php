@@ -44,6 +44,7 @@ class StudentService extends Model
         'student_id',
         'service_id',
         'price',
+        'external_cost',
         'processing_status',
         'processing_started_at',
     ];
@@ -57,6 +58,7 @@ class StudentService extends Model
     {
         return [
             'price' => 'decimal:2',
+            'external_cost' => 'decimal:2',
             'processing_started_at' => 'datetime',
         ];
     }
@@ -93,6 +95,39 @@ class StudentService extends Model
     public function balance(): float
     {
         return max(0, (float) $this->price - $this->amountPaid());
+    }
+
+    /**
+     * The portion of a payment of $amount toward this charge that's
+     * actually the school's own income, scaled by this charge's
+     * price/external_cost split snapshotted at charge time - e.g. if the
+     * full charge is ₦50,000 with ₦21,450 passed on to someone else
+     * (a government processing fee, say), a ₦25,000 payment toward it is
+     * 57.1% the school's own, so ₦14,275.00 of it is income and the rest
+     * passes through. A charge with nothing passed on (the common case)
+     * keeps the whole amount as income.
+     */
+    public function schoolRevenuePortion(float $amount): float
+    {
+        if ((float) $this->price <= 0) {
+            return $amount;
+        }
+
+        $revenueRatio = $this->profit() / (float) $this->price;
+
+        return round($amount * $revenueRatio, 2);
+    }
+
+    /**
+     * What the school actually keeps from this charge's full price, after
+     * the part passed on to someone else - mirrors Service::profit(), but
+     * off this charge's own snapshotted price/external_cost rather than
+     * the catalog service's current ones, so it stays accurate even after
+     * the catalog service's pricing changes later.
+     */
+    public function profit(): float
+    {
+        return max(0, (float) $this->price - (float) $this->external_cost);
     }
 
     /**

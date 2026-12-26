@@ -41,6 +41,24 @@ class StudentServiceChargeTest extends TestCase
         ]);
     }
 
+    public function test_charging_a_student_snapshots_the_services_pass_through_cost(): void
+    {
+        $user = User::factory()->create();
+        $student = Student::factory()->create();
+        $service = Service::factory()->create(['name' => "Driver's License Processing", 'price' => 50000, 'external_cost' => 21450]);
+
+        $this->actingAs($user)->post("/students/{$student->id}/services", [
+            'service_id' => $service->id,
+        ]);
+
+        $this->assertDatabaseHas('student_services', [
+            'student_id' => $student->id,
+            'service_id' => $service->id,
+            'price' => 50000,
+            'external_cost' => 21450,
+        ]);
+    }
+
     public function test_a_student_cannot_be_charged_twice_for_the_same_service(): void
     {
         $user = User::factory()->create();

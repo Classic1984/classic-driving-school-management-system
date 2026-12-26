@@ -113,8 +113,15 @@
 
                     <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">{{ __('Liabilities') }}</p>
                     <table class="min-w-full text-sm mb-4">
-                        <tbody>
-                            <tr><td class="py-1.5 text-gray-500" colspan="2">{{ __('None tracked.') }}</td></tr>
+                        <tbody class="divide-y divide-gray-100">
+                            @forelse ($balanceSheet['liabilities'] as $account => $amount)
+                                <tr>
+                                    <td class="py-1.5 text-gray-700">{{ $account }}</td>
+                                    <td class="py-1.5 text-right text-gray-900">₦{{ number_format($amount, 2) }}</td>
+                                </tr>
+                            @empty
+                                <tr><td class="py-1.5 text-gray-500" colspan="2">{{ __('None tracked.') }}</td></tr>
+                            @endforelse
                         </tbody>
                         <tfoot>
                             <tr class="font-semibold border-t border-gray-300">
