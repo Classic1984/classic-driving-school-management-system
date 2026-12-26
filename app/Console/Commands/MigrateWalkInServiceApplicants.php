@@ -19,12 +19,13 @@ use Illuminate\Support\Facades\DB;
  * this touches historical data rather than ensuring config exists.
  *
  * Before this feature, a walk-in registering for a Driver's Licence,
- * Learner's Permit or Online Certificate was saved as a real Student row
- * (see the old ServiceApplicationController::store()) - exactly the
- * miscounting problem the Service Applicants module exists to fix. This
- * finds every such Student (no course enrollment, but a charge for one of
- * these three services) and creates the equivalent ServiceApplicant and
- * ServiceApplication(s) for them, with their payment history preserved.
+ * Learner's Permit, Online Certificate or School Certificate was saved as
+ * a real Student row (see the old ServiceApplicationController::store())
+ * - exactly the miscounting problem the Service Applicants module exists
+ * to fix. This finds every such Student (no course enrollment, but a
+ * charge for one of these four services) and creates the equivalent
+ * ServiceApplicant and ServiceApplication(s) for them, with their payment
+ * history preserved.
  *
  * The original Student/StudentService/Payment rows are left completely
  * untouched - their receipts, payment history and any links already sent
@@ -51,7 +52,7 @@ class MigrateWalkInServiceApplicants extends Command
      *
      * @var string
      */
-    protected $description = 'One-time backfill: create Service Applicant profiles for walk-ins that the old Driver\'s License/Learner\'s Permit/Online Certificate flow saved as Student rows';
+    protected $description = 'One-time backfill: create Service Applicant profiles for walk-ins that the old Driver\'s License/Learner\'s Permit/Online Certificate/School Certificate flow saved as Student rows';
 
     public function handle(): int
     {
@@ -66,7 +67,7 @@ class MigrateWalkInServiceApplicants extends Command
         }
 
         if (empty($categoryByServiceId)) {
-            $this->info('None of the three catalog services exist yet - nothing to migrate.');
+            $this->info('None of the four catalog services exist yet - nothing to migrate.');
 
             return self::SUCCESS;
         }

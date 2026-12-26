@@ -92,6 +92,31 @@ class ServiceManagementApplicationsTest extends TestCase
         $pending->assertDontSee('Finished Applicant');
     }
 
+    public function test_a_rejected_application_is_excluded_from_both_the_completed_and_pending_drilldowns(): void
+    {
+        $user = User::factory()->create();
+
+        ServiceApplication::factory()->create([
+            'category' => 'drivers_license',
+            'service_applicant_id' => ServiceApplicant::factory()->create(['name' => 'Rejected Applicant'])->id,
+            'status' => 'rejected',
+        ]);
+        ServiceApplication::factory()->create([
+            'category' => 'learners_permit',
+            'service_applicant_id' => ServiceApplicant::factory()->create(['name' => 'Pending Applicant'])->id,
+            'status' => 'processing',
+        ]);
+
+        $pending = $this->actingAs($user)->get('/service-management/applications?completed=0');
+        $pending->assertOk();
+        $pending->assertSee('Pending Applicant');
+        $pending->assertDontSee('Rejected Applicant');
+
+        $completed = $this->actingAs($user)->get('/service-management/applications?completed=1');
+        $completed->assertOk();
+        $completed->assertDontSee('Rejected Applicant');
+    }
+
     public function test_it_filters_by_the_outstanding_tile_drilldown(): void
     {
         $user = User::factory()->create();

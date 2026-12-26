@@ -127,7 +127,7 @@ class DashboardController extends Controller
         // active enrollment here closes that gap for anyone looking at the
         // dashboard; refreshStatus() only writes when the computed status
         // actually changed, so this is a no-op for everyone already correct.
-        Enrollment::where('status', 'active')->get()->each->refreshStatus();
+        Enrollment::where('status', 'active')->with(['student', 'course'])->get()->each->refreshStatus();
 
         // Every "pending/outstanding payments" figure below (the KPI total,
         // its list, the count, and the "Upcoming Payments" card) is meant to

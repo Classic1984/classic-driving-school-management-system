@@ -21,6 +21,7 @@ use App\Models\User;
 use App\Models\Vehicle;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class DashboardTest extends TestCase
@@ -352,6 +353,34 @@ class DashboardTest extends TestCase
         $response->assertOk();
         $response->assertSee('4,200.00');
         $response->assertSee('pending_payments-modal', false);
+    }
+
+    public function test_the_dashboard_does_not_lazy_load_student_or_course_per_active_enrollment(): void
+    {
+        $user = User::factory()->create();
+        $course = Course::factory()->create(['fee' => 4200]);
+
+        foreach (range(1, 3) as $i) {
+            $student = Student::factory()->create();
+            $student->courses()->attach($course->id, ['enrolled_at' => now(), 'due_date' => now()->addMonths(2), 'status' => 'active', 'fee' => 4200]);
+        }
+
+        DB::enableQueryLog();
+        $this->actingAs($user)->get('/dashboard')->assertOk();
+        $queryLog = DB::getQueryLog();
+        DB::disableQueryLog();
+
+        // DashboardController::index()'s active-enrollment refresh reads
+        // $this->student and $this->course on every enrollment inside
+        // refreshStatus(). Without eager-loading those relations first,
+        // each access issues its own single-row "where id = ?" lookup - one
+        // per enrollment - rather than the one batched "where id in (...)"
+        // query eager-loading produces regardless of how many there are.
+        $individualLookups = collect($queryLog)->filter(
+            fn (array $query) => preg_match('/"students"\."id" = \?|"courses"\."id" = \?/', $query['query'])
+        );
+
+        $this->assertCount(0, $individualLookups);
     }
 
     public function test_the_walk_in_students_hero_tile_counts_only_students_with_no_course_enrollment(): void

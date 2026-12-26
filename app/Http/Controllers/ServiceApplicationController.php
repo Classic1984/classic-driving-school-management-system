@@ -285,7 +285,9 @@ class ServiceApplicationController extends Controller
             ->when($source, fn (Collection $collection) => $collection->where('source', $source))
             ->when($status && in_array($status, $paymentStatuses, true), fn (Collection $collection) => $collection->where('payment_status', $status))
             ->when($status && ! in_array($status, $paymentStatuses, true), fn (Collection $collection) => $collection->where('status_key', $status))
-            ->when($completed !== null, fn (Collection $collection) => $collection->where('completed', (bool) $completed))
+            ->when($completed !== null, fn (Collection $collection) => (bool) $completed
+                ? $collection->where('completed', true)
+                : $collection->where('completed', false)->where('rejected', false))
             ->when($outstanding, fn (Collection $collection) => $collection->where('has_balance', true))
             ->sortByDesc('created_at')
             ->values();

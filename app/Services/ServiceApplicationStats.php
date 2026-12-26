@@ -38,13 +38,19 @@ class ServiceApplicationStats
         $completed = $applications->filter(fn (ServiceApplication $application) => in_array($application->status, ServiceApplication::TERMINAL_STATUSES, true))->count()
             + $studentServices->where('processing_status', 'completed')->count();
 
+        // Rejected is a dead end, not outstanding work - excluded from
+        // "pending" the same way it's excluded from "completed" above, so
+        // a rejected application doesn't inflate the backlog. StudentService
+        // charges have no rejected equivalent (see PROCESSING_STATUSES).
+        $rejected = $applications->where('status', 'rejected')->count();
+
         $total = $applications->count() + $studentServices->count();
 
         return [
             'total' => $total,
             'new_applicant' => $applications->count(),
             'existing_student' => $studentServices->count(),
-            'pending' => $total - $completed,
+            'pending' => $total - $completed - $rejected,
             'completed' => $completed,
             'revenue' => (float) $applicationRevenue + (float) $studentServiceRevenue,
             'outstanding' => (float) $applicationOutstanding + (float) $studentServiceOutstanding,
@@ -52,16 +58,24 @@ class ServiceApplicationStats
     }
 
     /**
-     * The same figures, summed across every live category.
+     * The same figures, summed across every live category. Pass the
+     * per-category figures in if the caller already computed them (e.g.
+     * for the dashboard's own cards) to avoid running every category's
+     * queries a second time just to total them.
      *
+     * @param  array<string, array{total: int, new_applicant: int, existing_student: int, pending: int, completed: int, revenue: float, outstanding: float}>|null  $cards
      * @return array{total: int, new_applicant: int, existing_student: int, pending: int, completed: int, revenue: float, outstanding: float}
      */
-    public static function overall(): array
+    public static function overall(?array $cards = null): array
     {
+        $cards ??= collect(array_keys(ServiceApplicationController::SERVICE_NAMES))
+            ->mapWithKeys(fn (string $category) => [$category => self::forCategory($category)])
+            ->all();
+
         $totals = ['total' => 0, 'new_applicant' => 0, 'existing_student' => 0, 'pending' => 0, 'completed' => 0, 'revenue' => 0.0, 'outstanding' => 0.0];
 
-        foreach (array_keys(ServiceApplicationController::SERVICE_NAMES) as $category) {
-            foreach (self::forCategory($category) as $key => $value) {
+        foreach ($cards as $categoryStats) {
+            foreach ($categoryStats as $key => $value) {
                 $totals[$key] += $value;
             }
         }
