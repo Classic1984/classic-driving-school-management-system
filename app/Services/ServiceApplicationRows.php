@@ -74,6 +74,7 @@ class ServiceApplicationRows
                     'status_label' => $studentService->processingStatusLabel(),
                     'status_color' => ['not_started' => 'gray', 'processing' => 'blue', 'completed' => 'green'][$studentService->processing_status],
                     'completed' => $studentService->processing_status === 'completed',
+                    'rejected' => false,
                     'view_url' => route('students.show', $studentService->student_id),
                 ];
             })
@@ -112,6 +113,7 @@ class ServiceApplicationRows
                 'status_label' => $application->statusLabel(),
                 'status_color' => $statusColors[$application->status],
                 'completed' => in_array($application->status, ServiceApplication::TERMINAL_STATUSES, true),
+                'rejected' => $application->status === 'rejected',
                 'view_url' => route('service-applicants.show', $application->service_applicant_id),
             ])
             ->all());

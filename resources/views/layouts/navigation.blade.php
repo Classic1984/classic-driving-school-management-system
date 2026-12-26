@@ -24,7 +24,7 @@
         <x-responsive-nav-link :href="route('students.index')" :active="request()->routeIs('students.*')">
             {{ __('Students') }}
         </x-responsive-nav-link>
-        <x-responsive-nav-link :href="route('service-management.index')" :active="request()->routeIs('service-management.*', 'driver-license.*', 'learners-permit.*', 'online-certificate.*', 'service-applicants.*')">
+        <x-responsive-nav-link :href="route('service-management.index')" :active="request()->routeIs('service-management.*', 'driver-license.*', 'learners-permit.*', 'online-certificate.*', 'school-certificate.*', 'service-applicants.*')">
             {{ __('Service Management') }}
         </x-responsive-nav-link>
         <x-responsive-nav-link :href="route('leads.index')" :active="request()->routeIs('leads.*')">

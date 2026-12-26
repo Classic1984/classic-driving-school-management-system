@@ -31,7 +31,7 @@ class ServiceManagementDashboardController extends Controller
 
         return view('service-applications.dashboard', [
             'cards' => $cards,
-            'overall' => ServiceApplicationStats::overall(),
+            'overall' => ServiceApplicationStats::overall($cards),
             'totalApplicants' => ServiceApplicant::count(),
             'categories' => ServiceApplication::CATEGORIES,
         ]);
@@ -58,7 +58,9 @@ class ServiceManagementDashboardController extends Controller
         $rows = ServiceApplicationRows::filterByDate($rows, $date, $period)
             ->when($source, fn (Collection $collection) => $collection->where('source', $source))
             ->when($category, fn (Collection $collection) => $collection->where('category', $category))
-            ->when($completed !== null, fn (Collection $collection) => $collection->where('completed', (bool) $completed))
+            ->when($completed !== null, fn (Collection $collection) => (bool) $completed
+                ? $collection->where('completed', true)
+                : $collection->where('completed', false)->where('rejected', false))
             ->when($outstanding, fn (Collection $collection) => $collection->where('has_balance', true))
             ->sortByDesc('created_at')
             ->values();
