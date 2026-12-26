@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\ServiceApplication;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -28,6 +29,7 @@ class StoreServiceRequest extends FormRequest
             'external_cost' => ['nullable', 'numeric', 'min:0', 'lte:price'],
             'is_active' => ['boolean'],
             'processing_days' => ['nullable', 'integer', 'min:1'],
+            'category' => ['nullable', 'in:'.implode(',', array_keys(ServiceApplication::CATEGORIES))],
         ];
     }
 }

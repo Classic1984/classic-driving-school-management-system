@@ -158,6 +158,86 @@ class ServiceApplicationTest extends TestCase
         $this->assertSame('paid', $studentService->status());
     }
 
+    public function test_the_register_form_offers_a_choice_when_a_second_price_tier_exists_for_the_category(): void
+    {
+        $user = User::factory()->create();
+        Service::factory()->create(['name' => "Learner's Permit", 'price' => 6000]);
+        Service::factory()->create(['name' => "Learner's Permit (Walk-In)", 'price' => 10000, 'category' => 'learners_permit']);
+
+        $response = $this->actingAs($user)->get('/learners-permit');
+
+        $response->assertOk();
+        $response->assertSee('id="new_applicant_service_id"', false);
+        $response->assertSee("Learner's Permit (₦6,000.00)");
+        $response->assertSee("Learner's Permit (Walk-In) (₦10,000.00)");
+    }
+
+    public function test_the_register_form_has_no_rate_selector_with_only_one_price_tier(): void
+    {
+        $user = User::factory()->create();
+        Service::factory()->create(['name' => "Learner's Permit", 'price' => 6000]);
+
+        $response = $this->actingAs($user)->get('/learners-permit');
+
+        $response->assertOk();
+        $response->assertDontSee('id="new_applicant_service_id"', false);
+    }
+
+    public function test_registering_an_applicant_with_the_picked_price_tier_charges_its_price(): void
+    {
+        $user = User::factory()->create();
+        Service::factory()->create(['name' => "Learner's Permit", 'price' => 6000]);
+        $walkIn = Service::factory()->create(['name' => "Learner's Permit (Walk-In)", 'price' => 10000, 'category' => 'learners_permit']);
+
+        $response = $this->actingAs($user)->post('/learners-permit', $this->newApplicantPayload([
+            'service_id' => $walkIn->id,
+            'amount' => '10000',
+        ]));
+
+        $response->assertSessionHasNoErrors();
+
+        $applicant = ServiceApplicant::where('phone', '08011112222')->firstOrFail();
+        $application = ServiceApplication::where('service_applicant_id', $applicant->id)->firstOrFail();
+        $this->assertSame(10000.0, (float) $application->amount);
+        $this->assertSame('paid', $application->paymentStatus());
+    }
+
+    public function test_a_price_tier_from_a_different_category_is_ignored(): void
+    {
+        $user = User::factory()->create();
+        Service::factory()->create(['name' => "Learner's Permit", 'price' => 6000]);
+        $otherCategoryService = Service::factory()->create(['name' => 'Online Certificate', 'price' => 20000]);
+
+        $response = $this->actingAs($user)->post('/learners-permit', $this->newApplicantPayload([
+            'service_id' => $otherCategoryService->id,
+            'amount' => '6000',
+        ]));
+
+        $response->assertSessionHasNoErrors();
+
+        $application = ServiceApplication::where('category', 'learners_permit')->firstOrFail();
+        $this->assertSame(6000.0, (float) $application->amount);
+    }
+
+    public function test_registering_an_existing_student_via_the_register_form_snapshots_the_pass_through_cost(): void
+    {
+        $user = User::factory()->create();
+        $service = Service::factory()->create(['name' => "Driver's License Processing", 'price' => 50000, 'external_cost' => 21450]);
+        $student = Student::factory()->create();
+        $student->courses()->attach(Course::factory()->create()->id, ['enrolled_at' => now(), 'status' => 'active']);
+
+        $this->actingAs($user)->post('/driver-license', [
+            'mode' => 'existing',
+            'student_id' => $student->id,
+            'amount' => '50000',
+            'payment_method' => 'cash',
+            'payment_date' => now()->toDateString(),
+        ])->assertSessionHasNoErrors();
+
+        $studentService = StudentService::where('student_id', $student->id)->where('service_id', $service->id)->firstOrFail();
+        $this->assertSame(21450.0, (float) $studentService->external_cost);
+    }
+
     public function test_registering_an_existing_applicant_for_another_service_reuses_their_profile(): void
     {
         $user = User::factory()->create();

@@ -1,13 +1,36 @@
 {{--
     Shared payment section for both tabs of service-applications/index.blade.php.
-    Expects $service in scope, and $idPrefix (unique per including tab, so
-    the two forms on that one page - normally hidden from each other via
-    x-show, not actually removed from the DOM - never render duplicate
-    element ids). Defaults the amount to the service's full price - staff
-    can lower it for a part payment.
+    Expects $service and $services in scope, and $idPrefix (unique per
+    including tab, so the two forms on that one page - normally hidden
+    from each other via x-show, not actually removed from the DOM - never
+    render duplicate element ids). Defaults the amount to the service's
+    full price - staff can lower it for a part payment.
 --}}
-<div class="rounded-xl bg-gold-50/40 ring-1 ring-gold-200 p-4 sm:p-6 space-y-6">
+<div
+    class="rounded-xl bg-gold-50/40 ring-1 ring-gold-200 p-4 sm:p-6 space-y-6"
+    x-data="{ prices: {{ $services->pluck('price', 'id')->toJson() }}, serviceId: '{{ old('service_id', $service->id) }}' }"
+>
     <h4 class="text-sm font-bold text-gray-900">{{ __('Payment') }}</h4>
+
+    @if ($services->count() > 1)
+        <div>
+            <x-input-label :for="$idPrefix.'_service_id'" :value="__('Rate')" />
+            <x-select
+                :id="$idPrefix.'_service_id'"
+                name="service_id"
+                class="mt-1 block w-full"
+                x-model="serviceId"
+                x-on:change="$el.closest('.rounded-xl').querySelector('input[name=amount]').value = prices[serviceId]"
+            >
+                @foreach ($services as $priceTier)
+                    <option value="{{ $priceTier->id }}" @selected(old('service_id', $service->id) == $priceTier->id)>{{ $priceTier->name }} (₦{{ number_format($priceTier->price, 2) }})</option>
+                @endforeach
+            </x-select>
+            <x-input-error class="mt-2" :messages="$errors->get('service_id')" />
+        </div>
+    @else
+        <input type="hidden" name="service_id" value="{{ $service->id }}">
+    @endif
 
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
         <div>

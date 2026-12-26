@@ -30,6 +30,7 @@ class Service extends Model
         'external_cost',
         'is_active',
         'processing_days',
+        'category',
     ];
 
     /**
