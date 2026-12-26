@@ -185,6 +185,11 @@
             <x-input-error class="mt-2" :messages="$errors->get('payment_method')" />
         </div>
 
+        <div id="payment-reassurance" class="hidden items-start gap-2 text-sm font-medium text-green-800 bg-green-50 ring-1 ring-green-200 rounded-xl px-3 py-2.5">
+            <svg class="h-5 w-5 shrink-0 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
+            <span>{{ __("This payment is recorded the moment you save below - there's no separate step in Payments.") }}</span>
+        </div>
+
         <script>
             (function () {
                 var courseFees = @json($courses->pluck('fee', 'id'));
@@ -210,6 +215,26 @@
                 var allocationTrainingPrice = document.getElementById('allocation-training-price');
                 var previewAmountPaid = document.getElementById('preview-amount-paid');
                 var previewBalance = document.getElementById('preview-balance');
+                var amountPaidInput = document.getElementById('amount_paid');
+                var paymentReassurance = document.getElementById('payment-reassurance');
+
+                // The submit button lives further down the form, after this
+                // partial - looked up lazily (rather than cached here) since
+                // this script runs as the parser reaches it, before later
+                // elements in the document exist yet.
+                var cachedSubmitButton = null;
+                var defaultSubmitLabel = null;
+
+                function submitButton() {
+                    if (! cachedSubmitButton) {
+                        cachedSubmitButton = document.getElementById('registration-submit-button');
+                        if (cachedSubmitButton) {
+                            defaultSubmitLabel = cachedSubmitButton.dataset.defaultLabel || cachedSubmitButton.textContent.trim();
+                        }
+                    }
+
+                    return cachedSubmitButton;
+                }
 
                 function formatNaira(amount) {
                     return '₦' + amount.toLocaleString('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -296,8 +321,6 @@
                 }
 
                 function updateAmountPaidAndBalance(totalPackage, hasOffers) {
-                    if (! previewAmountPaid || ! previewBalance) return;
-
                     var amountPaid = 0;
 
                     if (hasOffers) {
@@ -305,10 +328,26 @@
                         Array.prototype.forEach.call(document.querySelectorAll('.allocation-offer-row:not(.hidden) .service-amount-input'), function (input) {
                             amountPaid += parseFloat(input.value) || 0;
                         });
+                    } else if (amountPaidInput) {
+                        amountPaid += parseFloat(amountPaidInput.value) || 0;
                     }
 
-                    previewAmountPaid.textContent = formatNaira(amountPaid);
-                    previewBalance.textContent = formatNaira(Math.max(0, totalPackage - amountPaid));
+                    if (previewAmountPaid && previewBalance) {
+                        previewAmountPaid.textContent = formatNaira(amountPaid);
+                        previewBalance.textContent = formatNaira(Math.max(0, totalPackage - amountPaid));
+                    }
+
+                    if (paymentReassurance) {
+                        paymentReassurance.classList.toggle('hidden', amountPaid <= 0);
+                        paymentReassurance.classList.toggle('flex', amountPaid > 0);
+                    }
+
+                    var button = submitButton();
+                    if (button) {
+                        button.textContent = amountPaid > 0
+                            ? defaultSubmitLabel + ' {!! __('& Record Payment') !!}'
+                            : defaultSubmitLabel;
+                    }
                 }
 
                 function toggleReasonNote() {
@@ -324,6 +363,7 @@
                     box.addEventListener('change', recalculate);
                 });
                 if (trainingAmountInput) trainingAmountInput.addEventListener('input', recalculate);
+                if (amountPaidInput) amountPaidInput.addEventListener('input', recalculate);
                 Array.prototype.forEach.call(document.querySelectorAll('.service-amount-input'), function (input) {
                     input.addEventListener('input', recalculate);
                 });

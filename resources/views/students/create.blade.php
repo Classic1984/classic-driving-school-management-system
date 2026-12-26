@@ -48,7 +48,7 @@
                     @include('students.partials.form-fields')
 
                     <div class="flex items-center gap-4 pt-4 border-t border-line">
-                        <x-primary-button>{{ __('Save') }}</x-primary-button>
+                        <x-primary-button id="registration-submit-button" data-default-label="{{ __('Save') }}">{{ __('Save') }}</x-primary-button>
                         <a href="{{ route('students.index') }}" class="text-sm text-gray-600 hover:underline">{{ __('Cancel') }}</a>
                     </div>
                 </form>

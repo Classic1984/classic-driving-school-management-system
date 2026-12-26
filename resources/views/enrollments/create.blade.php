@@ -37,7 +37,7 @@
                             @include('students.partials.enrollment-fields', ['courses' => $courses, 'legend' => __('Course Enrollment & Initial Payment')])
 
                             <div class="flex items-center gap-4 pt-4 border-t border-line">
-                                <x-primary-button>{{ __('Enroll') }}</x-primary-button>
+                                <x-primary-button id="registration-submit-button" data-default-label="{{ __('Enroll') }}">{{ __('Enroll') }}</x-primary-button>
                                 <a href="{{ route('students.show', $student) }}" class="text-sm text-gray-600 hover:underline">{{ __('Cancel') }}</a>
                             </div>
                         </form>

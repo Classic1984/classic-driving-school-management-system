@@ -50,6 +50,23 @@ class StudentEnrollmentTest extends TestCase
         $response->assertSee('Beginner Training');
     }
 
+    public function test_the_enroll_form_wires_up_the_submit_button_for_the_payment_clarity_script(): void
+    {
+        $director = User::factory()->director()->create();
+        $student = Student::factory()->create();
+        Course::factory()->create(['name' => 'Beginner Training']);
+
+        $response = $this->actingAs($director)->get("/students/{$student->id}/enroll");
+
+        $response->assertOk();
+        // See resources/views/students/partials/enrollment-fields.blade.php -
+        // its script relabels this button and shows a reassurance note once
+        // a payment amount is entered.
+        $response->assertSee('id="registration-submit-button"', false);
+        $response->assertSee('data-default-label="Enroll"', false);
+        $response->assertSee('id="payment-reassurance"', false);
+    }
+
     public function test_the_enroll_form_excludes_courses_the_student_is_already_enrolled_in(): void
     {
         $director = User::factory()->director()->create();
