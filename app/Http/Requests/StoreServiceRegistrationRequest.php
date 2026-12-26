@@ -40,6 +40,7 @@ class StoreServiceRegistrationRequest extends FormRequest
             'email' => ['nullable', 'string', 'email', 'max:255'],
             'date_of_birth' => ['nullable', 'date', 'before:today'],
             'address' => ['nullable', 'string', 'max:255'],
+            'service_id' => ['nullable', 'integer', 'exists:services,id'],
             'amount' => ['required', 'numeric', 'min:0.01'],
             'payment_method' => ['required', 'in:cash,card,bank_transfer,mobile_money'],
             'payment_date' => ['required', 'date', 'before_or_equal:today'],

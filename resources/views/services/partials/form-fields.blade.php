@@ -55,6 +55,18 @@
 </div>
 
 <div>
+    <x-input-label for="category" :value="__('Walk-In Registration Category (optional)')" />
+    <x-select id="category" name="category" class="mt-1 block w-full">
+        <option value="">{{ __("Not used for walk-in registration") }}</option>
+        @foreach (\App\Models\ServiceApplication::CATEGORIES as $value => $label)
+            <option value="{{ $value }}" @selected(old('category', $service->category ?? '') === $value)>{{ $label }}</option>
+        @endforeach
+    </x-select>
+    <x-input-error class="mt-2" :messages="$errors->get('category')" />
+    <p class="mt-1 text-sm text-gray-500">{{ __('Pick this if people also pay for this exact service from the Service Management "Register" screen (e.g. a different rate for walk-ins). If a category already has a service with this name, both will show up there as rate options.') }}</p>
+</div>
+
+<div>
     <x-input-label for="processing_days" :value="__('Processing Days (optional)')" />
     <div class="relative mt-1">
         <span class="pointer-events-none absolute left-0 top-0 flex h-full w-11 items-center justify-center rounded-l-lg bg-gold-50 text-gold-500">

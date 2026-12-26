@@ -130,6 +130,7 @@ class ServiceApplicationController extends Controller
         return view('service-applications.index', [
             'title' => $title,
             'service' => $service,
+            'services' => $this->priceTiersFor($service, $category),
             'routePrefix' => $routePrefix,
             'category' => $category,
             // "Existing Student" (the "already a training student" tab
@@ -140,6 +141,21 @@ class ServiceApplicationController extends Controller
             'students' => Student::whereHas('courses')->orderBy('name')->get(),
             'applicants' => ServiceApplicant::orderBy('name')->get(),
         ]);
+    }
+
+    /**
+     * The default catalog Service for this category, plus any other
+     * active Service a director has tagged with the same category (e.g. a
+     * higher walk-in rate alongside the default) - lets the Register form
+     * offer a choice of price when one exists, see also
+     * resolveSelectedService().
+     */
+    protected function priceTiersFor(Service $default, string $category): Collection
+    {
+        return Service::where('id', $default->id)
+            ->orWhere(fn ($query) => $query->where('category', $category)->where('is_active', true))
+            ->orderBy('price')
+            ->get();
     }
 
     /**
@@ -157,11 +173,30 @@ class ServiceApplicationController extends Controller
             return Redirect::back()->withErrors(['name' => "The \"{$serviceName}\" service hasn't been set up yet - ask a director to add it under Services first."]);
         }
 
+        $service = $this->resolveSelectedService($request, $service, $category);
+
         if ($request->validated('mode') === 'existing') {
             return $this->storeForStudent($request, $service);
         }
 
         return $this->storeForApplicant($request, $service, $category);
+    }
+
+    /**
+     * The service the staff member actually picked on the Register form
+     * (if this category has more than one price tier), falling back to
+     * the category's default when none was picked or the id doesn't
+     * belong to this category - see priceTiersFor().
+     */
+    protected function resolveSelectedService(StoreServiceRegistrationRequest $request, Service $default, string $category): Service
+    {
+        $selected = Service::find($request->validated('service_id'));
+
+        if (! $selected || ($selected->id !== $default->id && $selected->category !== $category)) {
+            return $default;
+        }
+
+        return $selected;
     }
 
     protected function storeForStudent(StoreServiceRegistrationRequest $request, Service $service): RedirectResponse
@@ -170,7 +205,7 @@ class ServiceApplicationController extends Controller
 
         $studentService = StudentService::firstOrCreate(
             ['student_id' => $student->id, 'service_id' => $service->id],
-            ['price' => $service->price]
+            ['price' => $service->price, 'external_cost' => $service->external_cost]
         );
 
         $payment = DB::transaction(function () use ($request, $student, $studentService) {

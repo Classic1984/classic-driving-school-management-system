@@ -226,6 +226,33 @@ class ServiceManagementTest extends TestCase
         $response->assertSee('28,550.00');
     }
 
+    public function test_a_director_can_tag_a_service_as_a_walk_in_registration_price_tier(): void
+    {
+        $director = User::factory()->director()->create();
+
+        $this->actingAs($director)->post('/services', [
+            'name' => "Learner's Permit (Walk-In)",
+            'price' => 10000,
+            'category' => 'learners_permit',
+        ])->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('services', [
+            'name' => "Learner's Permit (Walk-In)",
+            'category' => 'learners_permit',
+        ]);
+    }
+
+    public function test_a_services_walk_in_registration_category_must_be_a_known_one(): void
+    {
+        $director = User::factory()->director()->create();
+
+        $this->actingAs($director)->post('/services', [
+            'name' => 'Something',
+            'price' => 1000,
+            'category' => 'not_a_real_category',
+        ])->assertSessionHasErrors('category');
+    }
+
     public function test_a_director_can_set_a_services_processing_days(): void
     {
         $director = User::factory()->director()->create();
