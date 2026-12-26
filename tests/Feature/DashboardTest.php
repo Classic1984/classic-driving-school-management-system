@@ -248,12 +248,43 @@ class DashboardTest extends TestCase
     public function test_this_weeks_new_students_count_includes_a_student_enrolled_the_first_day_of_the_week(): void
     {
         $user = User::factory()->create();
-        Student::factory()->create(['enrollment_date' => now()->startOfWeek()->toDateString()]);
+        $student = Student::factory()->create(['enrollment_date' => now()->startOfWeek()->toDateString()]);
+        $student->courses()->attach(Course::factory()->create()->id, ['enrolled_at' => now(), 'status' => 'active']);
 
         $response = $this->actingAs($user)->get('/dashboard');
 
         $response->assertOk();
         $response->assertViewHas('newStudentTotals', fn (array $totals) => $totals['week'] === 1);
+    }
+
+    /**
+     * Regression test: a walk-in who only ever paid for a Learner's
+     * Permit/Driver's License/certificate never enrolls in a course, and
+     * must never be counted as a "new student" here - see
+     * $stats['students_in_program'] for the same distinction.
+     */
+    public function test_new_students_count_excludes_a_walk_in_only_student(): void
+    {
+        $user = User::factory()->create();
+        Student::factory()->create(['enrollment_date' => now()->toDateString()]);
+
+        $response = $this->actingAs($user)->get('/dashboard');
+
+        $response->assertOk();
+        $response->assertViewHas('newStudentTotals', fn (array $totals) => $totals['today'] === 0);
+    }
+
+    public function test_the_registration_trend_excludes_a_walk_in_only_student(): void
+    {
+        $user = User::factory()->create();
+        $student = Student::factory()->create(['enrollment_date' => now()->startOfMonth()->toDateString()]);
+        $student->courses()->attach(Course::factory()->create()->id, ['enrolled_at' => now(), 'status' => 'active']);
+        Student::factory()->create(['enrollment_date' => now()->startOfMonth()->toDateString()]);
+
+        $response = $this->actingAs($user)->get('/dashboard');
+
+        $response->assertOk();
+        $response->assertViewHas('registrationTrend', fn (array $trend) => end($trend)['value'] === 1.0);
     }
 
     public function test_payment_totals_include_corporate_invoice_payments(): void

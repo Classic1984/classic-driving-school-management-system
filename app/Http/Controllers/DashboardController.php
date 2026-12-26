@@ -48,18 +48,23 @@ class DashboardController extends Controller
             'new_leads' => Lead::where('status', 'new')->count(),
         ];
 
+        // A walk-in who only ever came in for a Learner's Permit, Driver's
+        // License, or a certificate (see students_in_program above) is
+        // never a "new student" here either - these totals, and the
+        // Student Registration Report they link into, count real program
+        // registrations only.
         $newStudentTotals = [
-            'today' => Student::whereDate('enrollment_date', today())->count(),
+            'today' => Student::whereHas('courses')->whereDate('enrollment_date', today())->count(),
             // Bounds are cast to plain dates (not left as Carbon datetimes,
             // which stringify with a time component) - enrollment_date is
             // a date column, and comparing it against a "00:00:00"-suffixed
             // lower bound string would silently exclude a Monday
             // enrollment (its stored value sorts before the bound).
-            'week' => Student::whereBetween('enrollment_date', [now()->startOfWeek()->toDateString(), now()->endOfWeek()->toDateString()])->count(),
-            'month' => Student::whereYear('enrollment_date', now()->year)
+            'week' => Student::whereHas('courses')->whereBetween('enrollment_date', [now()->startOfWeek()->toDateString(), now()->endOfWeek()->toDateString()])->count(),
+            'month' => Student::whereHas('courses')->whereYear('enrollment_date', now()->year)
                 ->whereMonth('enrollment_date', now()->month)
                 ->count(),
-            'year' => Student::whereYear('enrollment_date', now()->year)->count(),
+            'year' => Student::whereHas('courses')->whereYear('enrollment_date', now()->year)->count(),
         ];
 
         $paymentTotals = null;
@@ -490,8 +495,8 @@ class DashboardController extends Controller
 
         // Registration Trend widget: new students by enrollment_date, same
         // 12-month fetch/6-month display split as above - visible to every
-        // role, unlike revenue.
-        $registrationTrendFull = $this->monthlyTrend(12, fn (Carbon $start, Carbon $end) => Student::whereDate('enrollment_date', '>=', $start->toDateString())
+        // role, unlike revenue. Same walk-in exclusion as $newStudentTotals.
+        $registrationTrendFull = $this->monthlyTrend(12, fn (Carbon $start, Carbon $end) => Student::whereHas('courses')->whereDate('enrollment_date', '>=', $start->toDateString())
             ->whereDate('enrollment_date', '<=', $end->toDateString())
             ->count());
         $registrationTrend = array_slice($registrationTrendFull, 6);

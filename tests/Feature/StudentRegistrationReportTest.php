@@ -12,6 +12,19 @@ class StudentRegistrationReportTest extends TestCase
 {
     use RefreshDatabase;
 
+    /**
+     * Every student in this report is assumed to be enrolled in a course -
+     * a walk-in who only ever paid for a Learner's Permit/Driver's
+     * License/certificate never enrolls, and is covered separately by
+     * test_a_walk_in_only_student_never_shows_up_as_a_new_student below.
+     */
+    protected function enrolled(Student $student): Student
+    {
+        $student->courses()->attach(Course::factory()->create()->id, ['enrolled_at' => now(), 'status' => 'active']);
+
+        return $student;
+    }
+
     public function test_guests_are_redirected_to_login_from_student_registration_report_routes(): void
     {
         $this->get('/student-registration-report')->assertRedirect('/login');
@@ -38,7 +51,7 @@ class StudentRegistrationReportTest extends TestCase
     public function test_weekly_report_includes_students_registered_earlier_in_the_week(): void
     {
         $user = User::factory()->create();
-        $student = Student::factory()->create(['name' => 'Weekly Student', 'enrollment_date' => now()->startOfWeek()->toDateString()]);
+        $student = $this->enrolled(Student::factory()->create(['name' => 'Weekly Student', 'enrollment_date' => now()->startOfWeek()->toDateString()]));
 
         $response = $this->actingAs($user)->get('/student-registration-report?period=week');
 
@@ -49,8 +62,8 @@ class StudentRegistrationReportTest extends TestCase
     public function test_monthly_and_yearly_reports_include_students_registered_earlier_in_the_period(): void
     {
         $user = User::factory()->create();
-        $monthly = Student::factory()->create(['name' => 'Monthly Student', 'enrollment_date' => now()->startOfMonth()->toDateString()]);
-        $yearly = Student::factory()->create(['name' => 'Yearly Student', 'enrollment_date' => now()->startOfYear()->toDateString()]);
+        $monthly = $this->enrolled(Student::factory()->create(['name' => 'Monthly Student', 'enrollment_date' => now()->startOfMonth()->toDateString()]));
+        $yearly = $this->enrolled(Student::factory()->create(['name' => 'Yearly Student', 'enrollment_date' => now()->startOfYear()->toDateString()]));
 
         $monthResponse = $this->actingAs($user)->get('/student-registration-report?period=month');
         $monthResponse->assertOk();
@@ -64,7 +77,7 @@ class StudentRegistrationReportTest extends TestCase
     public function test_an_invalid_period_falls_back_to_today(): void
     {
         $user = User::factory()->create();
-        $student = Student::factory()->create(['name' => 'Fallback Student', 'enrollment_date' => now()->toDateString()]);
+        $student = $this->enrolled(Student::factory()->create(['name' => 'Fallback Student', 'enrollment_date' => now()->toDateString()]));
 
         $response = $this->actingAs($user)->get('/student-registration-report?period=not-a-real-period');
 
@@ -75,8 +88,8 @@ class StudentRegistrationReportTest extends TestCase
     public function test_the_report_numbers_each_row(): void
     {
         $user = User::factory()->create();
-        Student::factory()->create(['name' => 'First Student', 'enrollment_date' => now()->toDateString()]);
-        Student::factory()->create(['name' => 'Second Student', 'enrollment_date' => now()->toDateString()]);
+        $this->enrolled(Student::factory()->create(['name' => 'First Student', 'enrollment_date' => now()->toDateString()]));
+        $this->enrolled(Student::factory()->create(['name' => 'Second Student', 'enrollment_date' => now()->toDateString()]));
 
         $response = $this->actingAs($user)->get('/student-registration-report?period=today');
 
@@ -85,10 +98,23 @@ class StudentRegistrationReportTest extends TestCase
         $response->assertSee('02');
     }
 
+    public function test_a_walk_in_only_student_never_shows_up_as_a_new_student(): void
+    {
+        $user = User::factory()->create();
+        Student::factory()->create(['name' => 'Walkin Only', 'enrollment_date' => now()->toDateString()]);
+        $this->enrolled(Student::factory()->create(['name' => 'Real Student', 'enrollment_date' => now()->toDateString()]));
+
+        $response = $this->actingAs($user)->get('/student-registration-report?period=today');
+
+        $response->assertOk();
+        $response->assertSee('Real Student');
+        $response->assertDontSee('Walkin Only');
+    }
+
     public function test_authenticated_user_can_export_the_report_as_csv(): void
     {
         $user = User::factory()->create();
-        Student::factory()->create(['name' => 'CSV Student', 'enrollment_date' => now()->toDateString()]);
+        $this->enrolled(Student::factory()->create(['name' => 'CSV Student', 'enrollment_date' => now()->toDateString()]));
 
         $response = $this->actingAs($user)->get('/student-registration-report/export?period=today');
 
@@ -108,7 +134,7 @@ class StudentRegistrationReportTest extends TestCase
     public function test_authenticated_user_can_download_the_report_as_a_pdf(): void
     {
         $user = User::factory()->create();
-        Student::factory()->create(['name' => 'PDF Student', 'enrollment_date' => now()->toDateString()]);
+        $this->enrolled(Student::factory()->create(['name' => 'PDF Student', 'enrollment_date' => now()->toDateString()]));
 
         $response = $this->actingAs($user)->get('/student-registration-report/export-pdf?period=today');
 
