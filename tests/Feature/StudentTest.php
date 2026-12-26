@@ -422,6 +422,21 @@ class StudentTest extends TestCase
         $response->assertSee('name="license_document"', false);
     }
 
+    public function test_the_create_form_wires_up_the_save_button_for_the_payment_clarity_script(): void
+    {
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)->get('/students/create');
+
+        $response->assertOk();
+        // The enrollment-fields partial's script relies on these hooks to
+        // relabel the Save button and surface a reassurance note once a
+        // payment amount is entered - see resources/views/students/partials/enrollment-fields.blade.php.
+        $response->assertSee('id="registration-submit-button"', false);
+        $response->assertSee('data-default-label="Save"', false);
+        $response->assertSee('id="payment-reassurance"', false);
+    }
+
     public function test_the_create_form_is_prefilled_with_a_license_number_from_query_params(): void
     {
         $user = User::factory()->create();
