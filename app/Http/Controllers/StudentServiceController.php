@@ -39,6 +39,7 @@ class StudentServiceController extends Controller
             'student_id' => $student->id,
             'service_id' => $service->id,
             'price' => $service->price,
+            'external_cost' => $service->external_cost,
         ]);
 
         ActivityLog::record("Charged {$student->name} ₦".number_format((float) $service->price, 2)." for {$service->name}");

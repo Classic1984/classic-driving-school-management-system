@@ -58,6 +58,9 @@ class FinancialStatementController extends Controller
                 fputcsv($handle, [$account, number_format($amount, 2, '.', '')]);
             }
             fputcsv($handle, ['Total Assets', number_format($balanceSheet['total_assets'], 2, '.', '')]);
+            foreach ($balanceSheet['liabilities'] as $account => $amount) {
+                fputcsv($handle, [$account, number_format($amount, 2, '.', '')]);
+            }
             fputcsv($handle, ['Total Liabilities', number_format($balanceSheet['total_liabilities'], 2, '.', '')]);
             foreach ($balanceSheet['equity'] as $account => $amount) {
                 fputcsv($handle, [$account, number_format($amount, 2, '.', '')]);

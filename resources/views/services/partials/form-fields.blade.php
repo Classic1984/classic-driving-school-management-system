@@ -31,6 +31,30 @@
 </div>
 
 <div>
+    <x-input-label for="external_cost" :value="__('Pass-Through Cost (₦) (optional)')" />
+    <div class="relative mt-1">
+        <span class="pointer-events-none absolute left-0 top-0 flex h-full w-11 items-center justify-center rounded-l-lg bg-gold-50 text-gold-500 font-bold">
+            ₦
+        </span>
+        <x-text-input id="external_cost" name="external_cost" type="number" step="0.01" min="0" class="block w-full pl-14" placeholder="{{ __('e.g. a government processing fee bundled into the price') }}" :value="old('external_cost', $service->external_cost ?? '')" />
+    </div>
+    <x-input-error class="mt-2" :messages="$errors->get('external_cost')" />
+    <p class="mt-1 text-sm text-gray-500">{{ __('The part of the price that isn\'t your own income - e.g. a government fee you collect and pass on. Your reports will only count the rest as income. Leave blank if the whole price is yours.') }}</p>
+    <p class="mt-2 text-sm font-semibold text-gray-700" x-data="{
+            price: {{ old('price', $service->price ?? 0) }},
+            externalCost: {{ old('external_cost', $service->external_cost ?? 0) }},
+        }"
+        x-init="
+            $el.closest('form').querySelector('#price').addEventListener('input', (e) => price = parseFloat(e.target.value) || 0);
+            $el.closest('form').querySelector('#external_cost').addEventListener('input', (e) => externalCost = parseFloat(e.target.value) || 0);
+        "
+    >
+        {{ __('Your income per charge:') }}
+        <span x-text="'₦' + Math.max(0, price - externalCost).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })"></span>
+    </p>
+</div>
+
+<div>
     <x-input-label for="processing_days" :value="__('Processing Days (optional)')" />
     <div class="relative mt-1">
         <span class="pointer-events-none absolute left-0 top-0 flex h-full w-11 items-center justify-center rounded-l-lg bg-gold-50 text-gold-500">

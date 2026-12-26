@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Models\Expense;
 use App\Models\Payment;
+use App\Models\PaymentAllocation;
+use App\Models\Service;
 use App\Models\Student;
 use App\Models\User;
 use App\Services\GeneralLedgerService;
@@ -36,6 +38,100 @@ class FinancialStatementTest extends TestCase
         $this->assertArrayNotHasKey('Salary', $statement['expenses']);
 
         $this->assertEquals(70000.0, $statement['net_income']);
+    }
+
+    public function test_income_statement_excludes_a_services_pass_through_cost_from_revenue(): void
+    {
+        $student = Student::factory()->create();
+        $service = Service::factory()->create(['price' => 50000, 'external_cost' => 21450]);
+        $studentService = $student->studentServices()->create([
+            'service_id' => $service->id,
+            'price' => 50000,
+            'external_cost' => 21450,
+        ]);
+        $payment = Payment::factory()->create([
+            'student_id' => $student->id,
+            'amount' => 50000,
+            'status' => 'paid',
+            'payment_date' => '2026-05-01',
+        ]);
+        PaymentAllocation::create([
+            'payment_id' => $payment->id,
+            'allocation_type' => 'service',
+            'student_service_id' => $studentService->id,
+            'amount' => 50000,
+        ]);
+
+        $statement = GeneralLedgerService::incomeStatement(2026);
+
+        $this->assertEquals(28550.0, $statement['revenue']['Student Fees Income']);
+        $this->assertEquals(28550.0, $statement['total_revenue']);
+        $this->assertEquals(28550.0, $statement['net_income']);
+    }
+
+    public function test_balance_sheet_shows_the_pass_through_amount_as_a_liability_and_still_balances(): void
+    {
+        $student = Student::factory()->create();
+        $service = Service::factory()->create(['price' => 50000, 'external_cost' => 21450]);
+        $studentService = $student->studentServices()->create([
+            'service_id' => $service->id,
+            'price' => 50000,
+            'external_cost' => 21450,
+        ]);
+        $payment = Payment::factory()->create([
+            'student_id' => $student->id,
+            'amount' => 50000,
+            'status' => 'paid',
+            'payment_date' => '2026-03-01',
+        ]);
+        PaymentAllocation::create([
+            'payment_id' => $payment->id,
+            'allocation_type' => 'service',
+            'student_service_id' => $studentService->id,
+            'amount' => 50000,
+        ]);
+
+        $sheet = GeneralLedgerService::balanceSheet(2026);
+
+        $this->assertTrue($sheet['balanced']);
+        $this->assertEquals(50000.0, $sheet['total_assets']);
+        $this->assertEquals(21450.0, $sheet['total_liabilities']);
+        $this->assertEquals(21450.0, $sheet['liabilities']['Pass-Through Fees Payable']);
+        $this->assertEquals(28550.0, $sheet['total_equity']);
+        $this->assertEquals(28550.0, $sheet['equity']['Net Income (2026)']);
+    }
+
+    public function test_the_pass_through_liability_carries_into_a_later_year_and_still_balances(): void
+    {
+        $student = Student::factory()->create();
+        $service = Service::factory()->create(['price' => 50000, 'external_cost' => 21450]);
+        $studentService = $student->studentServices()->create([
+            'service_id' => $service->id,
+            'price' => 50000,
+            'external_cost' => 21450,
+        ]);
+        $payment = Payment::factory()->create([
+            'student_id' => $student->id,
+            'amount' => 50000,
+            'status' => 'paid',
+            'payment_date' => '2025-06-01',
+        ]);
+        PaymentAllocation::create([
+            'payment_id' => $payment->id,
+            'allocation_type' => 'service',
+            'student_service_id' => $studentService->id,
+            'amount' => 50000,
+        ]);
+
+        $sheet = GeneralLedgerService::balanceSheet(2026);
+
+        $this->assertTrue($sheet['balanced']);
+        $this->assertEquals(21450.0, $sheet['total_liabilities']);
+        // Last year's 28,550 net income carries forward as this year's
+        // opening retained earnings - the 21,450 pass-through was never
+        // part of it, so it isn't double-counted here or in liabilities.
+        $this->assertEquals(28550.0, $sheet['equity']['Retained Earnings (brought forward)']);
+        $this->assertEquals(0.0, $sheet['equity']['Net Income (2026)']);
     }
 
     public function test_balance_sheet_balances_for_the_first_year_of_activity(): void

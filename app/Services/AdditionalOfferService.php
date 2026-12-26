@@ -50,6 +50,7 @@ class AdditionalOfferService
                     $studentService = $student->studentServices()->create([
                         'service_id' => $service->id,
                         'price' => $service->price,
+                        'external_cost' => $service->external_cost,
                     ]);
 
                     ActivityLog::record("Charged {$student->name} ₦".number_format((float) $service->price, 2)." for {$service->name}");

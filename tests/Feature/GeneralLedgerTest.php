@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Models\Expense;
 use App\Models\Payment;
+use App\Models\PaymentAllocation;
+use App\Models\Service;
 use App\Models\Student;
 use App\Models\User;
 use App\Services\GeneralLedgerService;
@@ -57,6 +59,81 @@ class GeneralLedgerTest extends TestCase
         $this->assertEquals(15000.0, $accounts['Fuel']['debit']);
         $this->assertEquals(20000.0, $accounts['Investment/Saving Return']['credit']);
         $this->assertArrayNotHasKey('Office Rent', $accounts);
+    }
+
+    public function test_a_payment_for_a_service_with_a_pass_through_cost_splits_into_two_entries(): void
+    {
+        $student = Student::factory()->create();
+        $service = Service::factory()->create(['price' => 50000, 'external_cost' => 21450]);
+        $studentService = $student->studentServices()->create([
+            'service_id' => $service->id,
+            'price' => 50000,
+            'external_cost' => 21450,
+        ]);
+        $payment = Payment::factory()->create([
+            'student_id' => $student->id,
+            'amount' => 50000,
+            'status' => 'paid',
+            'payment_date' => '2026-03-10',
+        ]);
+        PaymentAllocation::create([
+            'payment_id' => $payment->id,
+            'allocation_type' => 'service',
+            'student_service_id' => $studentService->id,
+            'amount' => 50000,
+        ]);
+
+        $entries = GeneralLedgerService::entries(2026);
+
+        $this->assertCount(2, $entries);
+
+        $revenueEntry = $entries->firstWhere('credit_account', 'Student Fees Income');
+        $this->assertEquals(28550.0, $revenueEntry['amount']);
+        $this->assertEquals('Cash/Bank', $revenueEntry['debit_account']);
+
+        $liabilityEntry = $entries->firstWhere('credit_account', 'Pass-Through Fees Payable');
+        $this->assertEquals(21450.0, $liabilityEntry['amount']);
+        $this->assertEquals('Cash/Bank', $liabilityEntry['debit_account']);
+
+        $trialBalance = GeneralLedgerService::trialBalance($entries);
+        $this->assertTrue($trialBalance['balanced']);
+        $this->assertEquals(50000.0, $trialBalance['accounts']['Cash/Bank']['debit']);
+        $this->assertEquals(28550.0, $trialBalance['accounts']['Student Fees Income']['credit']);
+        $this->assertEquals(21450.0, $trialBalance['accounts']['Pass-Through Fees Payable']['credit']);
+    }
+
+    public function test_a_payment_for_a_partial_amount_splits_the_pass_through_proportionally(): void
+    {
+        $student = Student::factory()->create();
+        $service = Service::factory()->create(['price' => 6000, 'external_cost' => 4200]);
+        $studentService = $student->studentServices()->create([
+            'service_id' => $service->id,
+            'price' => 6000,
+            'external_cost' => 4200,
+        ]);
+        $payment = Payment::factory()->create([
+            'student_id' => $student->id,
+            'amount' => 3000,
+            'status' => 'paid',
+            'payment_date' => '2026-03-10',
+        ]);
+        PaymentAllocation::create([
+            'payment_id' => $payment->id,
+            'allocation_type' => 'service',
+            'student_service_id' => $studentService->id,
+            'amount' => 3000,
+        ]);
+
+        $entries = GeneralLedgerService::entries(2026);
+
+        // 6,000 naira charge with 4,200 passed on is 30% the school's own -
+        // a 3,000 naira payment toward it splits the same way: 900 income,
+        // 2,100 passed on.
+        $revenueEntry = $entries->firstWhere('credit_account', 'Student Fees Income');
+        $this->assertEquals(900.0, $revenueEntry['amount']);
+
+        $liabilityEntry = $entries->firstWhere('credit_account', 'Pass-Through Fees Payable');
+        $this->assertEquals(2100.0, $liabilityEntry['amount']);
     }
 
     public function test_a_years_ledger_has_no_opening_balance_when_nothing_predates_it(): void

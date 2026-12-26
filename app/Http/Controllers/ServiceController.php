@@ -56,6 +56,7 @@ class ServiceController extends Controller
     {
         $service = Service::create([
             ...$request->validated(),
+            'external_cost' => $request->validated('external_cost') ?? 0,
             'is_active' => $request->boolean('is_active'),
         ]);
 
@@ -79,6 +80,7 @@ class ServiceController extends Controller
     {
         $service->update([
             ...$request->validated(),
+            'external_cost' => $request->validated('external_cost') ?? 0,
             'is_active' => $request->boolean('is_active'),
         ]);
 

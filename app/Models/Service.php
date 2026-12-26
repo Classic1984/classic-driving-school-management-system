@@ -27,6 +27,7 @@ class Service extends Model
     protected $fillable = [
         'name',
         'price',
+        'external_cost',
         'is_active',
         'processing_days',
     ];
@@ -40,9 +41,21 @@ class Service extends Model
     {
         return [
             'price' => 'decimal:2',
+            'external_cost' => 'decimal:2',
             'is_active' => 'boolean',
             'processing_days' => 'integer',
         ];
+    }
+
+    /**
+     * What the school actually keeps from this service's price, after the
+     * part passed on to someone else (e.g. a government processing fee
+     * bundled into the price) - what shows as income once a student is
+     * charged for it.
+     */
+    public function profit(): float
+    {
+        return max(0, (float) $this->price - (float) $this->external_cost);
     }
 
     public function studentServices(): HasMany

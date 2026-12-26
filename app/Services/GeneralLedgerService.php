@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Expense;
 use App\Models\Payment;
+use App\Models\PaymentAllocation;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
@@ -20,6 +21,15 @@ class GeneralLedgerService
     public const CASH_ACCOUNT = 'Cash/Bank';
 
     public const INCOME_ACCOUNT = 'Student Fees Income';
+
+    /**
+     * Money a payment collected on behalf of someone else, bundled into a
+     * flat catalog service's price (e.g. a government processing fee) -
+     * received as cash, but not the school's own income, so it's tracked
+     * as a liability (owed out) rather than revenue until it's remitted.
+     * See Service::$external_cost / StudentService::schoolRevenuePortion().
+     */
+    public const PASS_THROUGH_LIABILITY_ACCOUNT = 'Pass-Through Fees Payable';
 
     /**
      * The equity account an opening balance is credited (or, if the
@@ -43,17 +53,9 @@ class GeneralLedgerService
     {
         $paymentEntries = Payment::where('status', 'paid')
             ->whereYear('payment_date', $year)
-            ->with('student')
+            ->with(['student', 'allocations.studentService'])
             ->get()
-            ->map(fn (Payment $payment) => [
-                'date' => $payment->payment_date,
-                'type' => 'payment',
-                'reference' => $payment->receipt_number,
-                'description' => 'Payment received — '.($payment->student->name ?? 'Unknown student'),
-                'debit_account' => self::CASH_ACCOUNT,
-                'credit_account' => self::INCOME_ACCOUNT,
-                'amount' => (float) $payment->amount,
-            ]);
+            ->flatMap(fn (Payment $payment) => self::paymentEntries($payment));
 
         $expenseEntries = Expense::paid()
             ->whereYear('expense_date', $year)
@@ -125,7 +127,13 @@ class GeneralLedgerService
             }
 
             if ($entry['type'] === 'payment') {
-                $revenue[self::INCOME_ACCOUNT] = ($revenue[self::INCOME_ACCOUNT] ?? 0.0) + $entry['amount'];
+                // A payment entry crediting Pass-Through Fees Payable isn't
+                // income - it's money collected on behalf of someone else,
+                // so it's left out of revenue entirely (it shows up on the
+                // Balance Sheet as a liability instead).
+                if ($entry['credit_account'] === self::INCOME_ACCOUNT) {
+                    $revenue[self::INCOME_ACCOUNT] = ($revenue[self::INCOME_ACCOUNT] ?? 0.0) + $entry['amount'];
+                }
 
                 continue;
             }
@@ -175,20 +183,112 @@ class GeneralLedgerService
         $netIncome = self::incomeStatement($year)['net_income'];
 
         $cashAsset = self::openingCashBalance($year + 1);
-        $totalEquity = round($openingBalance + $netIncome, 2);
+
+        // The Pass-Through Fees Payable balance as of the end of this year,
+        // and as of the end of the prior year - the school has collected
+        // this money as cash (it's part of $cashAsset) but hasn't earned
+        // it, so it belongs on the liabilities side, not folded into
+        // retained earnings the way plain cash would be.
+        $passThroughLiability = self::passThroughLiabilityBalance(Carbon::create($year + 1, 1, 1));
+        $priorPassThroughLiability = self::passThroughLiabilityBalance(Carbon::create($year, 1, 1));
+
+        $retainedEarningsBroughtForward = round($openingBalance - $priorPassThroughLiability, 2);
+        $totalEquity = round($retainedEarningsBroughtForward + $netIncome, 2);
 
         return [
             'assets' => collect([self::CASH_ACCOUNT => $cashAsset]),
             'total_assets' => $cashAsset,
-            'liabilities' => collect(),
-            'total_liabilities' => 0.0,
+            'liabilities' => $passThroughLiability > 0 ? collect([self::PASS_THROUGH_LIABILITY_ACCOUNT => $passThroughLiability]) : collect(),
+            'total_liabilities' => $passThroughLiability,
             'equity' => collect([
-                self::RETAINED_EARNINGS_ACCOUNT.' (brought forward)' => $openingBalance,
+                self::RETAINED_EARNINGS_ACCOUNT.' (brought forward)' => $retainedEarningsBroughtForward,
                 "Net Income ({$year})" => $netIncome,
             ]),
             'total_equity' => $totalEquity,
-            'balanced' => abs($cashAsset - $totalEquity) < 0.01,
+            'balanced' => abs($cashAsset - ($totalEquity + $passThroughLiability)) < 0.01,
         ];
+    }
+
+    /**
+     * One payment's ledger entries - usually a single Cash/Bank debit
+     * against Student Fees Income for the full amount, but split into two
+     * lines when any of its allocations fund a flat catalog service that
+     * passes part of its price on to someone else (e.g. a government
+     * processing fee) - see StudentService::schoolRevenuePortion(). The
+     * passed-on portion still debits Cash (the money really did come in),
+     * but credits Pass-Through Fees Payable instead of Student Fees
+     * Income, so income statements only ever reflect what the school
+     * actually keeps.
+     *
+     * @return list<array{date: Carbon, type: string, reference: string, description: string, debit_account: string, credit_account: string, amount: float}>
+     */
+    protected static function paymentEntries(Payment $payment): array
+    {
+        $revenue = self::schoolRevenueFor($payment);
+        $passThrough = round((float) $payment->amount - $revenue, 2);
+
+        $description = 'Payment received — '.($payment->student->name ?? 'Unknown student');
+        $entries = [];
+
+        if ($revenue > 0) {
+            $entries[] = [
+                'date' => $payment->payment_date,
+                'type' => 'payment',
+                'reference' => $payment->receipt_number,
+                'description' => $description,
+                'debit_account' => self::CASH_ACCOUNT,
+                'credit_account' => self::INCOME_ACCOUNT,
+                'amount' => $revenue,
+            ];
+        }
+
+        if ($passThrough > 0) {
+            $entries[] = [
+                'date' => $payment->payment_date,
+                'type' => 'payment',
+                'reference' => $payment->receipt_number,
+                'description' => $description.' (includes an amount passed on to a third party)',
+                'debit_account' => self::CASH_ACCOUNT,
+                'credit_account' => self::PASS_THROUGH_LIABILITY_ACCOUNT,
+                'amount' => $passThrough,
+            ];
+        }
+
+        return $entries;
+    }
+
+    /**
+     * The portion of a payment's amount that's actually the school's own
+     * income, after subtracting whatever its "service" allocations pass on
+     * to a third party. A payment with no such allocations (training,
+     * certificates, or a service with nothing passed on) keeps its full
+     * amount as income. Requires allocations.studentService to already be
+     * loaded.
+     */
+    protected static function schoolRevenueFor(Payment $payment): float
+    {
+        $passThrough = $payment->allocations
+            ->filter(fn (PaymentAllocation $allocation) => $allocation->allocation_type === 'service' && $allocation->studentService !== null)
+            ->sum(fn (PaymentAllocation $allocation) => (float) $allocation->amount - $allocation->studentService->schoolRevenuePortion((float) $allocation->amount));
+
+        return round((float) $payment->amount - min($passThrough, (float) $payment->amount), 2);
+    }
+
+    /**
+     * The cumulative Pass-Through Fees Payable balance as of a given
+     * date - money collected on behalf of a third party that hasn't (as
+     * far as this system tracks any remittance) been paid out - across
+     * every paid payment before it. Mirrors openingCashBalance()'s "sum
+     * everything before this point" shape, but isolated to just the
+     * pass-through portion of each payment.
+     */
+    protected static function passThroughLiabilityBalance(Carbon $before): float
+    {
+        return (float) Payment::where('status', 'paid')
+            ->where('payment_date', '<', $before->toDateString())
+            ->with('allocations.studentService')
+            ->get()
+            ->sum(fn (Payment $payment) => (float) $payment->amount - self::schoolRevenueFor($payment));
     }
 
     /**
