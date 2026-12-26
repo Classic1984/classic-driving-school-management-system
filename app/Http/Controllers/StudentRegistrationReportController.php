@@ -101,10 +101,17 @@ class StudentRegistrationReportController extends Controller
         return null;
     }
 
+    /**
+     * A walk-in who only ever came in for a Learner's Permit, Driver's
+     * License, or a certificate never enrolled in a course - they belong
+     * on the Service Applicants side, not counted or listed here as a
+     * "new student" (see the dashboard's students_in_program figure).
+     */
     protected function query(string $period, ?Carbon $month = null): Builder
     {
         if ($month) {
-            return Student::whereDate('enrollment_date', '>=', $month->toDateString())
+            return Student::whereHas('courses')
+                ->whereDate('enrollment_date', '>=', $month->toDateString())
                 ->whereDate('enrollment_date', '<=', $month->copy()->endOfMonth()->toDateString());
         }
 
@@ -119,7 +126,8 @@ class StudentRegistrationReportController extends Controller
             default => [today(), today()],
         };
 
-        return Student::whereDate('enrollment_date', '>=', $from->toDateString())
+        return Student::whereHas('courses')
+            ->whereDate('enrollment_date', '>=', $from->toDateString())
             ->whereDate('enrollment_date', '<=', $to->toDateString());
     }
 
