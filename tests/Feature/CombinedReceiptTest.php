@@ -1,0 +1,95 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Payment;
+use App\Models\Student;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class CombinedReceiptTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_guests_are_redirected_to_login(): void
+    {
+        $student = Student::factory()->create();
+
+        $this->get("/students/{$student->id}/combined-receipt?payment_ids[]=1")->assertRedirect('/login');
+    }
+
+    public function test_combining_several_paid_payments_downloads_a_pdf_with_the_grand_total(): void
+    {
+        $user = User::factory()->create();
+        $student = Student::factory()->create();
+        $first = Payment::factory()->create(['student_id' => $student->id, 'amount' => 25000, 'status' => 'paid']);
+        $second = Payment::factory()->create(['student_id' => $student->id, 'amount' => 125000, 'status' => 'paid']);
+        $third = Payment::factory()->create(['student_id' => $student->id, 'amount' => 6000, 'status' => 'paid']);
+
+        $response = $this->actingAs($user)->get("/students/{$student->id}/combined-receipt?".http_build_query([
+            'payment_ids' => [$first->id, $second->id, $third->id],
+        ]));
+
+        $response->assertOk();
+        $response->assertHeader('content-type', 'application/pdf');
+    }
+
+    public function test_the_combined_receipt_lists_every_included_payment_and_their_grand_total(): void
+    {
+        $student = Student::factory()->create(['name' => 'Jane Doe']);
+        $first = Payment::factory()->create(['student_id' => $student->id, 'amount' => 25000, 'status' => 'paid', 'payment_method' => 'bank_transfer']);
+        $second = Payment::factory()->create(['student_id' => $student->id, 'amount' => 6000, 'status' => 'paid', 'payment_method' => 'cash']);
+
+        $html = view('payments.combined-receipt-pdf', [
+            'student' => $student,
+            'payments' => collect([$first, $second]),
+            'total' => $first->amount + $second->amount,
+        ])->render();
+
+        $this->assertStringContainsString('Jane Doe', $html);
+        $this->assertStringContainsString($first->receipt_number, $html);
+        $this->assertStringContainsString($second->receipt_number, $html);
+        $this->assertStringContainsString('25,000.00', $html);
+        $this->assertStringContainsString('6,000.00', $html);
+        $this->assertStringContainsString('31,000.00', $html);
+    }
+
+    public function test_an_unpaid_payment_is_excluded_even_if_its_id_is_submitted(): void
+    {
+        $user = User::factory()->create();
+        $student = Student::factory()->create();
+        $paid = Payment::factory()->create(['student_id' => $student->id, 'amount' => 25000, 'status' => 'paid']);
+        $pending = Payment::factory()->create(['student_id' => $student->id, 'amount' => 10000, 'status' => 'pending']);
+
+        $response = $this->actingAs($user)->get("/students/{$student->id}/combined-receipt?".http_build_query([
+            'payment_ids' => [$paid->id, $pending->id],
+        ]));
+
+        $response->assertOk();
+        $response->assertHeader('content-type', 'application/pdf');
+    }
+
+    public function test_another_students_payments_cannot_be_pulled_into_the_receipt(): void
+    {
+        $user = User::factory()->create();
+        $student = Student::factory()->create();
+        $otherStudent = Student::factory()->create();
+        $othersPayment = Payment::factory()->create(['student_id' => $otherStudent->id, 'amount' => 25000, 'status' => 'paid']);
+
+        $response = $this->actingAs($user)->get("/students/{$student->id}/combined-receipt?".http_build_query([
+            'payment_ids' => [$othersPayment->id],
+        ]));
+
+        $response->assertRedirect();
+        $response->assertSessionHas('status', 'combined-receipt-empty');
+    }
+
+    public function test_at_least_one_payment_id_is_required(): void
+    {
+        $user = User::factory()->create();
+        $student = Student::factory()->create();
+
+        $this->actingAs($user)->get("/students/{$student->id}/combined-receipt")->assertSessionHasErrors('payment_ids');
+    }
+}

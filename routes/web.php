@@ -468,6 +468,7 @@ Route::middleware(['auth', 'not-instructor', 'not-student'])->group(function () 
     Route::get('payments/{payment}', [PaymentController::class, 'show'])->name('payments.show');
     Route::get('payments/{payment}/receipt', [PaymentController::class, 'receipt'])->name('payments.receipt');
     Route::get('payments/{payment}/receipt/pdf', [PaymentController::class, 'receiptPdf'])->name('payments.receipt.pdf');
+    Route::get('students/{student}/combined-receipt', [PaymentController::class, 'combinedReceiptPdf'])->name('students.combined-receipt');
     Route::resource('certificates', CertificateController::class)->except(['destroy']);
     Route::post('certificates/{certificate}/whatsapp', [CertificateController::class, 'whatsapp'])->name('certificates.whatsapp');
     Route::post('certificates/{certificate}/whatsapp-link', [CertificateController::class, 'whatsappLink'])->name('certificates.whatsapp-link');
