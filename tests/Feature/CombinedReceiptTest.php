@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\CorporateInvoiceSetting;
 use App\Models\Payment;
 use App\Models\Student;
 use App\Models\User;
@@ -45,6 +46,7 @@ class CombinedReceiptTest extends TestCase
             'student' => $student,
             'payments' => collect([$first, $second]),
             'total' => $first->amount + $second->amount,
+            'settings' => CorporateInvoiceSetting::current(),
         ])->render();
 
         $this->assertStringContainsString('Jane Doe', $html);
@@ -53,6 +55,38 @@ class CombinedReceiptTest extends TestCase
         $this->assertStringContainsString('25,000.00', $html);
         $this->assertStringContainsString('6,000.00', $html);
         $this->assertStringContainsString('31,000.00', $html);
+    }
+
+    public function test_the_combined_receipt_includes_the_schools_logo_when_one_is_available(): void
+    {
+        $student = Student::factory()->create();
+        $payment = Payment::factory()->create(['student_id' => $student->id, 'status' => 'paid']);
+
+        $html = view('payments.combined-receipt-pdf', [
+            'student' => $student,
+            'payments' => collect([$payment]),
+            'total' => $payment->amount,
+            'settings' => CorporateInvoiceSetting::current(),
+            'logoDataUri' => 'data:image/png;base64,Zm9v',
+        ])->render();
+
+        $this->assertStringContainsString('<img class="logo" src="data:image/png;base64,Zm9v">', $html);
+    }
+
+    public function test_the_combined_receipt_omits_the_logo_image_when_none_is_available(): void
+    {
+        $student = Student::factory()->create();
+        $payment = Payment::factory()->create(['student_id' => $student->id, 'status' => 'paid']);
+
+        $html = view('payments.combined-receipt-pdf', [
+            'student' => $student,
+            'payments' => collect([$payment]),
+            'total' => $payment->amount,
+            'settings' => CorporateInvoiceSetting::current(),
+            'logoDataUri' => null,
+        ])->render();
+
+        $this->assertStringNotContainsString('<img', $html);
     }
 
     public function test_an_unpaid_payment_is_excluded_even_if_its_id_is_submitted(): void
