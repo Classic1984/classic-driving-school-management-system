@@ -59,6 +59,22 @@ class CombinedReceiptTest extends TestCase
         $this->assertStringContainsString('31,000.00', $html);
     }
 
+    public function test_the_combined_receipt_carries_the_first_included_payments_receipt_number(): void
+    {
+        $student = Student::factory()->create();
+        $first = Payment::factory()->create(['student_id' => $student->id, 'status' => 'paid']);
+        $second = Payment::factory()->create(['student_id' => $student->id, 'status' => 'paid']);
+
+        $html = view('payments.combined-receipt-pdf', [
+            'student' => $student,
+            'payments' => collect([$first, $second]),
+            'total' => $first->amount + $second->amount,
+            'settings' => CorporateInvoiceSetting::current(),
+        ])->render();
+
+        $this->assertStringContainsString('Receipt No.: <strong>'.$first->receipt_number.'</strong>', $html);
+    }
+
     public function test_the_combined_receipt_includes_the_schools_logo_when_one_is_available(): void
     {
         $student = Student::factory()->create();

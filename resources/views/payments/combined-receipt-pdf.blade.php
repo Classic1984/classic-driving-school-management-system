@@ -19,6 +19,7 @@
         .title-block td { vertical-align: top; }
         .doc-title { font-size: 20px; font-weight: bold; color: #0f1e3d; }
         .doc-subtitle { font-size: 8px; color: #6b7280; margin-top: 2px; }
+        .receipt-badge { border: 1px solid #c9a227; border-radius: 10px; padding: 4px 10px; font-size: 8px; color: #0f1e3d; }
 
         .info-box { background-color: #f3f4f6; border-radius: 6px; margin-top: 12px; width: 100%; }
         .info-box td { padding: 7px 14px; font-size: 9px; }
@@ -66,11 +67,14 @@
     <div class="gold-bar"></div>
 
     <div class="content">
-        <table class="title-block" cellpadding="0" cellspacing="0">
+        <table class="title-block" cellpadding="0" cellspacing="0" width="100%">
             <tr>
                 <td>
                     <div class="doc-title">PAYMENT RECEIPT</div>
                     <div class="doc-subtitle">Combined Payment Receipt — {{ $payments->count() }} payment(s) — {{ now()->format('l, M j, Y') }}</div>
+                </td>
+                <td class="text-right" style="vertical-align: top;">
+                    <span class="receipt-badge">Receipt No.: <strong>{{ $payments->first()->receipt_number }}</strong></span>
                 </td>
             </tr>
         </table>
