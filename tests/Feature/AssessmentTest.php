@@ -8,6 +8,7 @@ use App\Models\Enrollment;
 use App\Models\Student;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class AssessmentTest extends TestCase
@@ -65,6 +66,40 @@ class AssessmentTest extends TestCase
         $this->assertDatabaseHas('message_logs', [
             'recipient_id' => $student->id,
             'purpose' => 'certificate_ready',
+        ]);
+    }
+
+    public function test_the_certificate_ready_message_falls_back_to_whatsapp_when_sms_fails(): void
+    {
+        config([
+            'services.twilio.account_sid' => 'AC-fake',
+            'services.twilio.auth_token' => 'fake-token',
+            'services.twilio.whatsapp_from' => '+15550001111',
+            'services.twilio.whatsapp_templates.certificate_ready' => 'HXcertready',
+        ]);
+        Http::fake([
+            'api.ng.termii.com/*' => Http::response(['message' => 'blocked'], 401),
+            'api.twilio.com/*' => Http::response(['sid' => 'SM1'], 201),
+        ]);
+
+        $user = User::factory()->create();
+        $student = Student::factory()->create(['phone' => '08031234567']);
+        $course = Course::factory()->create();
+        $enrollment = $this->completedEnrollment($student, $course);
+
+        $this->actingAs($user)->post(route('enrollments.assessment.store', $enrollment), [
+            'result' => 'pass',
+        ]);
+
+        Http::assertSent(fn ($request) => str_contains($request->url(), 'api.twilio.com')
+            && $request['To'] === 'whatsapp:+2348031234567'
+            && $request['ContentSid'] === 'HXcertready');
+
+        $this->assertDatabaseHas('message_logs', [
+            'recipient_id' => $student->id,
+            'purpose' => 'certificate_ready',
+            'channel' => 'whatsapp',
+            'status' => 'sent',
         ]);
     }
 

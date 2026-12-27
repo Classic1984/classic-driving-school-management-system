@@ -73,6 +73,7 @@ return [
             'training_period_expiring' => env('TWILIO_WHATSAPP_TRAINING_PERIOD_EXPIRING_TEMPLATE_SID'),
             'training_completed' => env('TWILIO_WHATSAPP_TRAINING_COMPLETED_TEMPLATE_SID'),
             'programme_upgrade_window' => env('TWILIO_WHATSAPP_PROGRAMME_UPGRADE_TEMPLATE_SID'),
+            'certificate_ready' => env('TWILIO_WHATSAPP_CERTIFICATE_READY_TEMPLATE_SID'),
         ],
     ],
 
