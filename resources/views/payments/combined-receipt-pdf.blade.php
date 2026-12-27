@@ -113,6 +113,30 @@
             </tr>
         </table>
 
+        @if (($balances ?? collect())->sum('balance') > 0)
+            <div class="section-ribbon">Current Balance</div>
+            <table class="data">
+                <thead>
+                    <tr><th>Charge</th><th>Due By</th><th class="text-right">Balance</th></tr>
+                </thead>
+                <tbody>
+                    @foreach ($balances as $balance)
+                        <tr @class(['odd' => $loop->iteration % 2 === 0])>
+                            <td>{{ $balance['label'] }} Balance</td>
+                            <td>{{ $balance['balance'] > 0 && $balance['due_date'] ? $balance['due_date']->format('M j, Y') : '—' }}</td>
+                            <td class="text-right">₦{{ number_format($balance['balance'], 2) }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+            <table class="grand-total" cellpadding="0" cellspacing="0">
+                <tr>
+                    <td class="gt-label">Total Outstanding</td>
+                    <td class="gt-amount text-right">₦{{ number_format($balances->sum('balance'), 2) }}</td>
+                </tr>
+            </table>
+        @endif
+
         <p class="warning-box">All payments are final. No refunds after payment.</p>
 
         <table class="signatures" cellpadding="0" cellspacing="0">

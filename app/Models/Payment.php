@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
 class Payment extends Model
@@ -166,7 +168,7 @@ class Payment extends Model
      * its PDF download, and the welcome email sent at registration, so
      * all three always show the same figures.
      *
-     * @return array{payment: self, balances: \Illuminate\Support\Collection<int, array{label: string, balance: float, due_date: ?\Illuminate\Support\Carbon}>}
+     * @return array{payment: self, balances: Collection<int, array{label: string, balance: float, due_date: ?Carbon}>}
      */
     public function receiptData(): array
     {
@@ -181,6 +183,29 @@ class Payment extends Model
             ]);
 
         return ['payment' => $this, 'balances' => $balances];
+    }
+
+    /**
+     * The same per-charge balance info as receiptData()'s 'balances', but
+     * for every distinct charge touched by any of the given payments - the
+     * combined receipt can cover several payments from one visit that
+     * funded different charges (a service, a training fee), so it needs
+     * the union of what each payment's own receiptData() would show.
+     *
+     * @param  Collection<int, self>  $payments
+     * @return Collection<int, array{label: string, balance: float, due_date: ?Carbon}>
+     */
+    public static function combinedBalances(Collection $payments): Collection
+    {
+        return $payments
+            ->flatMap(fn (self $payment) => $payment->allocations)
+            ->unique(fn (PaymentAllocation $allocation) => $allocation->chargeKey())
+            ->map(fn (PaymentAllocation $allocation) => [
+                'label' => $allocation->label(),
+                'balance' => $allocation->chargeBalance(),
+                'due_date' => $allocation->dueDate(),
+            ])
+            ->values();
     }
 
     /**
