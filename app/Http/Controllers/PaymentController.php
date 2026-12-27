@@ -164,6 +164,39 @@ class PaymentController extends Controller
     }
 
     /**
+     * Download one combined receipt covering several of this student's
+     * paid payments at once - e.g. a walk-in who pays for a few things
+     * (a service, a training program) in the same visit, where handing
+     * over several separate single-payment receipts is more paperwork
+     * than the moment calls for. Only this student's own paid payments
+     * are eligible, regardless of which ids are posted, so this can't be
+     * used to pull another student's payments into the PDF.
+     */
+    public function combinedReceiptPdf(Student $student, Request $request): Response|RedirectResponse
+    {
+        $request->validate(['payment_ids' => ['required', 'array'], 'payment_ids.*' => ['integer']]);
+
+        $payments = $student->payments()
+            ->where('status', 'paid')
+            ->whereIn('id', $request->input('payment_ids'))
+            ->with('recordedBy')
+            ->orderBy('payment_date')
+            ->get();
+
+        if ($payments->isEmpty()) {
+            return Redirect::back()->with('status', 'combined-receipt-empty');
+        }
+
+        $pdf = Pdf::loadView('payments.combined-receipt-pdf', [
+            'student' => $student,
+            'payments' => $payments,
+            'total' => $payments->sum('amount'),
+        ])->setPaper('a5');
+
+        return $pdf->download("{$student->name}-combined-receipt.pdf");
+    }
+
+    /**
      * Update the specified resource in storage.
      */
     public function update(UpdatePaymentRequest $request, Payment $payment): RedirectResponse

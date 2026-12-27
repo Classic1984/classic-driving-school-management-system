@@ -64,6 +64,8 @@
                     <p class="text-sm font-medium text-green-600">{{ __(session('serviceStatusMessage', 'Processing status updated successfully.')) }}</p>
                 @elseif (session('status') === 'service-status-unchanged')
                     <p class="text-sm font-medium text-gold-600">⚠️ {{ __(session('serviceStatusMessage', 'No change - that status was already set.')) }}</p>
+                @elseif (session('status') === 'combined-receipt-empty')
+                    <p class="text-sm font-medium text-gold-600">⚠️ {{ __('Select at least one paid payment below to print a combined receipt.') }}</p>
                 @endif
 
                 @php
@@ -986,16 +988,21 @@
                             </div>
                         @endif
 
+                        @php $paidPayments = $student->payments->where('status', 'paid'); @endphp
                         <div>
                             <div class="flex items-center justify-between mb-2">
                                 <h3 class="text-sm font-bold uppercase tracking-wider text-gray-500">{{ __('Payments') }}</h3>
                                 <a href="{{ route('payments.record.create', ['student_id' => $student->id]) }}" class="text-sm text-gold-600 hover:underline">{{ __('Record a Payment') }}</a>
                             </div>
+                            <form method="GET" action="{{ route('students.combined-receipt', $student) }}">
                             <div class="overflow-hidden rounded-xl ring-1 ring-gray-200">
                                 <div class="overflow-x-auto">
                                     <table class="min-w-full divide-y divide-gray-200">
                                         <thead>
                                             <tr class="bg-gold-50/60 text-left text-xs font-semibold uppercase tracking-wider text-gold-800">
+                                                @if ($paidPayments->count() >= 2)
+                                                    <th class="px-3 py-3"></th>
+                                                @endif
                                                 <th class="px-3 py-3">
                                                     <span class="inline-flex items-center gap-1.5">
                                                         <svg class="h-4 w-4 text-gold-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $calendarIconPath }}" /></svg>
@@ -1014,6 +1021,13 @@
                                         <tbody class="divide-y divide-gray-100 bg-white">
                                             @forelse ($student->payments as $payment)
                                                 <tr>
+                                                    @if ($paidPayments->count() >= 2)
+                                                        <td class="px-3 py-3 text-sm text-gray-600">
+                                                            @if ($payment->status === 'paid')
+                                                                <input type="checkbox" name="payment_ids[]" value="{{ $payment->id }}" class="rounded border-gray-300 text-gold-600 focus:ring-gold-500">
+                                                            @endif
+                                                        </td>
+                                                    @endif
                                                     <td class="px-3 py-3 text-sm text-gray-600">{{ $payment->payment_date->format('l, M j, Y') }}</td>
                                                     <td class="px-3 py-3 text-sm font-mono text-xs">
                                                         <a href="{{ route('payments.show', $payment) }}" class="text-gold-600 hover:underline">{{ $payment->receipt_number }}</a>
@@ -1045,17 +1059,23 @@
                                                 </tr>
                                             @endforelse
                                         </tbody>
-                                        @if ($student->payments->where('status', 'paid')->isNotEmpty())
+                                        @if ($paidPayments->isNotEmpty())
                                             <tfoot>
                                                 <tr class="bg-gold-50">
-                                                    <td colspan="3" class="px-3 py-3 text-sm font-bold text-gray-900 text-right">{{ __('Total paid') }}</td>
-                                                    <td colspan="5" class="px-3 py-3 text-sm font-bold text-gray-900">{{ number_format($student->payments->where('status', 'paid')->sum('amount'), 2) }}</td>
+                                                    <td colspan="{{ $paidPayments->count() >= 2 ? 4 : 3 }}" class="px-3 py-3 text-sm font-bold text-gray-900 text-right">{{ __('Total paid') }}</td>
+                                                    <td colspan="5" class="px-3 py-3 text-sm font-bold text-gray-900">{{ number_format($paidPayments->sum('amount'), 2) }}</td>
                                                 </tr>
                                             </tfoot>
                                         @endif
                                     </table>
                                 </div>
                             </div>
+                            @if ($paidPayments->count() >= 2)
+                                <div class="mt-2 flex justify-end">
+                                    <x-secondary-button type="submit">{{ __('Print Combined Receipt') }}</x-secondary-button>
+                                </div>
+                            @endif
+                            </form>
                         </div>
 
                         <div>
