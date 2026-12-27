@@ -389,6 +389,22 @@
                     recalculate();
                 }
 
+                // Keeps a per-charge "Amount to Pay" box from ever holding
+                // more than that charge's own price - the server already
+                // rejects an over-the-price amount on submit (see
+                // StoreStudentRequest), but typing past the input's `max`
+                // isn't blocked by the browser on its own, so without this
+                // the live preview above could show a payment total/
+                // balance that's impossible to actually save.
+                function clampToMax(input) {
+                    var max = parseFloat(input.max);
+                    var value = parseFloat(input.value);
+
+                    if (! isNaN(max) && ! isNaN(value) && value > max) {
+                        input.value = max;
+                    }
+                }
+
                 function toggleReasonNote() {
                     if (reasonNoteWrapper) reasonNoteWrapper.classList.toggle('hidden', reasonSelect.value !== 'other');
                 }
@@ -401,11 +417,17 @@
                 Array.prototype.forEach.call(offerCheckboxes, function (box) {
                     box.addEventListener('change', recalculate);
                 });
-                if (trainingAmountInput) trainingAmountInput.addEventListener('input', recalculate);
+                if (trainingAmountInput) trainingAmountInput.addEventListener('input', function () {
+                    clampToMax(trainingAmountInput);
+                    recalculate();
+                });
                 if (amountPaidInput) amountPaidInput.addEventListener('input', recalculate);
                 if (totalAmountPaidNowInput) totalAmountPaidNowInput.addEventListener('input', distributeTotal);
                 Array.prototype.forEach.call(document.querySelectorAll('.service-amount-input'), function (input) {
-                    input.addEventListener('input', recalculate);
+                    input.addEventListener('input', function () {
+                        clampToMax(input);
+                        recalculate();
+                    });
                 });
 
                 recalculate();
