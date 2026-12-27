@@ -193,7 +193,7 @@ class PaymentController extends Controller
         $payments = $student->payments()
             ->where('status', 'paid')
             ->whereIn('id', $paymentIds)
-            ->with('recordedBy')
+            ->with(['recordedBy', 'allocations.enrollment.course', 'allocations.studentService.service'])
             ->orderBy('payment_date')
             ->get();
 
@@ -207,6 +207,7 @@ class PaymentController extends Controller
             'student' => $student,
             'payments' => $payments,
             'total' => $payments->sum('amount'),
+            'balances' => Payment::combinedBalances($payments),
             'settings' => $settings,
             'logoDataUri' => CorporateInvoiceSetting::logoDataUri(),
             'signatureDataUri' => $settings->signatureDataUri(),

@@ -3,7 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\CorporateInvoiceSetting;
+use App\Models\Course;
 use App\Models\Payment;
+use App\Models\Service;
 use App\Models\Student;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -129,5 +131,87 @@ class CombinedReceiptTest extends TestCase
         $response->assertRedirect();
         $response->assertSessionHas('status', 'combined-receipt-empty');
         $response->assertSessionHasNoErrors();
+    }
+
+    public function test_combined_balances_cover_every_distinct_charge_touched_by_the_included_payments(): void
+    {
+        $user = User::factory()->create();
+        $student = Student::factory()->create();
+        $course = Course::factory()->create(['name' => 'Beginner Course']);
+        $student->courses()->attach($course->id, ['enrolled_at' => now(), 'status' => 'active', 'fee' => 95000]);
+        $enrollment = $student->courses()->first()->pivot;
+        $service = Service::factory()->create(['name' => "Learner's Permit", 'price' => 6000]);
+        $studentService = $student->studentServices()->create(['service_id' => $service->id, 'price' => 6000]);
+
+        $this->actingAs($user)->post('/payments/record', [
+            'student_id' => $student->id,
+            'amount' => 20000,
+            'payment_date' => now()->toDateString(),
+            'payment_method' => 'bank_transfer',
+            'allocations' => [
+                ['type' => 'training', 'id' => $enrollment->id, 'amount' => 20000],
+            ],
+        ])->assertSessionHasNoErrors();
+
+        $this->actingAs($user)->post('/payments/record', [
+            'student_id' => $student->id,
+            'amount' => 6000,
+            'payment_date' => now()->toDateString(),
+            'payment_method' => 'cash',
+            'allocations' => [
+                ['type' => 'service', 'id' => $studentService->id, 'amount' => 6000],
+            ],
+        ])->assertSessionHasNoErrors();
+
+        $payments = $student->payments()->where('status', 'paid')
+            ->with(['allocations.enrollment.course', 'allocations.studentService.service'])
+            ->get();
+
+        $balances = Payment::combinedBalances($payments);
+
+        // Training balance after this payment: 95000 - 20000 = 75000. The
+        // permit is now fully paid, so its balance is 0 but it still
+        // appears as its own distinct charge.
+        $this->assertEqualsCanonicalizing(
+            ['Training — Beginner Course', "Learner's Permit"],
+            $balances->pluck('label')->all()
+        );
+        $this->assertEquals(75000.0, $balances->firstWhere('label', 'Training — Beginner Course')['balance']);
+        $this->assertEquals(0.0, $balances->firstWhere('label', "Learner's Permit")['balance']);
+    }
+
+    public function test_the_combined_receipt_shows_the_outstanding_balance_section_when_something_is_owed(): void
+    {
+        $student = Student::factory()->create();
+        $payment = Payment::factory()->create(['student_id' => $student->id, 'status' => 'paid']);
+
+        $html = view('payments.combined-receipt-pdf', [
+            'student' => $student,
+            'payments' => collect([$payment]),
+            'total' => $payment->amount,
+            'balances' => collect([['label' => 'Training — Beginner Course', 'balance' => 75000.0, 'due_date' => null]]),
+            'settings' => CorporateInvoiceSetting::current(),
+        ])->render();
+
+        $this->assertStringContainsString('Current Balance', $html);
+        $this->assertStringContainsString('Total Outstanding', $html);
+        $this->assertStringContainsString('75,000.00', $html);
+    }
+
+    public function test_the_combined_receipt_omits_the_balance_section_when_nothing_is_outstanding(): void
+    {
+        $student = Student::factory()->create();
+        $payment = Payment::factory()->create(['student_id' => $student->id, 'status' => 'paid']);
+
+        $html = view('payments.combined-receipt-pdf', [
+            'student' => $student,
+            'payments' => collect([$payment]),
+            'total' => $payment->amount,
+            'balances' => collect([['label' => "Learner's Permit", 'balance' => 0.0, 'due_date' => null]]),
+            'settings' => CorporateInvoiceSetting::current(),
+        ])->render();
+
+        $this->assertStringNotContainsString('Current Balance', $html);
+        $this->assertStringNotContainsString('Total Outstanding', $html);
     }
 }
