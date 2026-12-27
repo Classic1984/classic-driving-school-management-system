@@ -130,6 +130,12 @@
             @if ($additionalOffers->isNotEmpty())
                 <div id="allocation-payment-fields" class="hidden space-y-4">
                     <div>
+                        <x-input-label for="total_amount_paid_now" :value="__('Amount Paid Now (Total)')" />
+                        <x-text-input id="total_amount_paid_now" type="number" step="0.01" min="0" class="mt-1 block w-full" />
+                        <p class="mt-1 text-xs text-gray-500">{{ __("Optional - type one combined amount and it fills Training first, then each ticked item below in order, until it runs out. Adjust the boxes below by hand afterward if you'd rather split it differently.") }}</p>
+                    </div>
+
+                    <div>
                         <x-input-label :value="__('Amount to Pay Now')" />
                         <p class="mt-1 text-xs text-gray-500">{{ __('Optional, per item. Leave any row blank to keep that charge outstanding for now.') }}</p>
                     </div>
@@ -217,6 +223,7 @@
                 var previewBalance = document.getElementById('preview-balance');
                 var amountPaidInput = document.getElementById('amount_paid');
                 var paymentReassurance = document.getElementById('payment-reassurance');
+                var totalAmountPaidNowInput = document.getElementById('total_amount_paid_now');
 
                 // The submit button lives further down the form, after this
                 // partial - looked up lazily (rather than cached here) since
@@ -350,6 +357,54 @@
                     }
                 }
 
+                // Spreads one combined "Amount Paid Now (Total)" figure
+                // across the per-item boxes below it: Training first (if
+                // this is a course registration), then each ticked
+                // Additional Offer in the order they're listed, filling
+                // each up to its own price before moving to the next.
+                // Anything left over once every ticked charge is fully
+                // paid is simply not applied anywhere - this is a
+                // convenience for the common "they paid X toward
+                // everything" case, not a substitute for the per-item
+                // boxes, which staff can still edit by hand afterward.
+                function distributeTotal() {
+                    if (! totalAmountPaidNowInput) return;
+
+                    var remaining = parseFloat(totalAmountPaidNowInput.value) || 0;
+
+                    if (trainingAmountInput && trainingAmountInput.offsetParent !== null) {
+                        var trainingCap = parseFloat(trainingAmountInput.max) || 0;
+                        var trainingFill = Math.min(remaining, trainingCap);
+                        trainingAmountInput.value = trainingFill > 0 ? trainingFill : '';
+                        remaining -= trainingFill;
+                    }
+
+                    Array.prototype.forEach.call(document.querySelectorAll('.allocation-offer-row:not(.hidden) .service-amount-input'), function (input) {
+                        var cap = parseFloat(input.max) || 0;
+                        var fill = Math.min(remaining, cap);
+                        input.value = fill > 0 ? fill : '';
+                        remaining -= fill;
+                    });
+
+                    recalculate();
+                }
+
+                // Keeps a per-charge "Amount to Pay" box from ever holding
+                // more than that charge's own price - the server already
+                // rejects an over-the-price amount on submit (see
+                // StoreStudentRequest), but typing past the input's `max`
+                // isn't blocked by the browser on its own, so without this
+                // the live preview above could show a payment total/
+                // balance that's impossible to actually save.
+                function clampToMax(input) {
+                    var max = parseFloat(input.max);
+                    var value = parseFloat(input.value);
+
+                    if (! isNaN(max) && ! isNaN(value) && value > max) {
+                        input.value = max;
+                    }
+                }
+
                 function toggleReasonNote() {
                     if (reasonNoteWrapper) reasonNoteWrapper.classList.toggle('hidden', reasonSelect.value !== 'other');
                 }
@@ -362,10 +417,17 @@
                 Array.prototype.forEach.call(offerCheckboxes, function (box) {
                     box.addEventListener('change', recalculate);
                 });
-                if (trainingAmountInput) trainingAmountInput.addEventListener('input', recalculate);
+                if (trainingAmountInput) trainingAmountInput.addEventListener('input', function () {
+                    clampToMax(trainingAmountInput);
+                    recalculate();
+                });
                 if (amountPaidInput) amountPaidInput.addEventListener('input', recalculate);
+                if (totalAmountPaidNowInput) totalAmountPaidNowInput.addEventListener('input', distributeTotal);
                 Array.prototype.forEach.call(document.querySelectorAll('.service-amount-input'), function (input) {
-                    input.addEventListener('input', recalculate);
+                    input.addEventListener('input', function () {
+                        clampToMax(input);
+                        recalculate();
+                    });
                 });
 
                 recalculate();
