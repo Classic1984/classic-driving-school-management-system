@@ -174,11 +174,17 @@ class PaymentController extends Controller
      */
     public function combinedReceiptPdf(Student $student, Request $request): Response|RedirectResponse
     {
-        $request->validate(['payment_ids' => ['required', 'array'], 'payment_ids.*' => ['integer']]);
+        // Clicking "Print Combined Receipt" with nothing ticked is treated
+        // the same as ticking payments that don't exist/aren't this
+        // student's/aren't paid: both land on the same visible warning
+        // below, rather than a validation failure that redirects back
+        // with nothing on screen to explain why nothing happened.
+        $paymentIds = collect($request->input('payment_ids', []))
+            ->filter(fn ($id) => is_numeric($id));
 
         $payments = $student->payments()
             ->where('status', 'paid')
-            ->whereIn('id', $request->input('payment_ids'))
+            ->whereIn('id', $paymentIds)
             ->with('recordedBy')
             ->orderBy('payment_date')
             ->get();

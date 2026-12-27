@@ -85,11 +85,15 @@ class CombinedReceiptTest extends TestCase
         $response->assertSessionHas('status', 'combined-receipt-empty');
     }
 
-    public function test_at_least_one_payment_id_is_required(): void
+    public function test_submitting_with_no_payments_ticked_shows_the_same_visible_warning(): void
     {
         $user = User::factory()->create();
         $student = Student::factory()->create();
 
-        $this->actingAs($user)->get("/students/{$student->id}/combined-receipt")->assertSessionHasErrors('payment_ids');
+        $response = $this->actingAs($user)->get("/students/{$student->id}/combined-receipt");
+
+        $response->assertRedirect();
+        $response->assertSessionHas('status', 'combined-receipt-empty');
+        $response->assertSessionHasNoErrors();
     }
 }
