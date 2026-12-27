@@ -184,6 +184,30 @@ class PaymentReceiptTest extends TestCase
         $response->assertDontSee('Due by');
     }
 
+    public function test_the_receipt_pdf_includes_the_schools_logo_when_one_is_available(): void
+    {
+        $payment = Payment::factory()->create();
+
+        $html = view('payments.receipt-pdf', [
+            ...$payment->receiptData(),
+            'logoDataUri' => 'data:image/png;base64,Zm9v',
+        ])->render();
+
+        $this->assertStringContainsString('<img class="logo" src="data:image/png;base64,Zm9v">', $html);
+    }
+
+    public function test_the_receipt_pdf_omits_the_logo_image_when_none_is_available(): void
+    {
+        $payment = Payment::factory()->create();
+
+        $html = view('payments.receipt-pdf', [
+            ...$payment->receiptData(),
+            'logoDataUri' => null,
+        ])->render();
+
+        $this->assertStringNotContainsString('<img', $html);
+    }
+
     public function test_a_receipt_still_renders_for_a_legacy_single_course_payment(): void
     {
         $user = User::factory()->create();

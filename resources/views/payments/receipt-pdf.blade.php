@@ -6,6 +6,7 @@
     <style>
         @page { margin: 16px; }
         body { font-family: 'DejaVu Sans', sans-serif; font-size: 9px; color: #111827; }
+        .logo { height: 36px; margin-bottom: 4px; }
         h1 { font-size: 14px; margin-bottom: 0; }
         h2 { font-size: 8px; font-weight: normal; color: #6b7280; margin-top: 2px; }
         h3 { font-size: 10px; margin-top: 12px; margin-bottom: 4px; }
@@ -23,6 +24,9 @@
     </style>
 </head>
 <body>
+    @if ($logoDataUri ?? null)
+        <img class="logo" src="{{ $logoDataUri }}">
+    @endif
     <h1>Classic Driving School &amp; Son Nigeria Limited</h1>
     <h2>Official Payment Receipt — {{ $payment->receipt_number }} — {{ $payment->payment_date->format('l, M j, Y') }}</h2>
 

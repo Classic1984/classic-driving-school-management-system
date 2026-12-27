@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StorePaymentRequest;
 use App\Http\Requests\UpdatePaymentRequest;
 use App\Models\ActivityLog;
+use App\Models\CorporateInvoiceSetting;
 use App\Models\CorporatePayment;
 use App\Models\Course;
 use App\Models\Enrollment;
@@ -158,7 +159,10 @@ class PaymentController extends Controller
      */
     public function receiptPdf(Payment $payment): Response
     {
-        $pdf = Pdf::loadView('payments.receipt-pdf', $payment->receiptData())->setPaper('a5');
+        $pdf = Pdf::loadView('payments.receipt-pdf', [
+            ...$payment->receiptData(),
+            'logoDataUri' => CorporateInvoiceSetting::logoDataUri(),
+        ])->setPaper('a5');
 
         return $pdf->download("{$payment->receipt_number}.pdf");
     }
@@ -197,6 +201,7 @@ class PaymentController extends Controller
             'student' => $student,
             'payments' => $payments,
             'total' => $payments->sum('amount'),
+            'logoDataUri' => CorporateInvoiceSetting::logoDataUri(),
         ])->setPaper('a5');
 
         return $pdf->download("{$student->name}-combined-receipt.pdf");
