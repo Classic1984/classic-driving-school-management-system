@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\CorporateInvoiceSetting;
 use App\Models\Course;
 use App\Models\Payment;
 use App\Models\Service;
@@ -190,6 +191,7 @@ class PaymentReceiptTest extends TestCase
 
         $html = view('payments.receipt-pdf', [
             ...$payment->receiptData(),
+            'settings' => CorporateInvoiceSetting::current(),
             'logoDataUri' => 'data:image/png;base64,Zm9v',
         ])->render();
 
@@ -202,6 +204,7 @@ class PaymentReceiptTest extends TestCase
 
         $html = view('payments.receipt-pdf', [
             ...$payment->receiptData(),
+            'settings' => CorporateInvoiceSetting::current(),
             'logoDataUri' => null,
         ])->render();
 

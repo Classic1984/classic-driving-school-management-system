@@ -6,6 +6,7 @@ use App\Http\Requests\StoreStudentRequest;
 use App\Http\Requests\UpdateStudentRequest;
 use App\Mail\StudentReceiptMail;
 use App\Models\ActivityLog;
+use App\Models\CorporateInvoiceSetting;
 use App\Models\Course;
 use App\Models\DiscountRequest;
 use App\Models\Instructor;
@@ -288,7 +289,14 @@ class StudentController extends Controller
     protected function sendWelcomeReceipt(Student $student, Payment $payment): void
     {
         try {
-            $pdfContent = Pdf::loadView('payments.receipt-pdf', $payment->receiptData())->setPaper('a5')->output();
+            $settings = CorporateInvoiceSetting::current();
+
+            $pdfContent = Pdf::loadView('payments.receipt-pdf', [
+                ...$payment->receiptData(),
+                'settings' => $settings,
+                'logoDataUri' => CorporateInvoiceSetting::logoDataUri(),
+                'signatureDataUri' => $settings->signatureDataUri(),
+            ])->setPaper('a5')->output();
 
             Mail::to($student->email)->send(new StudentReceiptMail($student, $payment, $pdfContent));
         } catch (\Throwable $e) {

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\CorporateInvoiceSetting;
 use App\Models\Payment;
 use App\Models\Student;
 use App\Models\User;
@@ -45,6 +46,7 @@ class CombinedReceiptTest extends TestCase
             'student' => $student,
             'payments' => collect([$first, $second]),
             'total' => $first->amount + $second->amount,
+            'settings' => CorporateInvoiceSetting::current(),
         ])->render();
 
         $this->assertStringContainsString('Jane Doe', $html);
@@ -64,6 +66,7 @@ class CombinedReceiptTest extends TestCase
             'student' => $student,
             'payments' => collect([$payment]),
             'total' => $payment->amount,
+            'settings' => CorporateInvoiceSetting::current(),
             'logoDataUri' => 'data:image/png;base64,Zm9v',
         ])->render();
 
@@ -79,6 +82,7 @@ class CombinedReceiptTest extends TestCase
             'student' => $student,
             'payments' => collect([$payment]),
             'total' => $payment->amount,
+            'settings' => CorporateInvoiceSetting::current(),
             'logoDataUri' => null,
         ])->render();
 
