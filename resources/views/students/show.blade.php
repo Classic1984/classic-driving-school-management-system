@@ -33,10 +33,53 @@
 
     <div class="py-12">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <a href="{{ route('students.index') }}" class="inline-flex items-center gap-1 text-sm text-gray-600 hover:underline mb-4">
-                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $arrowLeftIconPath }}" /></svg>
-                {{ __('Students') }}
-            </a>
+            <div class="flex flex-wrap items-start justify-between gap-4 mb-2 print:hidden">
+                <div class="flex items-center gap-4">
+                    <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gold-50">
+                        <svg class="h-7 w-7 text-gold-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $bookOpenIconPath }}" /></svg>
+                    </span>
+                    <div>
+                        <h3 class="text-2xl font-extrabold text-gray-900">{{ __('Student Details') }}</h3>
+                        <p class="text-sm text-gray-500">{{ __('Complete student profile, training, payments and services.') }}</p>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="window.print()" class="inline-flex items-center gap-2 rounded-lg ring-1 ring-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 transition">
+                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0 1 10.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0 .229 2.523a1.125 1.125 0 0 1-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0 0 21 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 0 0-1.913-.247M6.34 18H5.25A2.25 2.25 0 0 1 3 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.055 48.055 0 0 1 1.913-.247m10.5 0a48.536 48.536 0 0 0-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5Zm-3 0h.008v.008H15V10.5Z" /></svg>
+                        {{ __('Print') }}
+                    </button>
+                    @if ($student->payments->where('status', 'paid')->isNotEmpty())
+                        <a href="{{ route('payments.receipt', $student->payments->where('status', 'paid')->first()) }}" class="inline-flex items-center gap-2 rounded-lg ring-1 ring-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 transition">
+                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $receiptIconPath }}" /></svg>
+                            {{ __('Receipt') }}
+                        </a>
+                    @endif
+                    @if (auth()->user()->isDirector())
+                        <a href="{{ route('students.statement', $student) }}" class="inline-flex items-center gap-2 rounded-lg ring-1 ring-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 transition">
+                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $documentTextIconPath }}" /></svg>
+                            {{ __('Statement') }}
+                        </a>
+                    @endif
+                    <div class="relative" x-data="{ open: false }">
+                        <button type="button" @click="open = !open" class="inline-flex items-center gap-2 rounded-lg bg-gold-500 hover:bg-gold-600 px-4 py-2.5 text-sm font-bold text-navy transition">
+                            {{ __('Actions') }}
+                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" /></svg>
+                        </button>
+                        <div x-show="open" @click.outside="open = false" x-cloak class="absolute right-0 top-full mt-2 w-48 bg-white rounded-md shadow-lg ring-1 ring-gray-200 py-1 z-10">
+                            <a href="{{ route('students.edit', $student) }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">{{ __('Edit Student') }}</a>
+                            <a href="{{ route('students.scan-code', $student) }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">{{ __('Training Scan Code') }}</a>
+                            <a href="{{ route('students.index') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">{{ __('Back to List') }}</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="mb-4 text-sm text-gray-500 print:hidden">
+                <a href="{{ route('students.index') }}" class="hover:underline hover:text-gray-700">{{ __('Students') }}</a>
+                <span class="mx-1.5">/</span>
+                <span class="text-gray-700 font-medium">{{ __('Student Details') }}</span>
+            </nav>
 
             <div class="bg-white shadow-sm ring-1 ring-gray-200 sm:rounded-xl overflow-hidden">
                 <div class="p-4 sm:p-8 space-y-4">
@@ -111,41 +154,110 @@
                     // - training fee separate from certificate/service fees.
                     $trainingChargeRows = $financialOverview->where('type', 'training');
                     $otherChargeRows = $financialOverview->where('type', '!=', 'training');
+
+                    // Radial progress ring geometry shared by the Training
+                    // and Attendance tiles in the hero card below: r=32 on a
+                    // 76x76 viewBox (circumference ~= 201.06), rotated -90deg
+                    // so the arc starts at 12 o'clock. A null percent (no
+                    // enrollment / no attendance history yet) draws an empty
+                    // ring rather than guessing a value.
+                    $ringCircumference = 2 * M_PI * 32;
+                    $trainingDashoffset = $ringCircumference * (1 - ($trainingPercent ?? 0) / 100);
+                    $attendanceDashoffset = $ringCircumference * (1 - ($attendancePercent ?? 0) / 100);
                 @endphp
 
-                <div class="flex flex-col lg:flex-row gap-5 lg:items-start" x-data="{ showMoreInfo: false }">
-                <aside class="w-full lg:w-[300px] lg:shrink-0 space-y-4">
-
-                <div class="rounded-xl ring-1 ring-gray-200 bg-gray-50/60 p-4 flex items-center gap-4">
-                    @if ($student->photo_path)
-                        <img src="{{ Storage::disk('public')->url($student->photo_path) }}" alt="{{ __('Passport photo') }}" class="h-16 w-16 object-cover rounded-lg ring-1 ring-gray-200 shrink-0">
-                    @else
-                        <div class="h-16 w-16 rounded-lg ring-1 ring-gray-200 bg-gold-50 flex items-center justify-center text-gold-400 shrink-0">
-                            <svg class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $personIconPath }}" /></svg>
-                        </div>
-                    @endif
-                    <div class="min-w-0">
-                        <h3 class="text-lg font-bold text-gray-900 truncate">{{ $student->name }}</h3>
-                        <p class="text-sm text-gray-500 font-mono">{{ $student->student_id_number }}</p>
-                        <div class="mt-1 flex items-center gap-1.5">
-                            <span class="h-2 w-2 rounded-full {{ $statusDotClasses[$studentStatusColor] }}"></span>
-                            <span class="text-sm font-medium capitalize {{ $statusTextClasses[$studentStatusColor] }}">{{ $student->status }}</span>
-                        </div>
-                        @if ($student->isCorporateSponsored())
-                            <div class="mt-1.5">
-                                <x-badge :color="$student->corporateCompany->hasOverdueInvoice() ? 'red' : 'amber'">
-                                    {{ __('Sponsored by :company', ['company' => $student->corporateCompany->name]) }}
-                                </x-badge>
-                            </div>
-                            @if ($student->corporateCompany->hasOverdueInvoice())
-                                <p class="mt-1 text-xs font-semibold text-red-600">{{ __("This company's invoice is overdue - follow up with them.") }}</p>
+                <div class="relative overflow-hidden rounded-xl bg-navy p-5 sm:p-6">
+                    <svg class="pointer-events-none absolute -right-8 -top-8 h-48 w-48 text-gold-500/10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="0.75"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $personIconPath }}" /></svg>
+                    <div class="relative flex flex-col lg:flex-row lg:items-center gap-5">
+                        <div class="flex items-center gap-4 min-w-0">
+                            @if ($student->photo_path)
+                                <img src="{{ Storage::disk('public')->url($student->photo_path) }}" alt="{{ __('Passport photo') }}" class="h-16 w-16 object-cover rounded-full ring-2 ring-gold-400/50 shrink-0">
+                            @else
+                                <div class="h-16 w-16 rounded-full ring-2 ring-gold-400/50 bg-gold-500/15 flex items-center justify-center text-gold-400 shrink-0">
+                                    <svg class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $personIconPath }}" /></svg>
+                                </div>
                             @endif
-                        @endif
-                        @if ($levelLabel || $transmissionLabel)
-                            <p class="mt-1 text-sm text-gray-600">{{ collect([$levelLabel, $transmissionLabel])->filter()->implode(' • ') }}</p>
-                        @endif
+                            <div class="min-w-0">
+                                <h3 class="text-lg font-bold text-white truncate">{{ $student->name }}</h3>
+                                <div class="mt-0.5 flex items-center gap-1.5">
+                                    <span class="text-sm font-mono text-gray-300">{{ $student->student_id_number }}</span>
+                                    <button type="button" class="text-gray-400 hover:text-gold-400" title="{{ __('Copy ID') }}" onclick="navigator.clipboard.writeText('{{ $student->student_id_number }}')">
+                                        <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 0 1-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 0 1 1.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 0 0-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 0 1-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 0 0-3.375-3.375h-1.5a1.125 1.125 0 0 1-1.125-1.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H9.75" /></svg>
+                                    </button>
+                                </div>
+                                <div class="mt-1.5 flex items-center gap-1.5">
+                                    <span class="h-2 w-2 rounded-full {{ $statusDotClasses[$studentStatusColor] }}"></span>
+                                    <span class="text-sm font-medium capitalize text-gray-200">{{ $student->status }}</span>
+                                </div>
+                                @if ($student->isCorporateSponsored())
+                                    <div class="mt-1.5">
+                                        <x-badge :color="$student->corporateCompany->hasOverdueInvoice() ? 'red' : 'amber'">
+                                            {{ __('Sponsored by :company', ['company' => $student->corporateCompany->name]) }}
+                                        </x-badge>
+                                    </div>
+                                    @if ($student->corporateCompany->hasOverdueInvoice())
+                                        <p class="mt-1 text-xs font-semibold text-red-400">{{ __("This company's invoice is overdue - follow up with them.") }}</p>
+                                    @endif
+                                @endif
+                                @if ($levelLabel || $transmissionLabel)
+                                    <p class="mt-1.5 flex items-center gap-1 text-sm text-gray-300">
+                                        <svg class="h-4 w-4 text-gold-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $truckIconPath }}" /></svg>
+                                        {{ collect([$levelLabel, $transmissionLabel])->filter()->implode(' • ') }}
+                                    </p>
+                                @endif
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-3 lg:ms-auto lg:w-auto w-full">
+                            <div class="rounded-xl bg-white/5 ring-1 ring-white/10 p-3 flex flex-col items-center text-center">
+                                <svg width="60" height="60" viewBox="0 0 76 76">
+                                    <circle cx="38" cy="38" r="32" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="8" />
+                                    @if ($trainingPercent !== null)
+                                        <circle cx="38" cy="38" r="32" fill="none" stroke="#D9A94D" stroke-width="8" stroke-linecap="round"
+                                            stroke-dasharray="{{ $ringCircumference }}" stroke-dashoffset="{{ $trainingDashoffset }}" transform="rotate(-90 38 38)" />
+                                    @endif
+                                    <text x="38" y="34" text-anchor="middle" font-size="17" font-weight="800" fill="#ffffff" font-family="inherit">{{ $trainingPercent !== null ? "{$trainingPercent}%" : '—' }}</text>
+                                    @if ($primaryEnrolledCourse)
+                                        <text x="38" y="47" text-anchor="middle" font-size="9" fill="#D9A94D" font-family="inherit">{{ __('Wk :current/:total', ['current' => $currentWeek, 'total' => $primaryEnrolledCourse->duration_weeks]) }}</text>
+                                    @endif
+                                </svg>
+                                <p class="mt-1 text-[11px] uppercase tracking-wide text-gray-300">{{ __('Training') }}</p>
+                            </div>
+                            <div class="rounded-xl bg-white/5 ring-1 ring-white/10 p-3 flex flex-col items-center text-center">
+                                <svg width="60" height="60" viewBox="0 0 76 76">
+                                    <circle cx="38" cy="38" r="32" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="8" />
+                                    @if ($attendancePercent !== null)
+                                        <circle cx="38" cy="38" r="32" fill="none" stroke="#60A5FA" stroke-width="8" stroke-linecap="round"
+                                            stroke-dasharray="{{ $ringCircumference }}" stroke-dashoffset="{{ $attendanceDashoffset }}" transform="rotate(-90 38 38)" />
+                                    @endif
+                                    <text x="38" y="38" text-anchor="middle" font-size="17" font-weight="800" fill="#ffffff" font-family="inherit">{{ $attendancePercent !== null ? "{$attendancePercent}%" : '—' }}</text>
+                                </svg>
+                                <p class="mt-1 text-[11px] uppercase tracking-wide text-gray-300">{{ __('Attendance') }}</p>
+                            </div>
+                            <div class="rounded-xl bg-white/5 ring-1 ring-white/10 p-3 flex flex-col items-center justify-center text-center">
+                                <svg class="h-5 w-5 {{ $paymentTileColor === 'red' ? 'text-red-400' : ($paymentTileColor === 'green' ? 'text-green-400' : 'text-gray-400') }}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $banknotesIconPath }}" /></svg>
+                                <p class="mt-1 text-[11px] uppercase tracking-wide text-gray-300">{{ __('Payment') }}</p>
+                                <x-badge :color="$paymentTileColor" class="mt-0.5">{{ $paymentStatusLabel }}</x-badge>
+                            </div>
+                        </div>
                     </div>
                 </div>
+
+                <div x-data="{ tab: '{{ in_array(session('status'), ['training-logged', 'attendance-updated']) ? 'attendance' : 'overview' }}', showMoreInfo: false }">
+                    <nav class="flex flex-wrap items-center gap-1 rounded-full bg-gray-100 p-1 mb-4 mt-4">
+                        <button type="button" @click="tab = 'overview'" :class="tab === 'overview' ? 'bg-gold-500 text-navy' : 'text-gray-600 hover:text-gray-900'" class="px-4 py-1.5 text-sm font-semibold rounded-full transition">{{ __('Overview') }}</button>
+                        <button type="button" @click="tab = 'training'" :class="tab === 'training' ? 'bg-gold-500 text-navy' : 'text-gray-600 hover:text-gray-900'" class="px-4 py-1.5 text-sm font-semibold rounded-full transition">{{ __('Training') }}</button>
+                        <button type="button" @click="tab = 'attendance'" :class="tab === 'attendance' ? 'bg-gold-500 text-navy' : 'text-gray-600 hover:text-gray-900'" class="px-4 py-1.5 text-sm font-semibold rounded-full transition">{{ __('Attendance') }}</button>
+                        <button type="button" @click="tab = 'payments'" :class="tab === 'payments' ? 'bg-gold-500 text-navy' : 'text-gray-600 hover:text-gray-900'" class="px-4 py-1.5 text-sm font-semibold rounded-full transition">{{ __('Payments') }}</button>
+                        <button type="button" @click="tab = 'certificates'" :class="tab === 'certificates' ? 'bg-gold-500 text-navy' : 'text-gray-600 hover:text-gray-900'" class="px-4 py-1.5 text-sm font-semibold rounded-full transition">{{ __('Certificates') }}</button>
+                        <button type="button" @click="tab = 'documents'" :class="tab === 'documents' ? 'bg-gold-500 text-navy' : 'text-gray-600 hover:text-gray-900'" class="px-4 py-1.5 text-sm font-semibold rounded-full transition">{{ __('Documents') }}</button>
+                        @if (auth()->user()->isDirector())
+                            <button type="button" @click="tab = 'history'" :class="tab === 'history' ? 'bg-gold-500 text-navy' : 'text-gray-600 hover:text-gray-900'" class="px-4 py-1.5 text-sm font-semibold rounded-full transition">{{ __('History') }}</button>
+                        @endif
+                    </nav>
+
+                    <div x-show="tab === 'overview'" class="grid grid-cols-1 lg:grid-cols-[300px_1fr] gap-5 items-start">
+                    <div class="space-y-4">
 
                 <div class="rounded-xl ring-1 ring-gray-200 bg-gray-50/60 p-4">
                     <h3 class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">{{ __('Personal Information') }}</h3>
@@ -380,90 +492,40 @@
                     </div>
                 </div>
 
-                </aside>
-                <div class="flex-1 min-w-0 space-y-4">
-
-                @php
-                    // Radial progress ring geometry shared by the Training
-                    // and Attendance tiles below: r=32 on a 76x76 viewBox
-                    // (circumference ~= 201.06), rotated -90deg so the arc
-                    // starts at 12 o'clock. A null percent (no enrollment /
-                    // no attendance history yet) draws an empty ring rather
-                    // than guessing a value.
-                    $ringCircumference = 2 * M_PI * 32;
-                    $trainingDashoffset = $ringCircumference * (1 - ($trainingPercent ?? 0) / 100);
-                    $attendanceDashoffset = $ringCircumference * (1 - ($attendancePercent ?? 0) / 100);
-                @endphp
-
-                <div class="grid grid-cols-3 gap-3">
-                    <div class="rounded-xl border border-gold-200 bg-gold-50/60 p-3 flex flex-col items-center text-center">
-                        <svg width="68" height="68" viewBox="0 0 76 76">
-                            <circle cx="38" cy="38" r="32" fill="none" stroke="#ECD6A3" stroke-width="8" />
-                            @if ($trainingPercent !== null)
-                                <circle cx="38" cy="38" r="32" fill="none" stroke="#A8762F" stroke-width="8" stroke-linecap="round"
-                                    stroke-dasharray="{{ $ringCircumference }}" stroke-dashoffset="{{ $trainingDashoffset }}" transform="rotate(-90 38 38)" />
-                            @endif
-                            <text x="38" y="34" text-anchor="middle" font-size="17" font-weight="800" fill="#5F4219" font-family="inherit">{{ $trainingPercent !== null ? "{$trainingPercent}%" : '—' }}</text>
-                            @if ($primaryEnrolledCourse)
-                                <text x="38" y="47" text-anchor="middle" font-size="9" fill="#A8762F" font-family="inherit">{{ __('Wk :current/:total', ['current' => $currentWeek, 'total' => $primaryEnrolledCourse->duration_weeks]) }}</text>
-                            @endif
-                        </svg>
-                        <p class="mt-1 text-xs uppercase tracking-wide text-gold-700">{{ __('Training') }}</p>
                     </div>
-                    <div class="rounded-xl border border-blue-200 bg-blue-50/60 p-3 flex flex-col items-center text-center">
-                        <svg width="68" height="68" viewBox="0 0 76 76">
-                            <circle cx="38" cy="38" r="32" fill="none" stroke="#BFDBFE" stroke-width="8" />
-                            @if ($attendancePercent !== null)
-                                <circle cx="38" cy="38" r="32" fill="none" stroke="#1D4ED8" stroke-width="8" stroke-linecap="round"
-                                    stroke-dasharray="{{ $ringCircumference }}" stroke-dashoffset="{{ $attendanceDashoffset }}" transform="rotate(-90 38 38)" />
-                            @endif
-                            <text x="38" y="38" text-anchor="middle" font-size="17" font-weight="800" fill="#1E3A8A" font-family="inherit">{{ $attendancePercent !== null ? "{$attendancePercent}%" : '—' }}</text>
-                        </svg>
-                        <p class="mt-1 text-xs uppercase tracking-wide text-blue-700">{{ __('Attend.') }}</p>
-                    </div>
-                    <div class="relative overflow-hidden rounded-xl border {{ $paymentTileColor === 'red' ? 'border-red-200 bg-red-50/60' : ($paymentTileColor === 'green' ? 'border-green-200 bg-green-50/60' : 'border-gray-200 bg-gray-50/60') }} p-3 flex flex-col items-center justify-center text-center">
-                        <svg class="pointer-events-none absolute -right-3 -bottom-3 h-14 w-14 {{ $paymentTileColor === 'red' ? 'text-red-400/10' : ($paymentTileColor === 'green' ? 'text-green-400/10' : 'text-gray-400/10') }}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="0.75"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $banknotesIconPath }}" /></svg>
-                        <p class="relative text-xs uppercase tracking-wide {{ $paymentTileColor === 'red' ? 'text-red-700' : ($paymentTileColor === 'green' ? 'text-green-700' : 'text-gray-500') }}">{{ __('Payment') }}</p>
-                        <p class="relative mt-1 text-lg font-bold {{ $paymentTileColor === 'red' ? 'text-red-700' : ($paymentTileColor === 'green' ? 'text-green-700' : 'text-gray-900') }}">{{ $paymentStatusLabel }}</p>
-                    </div>
-                </div>
 
-                <div x-data="{ tab: '{{ in_array(session('status'), ['training-logged', 'attendance-updated']) ? 'attendance' : 'training' }}' }">
-                    <nav class="inline-flex flex-wrap items-center gap-1 rounded-full bg-gray-100 p-1 mb-4">
-                        <button type="button" @click="tab = 'training'" :class="tab === 'training' ? 'bg-navy text-gold-400' : 'text-gray-600 hover:text-gray-900'" class="px-4 py-1.5 text-sm font-semibold rounded-full transition">{{ __('Training') }}</button>
-                        <button type="button" @click="tab = 'attendance'" :class="tab === 'attendance' ? 'bg-navy text-gold-400' : 'text-gray-600 hover:text-gray-900'" class="px-4 py-1.5 text-sm font-semibold rounded-full transition">{{ __('Attendance') }}</button>
-                        <button type="button" @click="tab = 'payments'" :class="tab === 'payments' ? 'bg-navy text-gold-400' : 'text-gray-600 hover:text-gray-900'" class="px-4 py-1.5 text-sm font-semibold rounded-full transition">{{ __('Payments') }}</button>
-                        <button type="button" @click="tab = 'certificates'" :class="tab === 'certificates' ? 'bg-navy text-gold-400' : 'text-gray-600 hover:text-gray-900'" class="px-4 py-1.5 text-sm font-semibold rounded-full transition">{{ __('Certificates') }}</button>
-                        <button type="button" @click="tab = 'documents'" :class="tab === 'documents' ? 'bg-navy text-gold-400' : 'text-gray-600 hover:text-gray-900'" class="px-4 py-1.5 text-sm font-semibold rounded-full transition">{{ __('Documents') }}</button>
-                    </nav>
-
-                    @if (auth()->user()->isDirector() && $financialOverview->isNotEmpty())
-                        <div class="rounded-xl bg-white ring-1 ring-gray-200 p-4 sm:p-5 mb-4">
-                            <h3 class="text-sm font-bold uppercase tracking-wider text-gray-500 mb-3">{{ __('Financial Information') }}</h3>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                @if ($trainingChargeRows->isNotEmpty())
-                                    <div>
-                                        <p class="text-xs font-semibold uppercase tracking-wide text-gray-400 mb-2">{{ __('Training Fee') }}</p>
-                                        <div class="flex gap-5">
-                                            <div><p class="text-[11px] text-gray-400">{{ __('Charged') }}</p><p class="text-sm font-extrabold text-gray-900">₦{{ number_format($trainingChargeRows->sum('price'), 2) }}</p></div>
-                                            <div><p class="text-[11px] text-gray-400">{{ __('Paid') }}</p><p class="text-sm font-extrabold text-green-700">₦{{ number_format($trainingChargeRows->sum('paid'), 2) }}</p></div>
-                                            <div><p class="text-[11px] text-gray-400">{{ __('Balance') }}</p><p class="text-sm font-extrabold {{ $trainingChargeRows->sum('balance') > 0 ? 'text-red-700' : 'text-gray-900' }}">₦{{ number_format($trainingChargeRows->sum('balance'), 2) }}</p></div>
+                    <div class="space-y-4">
+                        @if (auth()->user()->isDirector() && $financialOverview->isNotEmpty())
+                            <div class="rounded-xl bg-white ring-1 ring-gray-200 p-4 sm:p-5">
+                                <h3 class="text-sm font-bold uppercase tracking-wider text-gray-500 mb-3">{{ __('Financial Information') }}</h3>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    @if ($trainingChargeRows->isNotEmpty())
+                                        <div>
+                                            <p class="text-xs font-semibold uppercase tracking-wide text-gray-400 mb-2">{{ __('Training Fee') }}</p>
+                                            <div class="flex gap-5">
+                                                <div><p class="text-[11px] text-gray-400">{{ __('Charged') }}</p><p class="text-sm font-extrabold text-gray-900">₦{{ number_format($trainingChargeRows->sum('price'), 2) }}</p></div>
+                                                <div><p class="text-[11px] text-gray-400">{{ __('Paid') }}</p><p class="text-sm font-extrabold text-green-700">₦{{ number_format($trainingChargeRows->sum('paid'), 2) }}</p></div>
+                                                <div><p class="text-[11px] text-gray-400">{{ __('Balance') }}</p><p class="text-sm font-extrabold {{ $trainingChargeRows->sum('balance') > 0 ? 'text-red-700' : 'text-gray-900' }}">₦{{ number_format($trainingChargeRows->sum('balance'), 2) }}</p></div>
+                                            </div>
                                         </div>
-                                    </div>
-                                @endif
-                                @if ($otherChargeRows->isNotEmpty())
-                                    <div>
-                                        <p class="text-xs font-semibold uppercase tracking-wide text-gray-400 mb-2">{{ __('Certificates & Services') }}</p>
-                                        <div class="flex gap-5">
-                                            <div><p class="text-[11px] text-gray-400">{{ __('Charged') }}</p><p class="text-sm font-extrabold text-gray-900">₦{{ number_format($otherChargeRows->sum('price'), 2) }}</p></div>
-                                            <div><p class="text-[11px] text-gray-400">{{ __('Paid') }}</p><p class="text-sm font-extrabold text-green-700">₦{{ number_format($otherChargeRows->sum('paid'), 2) }}</p></div>
-                                            <div><p class="text-[11px] text-gray-400">{{ __('Balance') }}</p><p class="text-sm font-extrabold {{ $otherChargeRows->sum('balance') > 0 ? 'text-red-700' : 'text-gray-900' }}">₦{{ number_format($otherChargeRows->sum('balance'), 2) }}</p></div>
+                                    @endif
+                                    @if ($otherChargeRows->isNotEmpty())
+                                        <div>
+                                            <p class="text-xs font-semibold uppercase tracking-wide text-gray-400 mb-2">{{ __('Certificates & Services') }}</p>
+                                            <div class="flex gap-5">
+                                                <div><p class="text-[11px] text-gray-400">{{ __('Charged') }}</p><p class="text-sm font-extrabold text-gray-900">₦{{ number_format($otherChargeRows->sum('price'), 2) }}</p></div>
+                                                <div><p class="text-[11px] text-gray-400">{{ __('Paid') }}</p><p class="text-sm font-extrabold text-green-700">₦{{ number_format($otherChargeRows->sum('paid'), 2) }}</p></div>
+                                                <div><p class="text-[11px] text-gray-400">{{ __('Balance') }}</p><p class="text-sm font-extrabold {{ $otherChargeRows->sum('balance') > 0 ? 'text-red-700' : 'text-gray-900' }}">₦{{ number_format($otherChargeRows->sum('balance'), 2) }}</p></div>
+                                            </div>
                                         </div>
-                                    </div>
-                                @endif
+                                    @endif
+                                </div>
                             </div>
-                        </div>
-                    @endif
+                        @endif
+
+                        @include('students.partials.payments-overview')
+                    </div>
+                    </div>
 
                     <div x-show="tab === 'training'" class="space-y-4">
                         @if ($primaryEnrolledCourse)
@@ -1014,426 +1076,7 @@
                     </div>
 
                     <div x-show="tab === 'payments'" class="space-y-4">
-                        @if (auth()->user()->isDirector())
-                            <div>
-                                <div class="flex items-center justify-between mb-2">
-                                    <h3 class="text-sm font-bold uppercase tracking-wider text-gray-500">{{ __('Financial Overview') }}</h3>
-                                    <div class="flex items-center gap-2">
-                                        <a href="{{ route('students.statement', $student) }}">
-                                            <x-secondary-button type="button">{{ __('Download Statement') }}</x-secondary-button>
-                                        </a>
-                                        @if ($totalOutstanding > 0)
-                                            <a href="{{ route('payments.record.create', ['student_id' => $student->id]) }}">
-                                                <x-primary-button type="button">{{ __('Balance Payment') }}</x-primary-button>
-                                            </a>
-                                        @endif
-                                    </div>
-                                </div>
-                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
-                                    <div class="relative overflow-hidden rounded-xl bg-navy p-4">
-                                        <svg class="pointer-events-none absolute -right-3 -bottom-3 h-16 w-16 text-gold-500 opacity-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $receiptIconPath }}" /></svg>
-                                        <p class="relative text-xs uppercase tracking-wider text-gold-400/80">{{ __('Total Charges') }}</p>
-                                        <p class="relative text-2xl font-bold text-gold-400 mt-1">₦{{ number_format($totalCharges, 2) }}</p>
-                                    </div>
-                                    <div class="relative overflow-hidden rounded-xl bg-navy p-4">
-                                        <svg class="pointer-events-none absolute -right-3 -bottom-3 h-16 w-16 text-gold-500 opacity-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $banknotesIconPath }}" /></svg>
-                                        <p class="relative text-xs uppercase tracking-wider text-gold-400/80">{{ __('Total Paid') }}</p>
-                                        <p class="relative text-2xl font-bold text-gold-400 mt-1">₦{{ number_format($totalOverviewPaid, 2) }}</p>
-                                    </div>
-                                    <div class="relative overflow-hidden rounded-xl bg-gold-400 p-4">
-                                        <svg class="pointer-events-none absolute -right-3 -bottom-3 h-16 w-16 text-navy opacity-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z" /></svg>
-                                        <p class="relative text-xs uppercase tracking-wider text-black/70">{{ __('Total Outstanding') }}</p>
-                                        <p class="relative text-2xl font-bold text-navy mt-1">₦{{ number_format($totalOutstanding, 2) }}</p>
-                                    </div>
-                                </div>
-
-                                @if ($financialOverview->isNotEmpty())
-                                    <div class="sm:hidden space-y-3">
-                                        @foreach ($financialOverview as $charge)
-                                            <div class="rounded-xl ring-1 ring-gray-200 p-4">
-                                                <div class="flex items-center justify-between gap-2">
-                                                    <span class="text-sm font-semibold text-gray-900">{{ $charge['label'] }}</span>
-                                                    <x-badge :color="match ($charge['status']) {
-                                                        'paid' => 'green',
-                                                        'part_payment' => 'amber',
-                                                        default => 'red',
-                                                    }">{{ __(ucwords(str_replace('_', ' ', $charge['status']))) }}</x-badge>
-                                                </div>
-                                                <dl class="mt-2 grid grid-cols-3 gap-2 text-sm">
-                                                    <div><dt class="text-xs text-gray-500">{{ __('Price') }}</dt><dd class="text-gray-700">{{ number_format($charge['price'], 2) }}</dd></div>
-                                                    <div><dt class="text-xs text-gray-500">{{ __('Paid') }}</dt><dd class="text-gray-700">{{ number_format($charge['paid'], 2) }}</dd></div>
-                                                    <div><dt class="text-xs text-gray-500">{{ __('Balance') }}</dt><dd class="text-gray-700">{{ number_format($charge['balance'], 2) }}</dd></div>
-                                                </dl>
-                                                @if ($charge['balance'] > 0)
-                                                    <a href="{{ route('payments.record.create', ['student_id' => $student->id, 'charge_type' => $charge['type'], 'charge_id' => $charge['id']]) }}" class="mt-2 inline-block text-sm text-gold-600 hover:underline">
-                                                        {{ __('Balance Payment') }}
-                                                    </a>
-                                                @endif
-                                            </div>
-                                        @endforeach
-                                        <div class="rounded-xl bg-gold-50 p-4">
-                                            <div class="flex items-center justify-between gap-2">
-                                                <span class="text-sm font-bold text-gray-900">{{ __('TOTAL') }}</span>
-                                                <span class="text-sm font-bold text-gray-900">{{ $totalOutstanding > 0 ? __('Outstanding') : __('Paid') }}</span>
-                                            </div>
-                                            <dl class="mt-2 grid grid-cols-3 gap-2 text-sm">
-                                                <div><dt class="text-xs text-gray-500">{{ __('Price') }}</dt><dd class="font-bold text-gray-900">{{ number_format($totalCharges, 2) }}</dd></div>
-                                                <div><dt class="text-xs text-gray-500">{{ __('Paid') }}</dt><dd class="font-bold text-gray-900">{{ number_format($totalOverviewPaid, 2) }}</dd></div>
-                                                <div><dt class="text-xs text-gray-500">{{ __('Balance') }}</dt><dd class="font-bold text-gray-900">{{ number_format($totalOutstanding, 2) }}</dd></div>
-                                            </dl>
-                                        </div>
-                                    </div>
-
-                                    <div class="hidden sm:block overflow-hidden rounded-xl ring-1 ring-gray-200">
-                                        <div class="overflow-x-auto">
-                                            <table class="min-w-full divide-y divide-gray-200">
-                                                <thead>
-                                                    <tr class="bg-gold-50/60 text-left text-xs font-semibold uppercase tracking-wider text-gold-800">
-                                                        <th class="px-3 py-3">{{ __('Item') }}</th>
-                                                        <th class="px-3 py-3">{{ __('Price') }}</th>
-                                                        <th class="px-3 py-3">{{ __('Paid') }}</th>
-                                                        <th class="px-3 py-3">{{ __('Balance') }}</th>
-                                                        <th class="px-3 py-3">{{ __('Status') }}</th>
-                                                        <th class="px-3 py-3"></th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody class="divide-y divide-gray-100 bg-white">
-                                                    @foreach ($financialOverview as $charge)
-                                                        <tr>
-                                                            <td class="px-3 py-3 text-sm text-gray-900">{{ $charge['label'] }}</td>
-                                                            <td class="px-3 py-3 text-sm text-gray-600">{{ number_format($charge['price'], 2) }}</td>
-                                                            <td class="px-3 py-3 text-sm text-gray-600">{{ number_format($charge['paid'], 2) }}</td>
-                                                            <td class="px-3 py-3 text-sm text-gray-600">{{ number_format($charge['balance'], 2) }}</td>
-                                                            <td class="px-3 py-3 text-sm">
-                                                                <x-badge :color="match ($charge['status']) {
-                                                                    'paid' => 'green',
-                                                                    'part_payment' => 'amber',
-                                                                    default => 'red',
-                                                                }">{{ __(ucwords(str_replace('_', ' ', $charge['status']))) }}</x-badge>
-                                                            </td>
-                                                            <td class="px-3 py-3 text-sm whitespace-nowrap">
-                                                                @if ($charge['balance'] > 0)
-                                                                    <a href="{{ route('payments.record.create', ['student_id' => $student->id, 'charge_type' => $charge['type'], 'charge_id' => $charge['id']]) }}" class="text-sm text-gold-600 hover:underline">
-                                                                        {{ __('Balance Payment') }}
-                                                                    </a>
-                                                                @endif
-                                                            </td>
-                                                        </tr>
-                                                    @endforeach
-                                                </tbody>
-                                                <tfoot>
-                                                    <tr class="bg-gold-50">
-                                                        <td class="px-3 py-3 text-sm font-bold text-gray-900">{{ __('TOTAL') }}</td>
-                                                        <td class="px-3 py-3 text-sm font-bold text-gray-900">{{ number_format($totalCharges, 2) }}</td>
-                                                        <td class="px-3 py-3 text-sm font-bold text-gray-900">{{ number_format($totalOverviewPaid, 2) }}</td>
-                                                        <td class="px-3 py-3 text-sm font-bold text-gray-900">{{ number_format($totalOutstanding, 2) }}</td>
-                                                        <td class="px-3 py-3 text-sm font-bold text-gray-900">{{ $totalOutstanding > 0 ? __('Outstanding') : __('Paid') }}</td>
-                                                        <td class="px-3 py-3 text-sm"></td>
-                                                    </tr>
-                                                </tfoot>
-                                            </table>
-                                        </div>
-                                    </div>
-                                @else
-                                    <p class="text-sm text-gray-500">{{ __('No charges yet.') }}</p>
-                                @endif
-                            </div>
-                        @else
-                            <div>
-                                <div class="flex items-center justify-between mb-2">
-                                    <h3 class="text-sm font-bold uppercase tracking-wider text-gray-500">{{ __('Financial Overview') }}</h3>
-                                    <a href="{{ route('payments.record.create', ['student_id' => $student->id]) }}">
-                                        <x-primary-button type="button">{{ __('Balance Payment') }}</x-primary-button>
-                                    </a>
-                                </div>
-                                <p class="text-sm text-gray-500">{{ __('Charges and balances are only visible to a Director. Use "Balance Payment" to charge whatever this student currently owes.') }}</p>
-                            </div>
-                        @endif
-
-                        @php $paidPayments = $student->payments->where('status', 'paid'); @endphp
-                        <div>
-                            <div class="flex items-center justify-between mb-2">
-                                <h3 class="text-sm font-bold uppercase tracking-wider text-gray-500">{{ __('Payments') }}</h3>
-                                <a href="{{ route('payments.record.create', ['student_id' => $student->id]) }}" class="text-sm text-gold-600 hover:underline">{{ __('Record a Payment') }}</a>
-                            </div>
-                            <form method="GET" action="{{ route('students.combined-receipt', $student) }}">
-                            <div class="sm:hidden space-y-3">
-                                @forelse ($student->payments as $payment)
-                                    <div class="rounded-xl ring-1 ring-gray-200 p-4">
-                                        <div class="flex items-start justify-between gap-2">
-                                            <div class="flex items-start gap-2">
-                                                @if ($paidPayments->count() >= 2 && $payment->status === 'paid')
-                                                    <input type="checkbox" name="payment_ids[]" value="{{ $payment->id }}" class="mt-1 rounded border-gray-300 text-gold-600 focus:ring-gold-500">
-                                                @endif
-                                                <div>
-                                                    <p class="text-sm font-semibold text-gray-900">{{ $payment->payment_date->format('l, M j, Y') }}</p>
-                                                    <a href="{{ route('payments.show', $payment) }}" class="text-xs font-mono text-gold-600 hover:underline">{{ $payment->receipt_number }}</a>
-                                                </div>
-                                            </div>
-                                            <x-badge :color="match ($payment->status) {
-                                                'paid' => 'green',
-                                                'pending' => 'amber',
-                                                'failed' => 'red',
-                                                'refunded' => 'blue',
-                                                default => 'gray',
-                                            }" class="capitalize">{{ $payment->status }}</x-badge>
-                                        </div>
-                                        <p class="mt-2 text-sm text-gray-600">{{ $payment->description() }}</p>
-                                        <p class="mt-1 text-sm font-semibold text-gray-800">₦{{ number_format($payment->amount, 2) }}</p>
-                                        <p class="mt-1 text-xs text-gray-500 capitalize">{{ str_replace('_', ' ', $payment->payment_method) }} &middot; {{ __('Recorded By') }}: {{ $payment->recordedBy?->name ?? '—' }}</p>
-                                        <div class="mt-2 flex items-center gap-3 border-t border-gray-100 pt-2">
-                                            <a href="{{ route('payments.receipt', $payment) }}" class="text-sm text-gold-600 hover:underline">{{ __('Receipt') }}</a>
-                                            @if (auth()->user()->isDirector())
-                                                <a href="{{ route('payments.edit', $payment) }}" class="text-sm text-gold-600 hover:underline">{{ __('Edit') }}</a>
-                                            @endif
-                                        </div>
-                                    </div>
-                                @empty
-                                    <p class="text-center text-sm text-gray-500">{{ __('No payments recorded yet.') }}</p>
-                                @endforelse
-                                @if ($paidPayments->isNotEmpty())
-                                    <div class="rounded-xl bg-gold-50 p-4 flex items-center justify-between">
-                                        <span class="text-sm font-bold text-gray-900">{{ __('Total paid') }}</span>
-                                        <span class="text-sm font-bold text-gray-900">{{ number_format($paidPayments->sum('amount'), 2) }}</span>
-                                    </div>
-                                @endif
-                            </div>
-
-                            <div class="hidden sm:block overflow-hidden rounded-xl ring-1 ring-gray-200">
-                                <div class="overflow-x-auto">
-                                    <table class="min-w-full divide-y divide-gray-200">
-                                        <thead>
-                                            <tr class="bg-gold-50/60 text-left text-xs font-semibold uppercase tracking-wider text-gold-800">
-                                                @if ($paidPayments->count() >= 2)
-                                                    <th class="px-3 py-3"></th>
-                                                @endif
-                                                <th class="px-3 py-3">
-                                                    <span class="inline-flex items-center gap-1.5">
-                                                        <svg class="h-4 w-4 text-gold-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $calendarIconPath }}" /></svg>
-                                                        {{ __('Date') }}
-                                                    </span>
-                                                </th>
-                                                <th class="px-3 py-3">{{ __('Receipt') }}</th>
-                                                <th class="px-3 py-3">{{ __('Description') }}</th>
-                                                <th class="px-3 py-3">{{ __('Amount') }}</th>
-                                                <th class="px-3 py-3">{{ __('Method') }}</th>
-                                                <th class="px-3 py-3">{{ __('Status') }}</th>
-                                                <th class="px-3 py-3">{{ __('Recorded By') }}</th>
-                                                <th class="px-3 py-3"></th>
-                                            </tr>
-                                        </thead>
-                                        <tbody class="divide-y divide-gray-100 bg-white">
-                                            @forelse ($student->payments as $payment)
-                                                <tr>
-                                                    @if ($paidPayments->count() >= 2)
-                                                        <td class="px-3 py-3 text-sm text-gray-600">
-                                                            @if ($payment->status === 'paid')
-                                                                <input type="checkbox" name="payment_ids[]" value="{{ $payment->id }}" class="rounded border-gray-300 text-gold-600 focus:ring-gold-500">
-                                                            @endif
-                                                        </td>
-                                                    @endif
-                                                    <td class="px-3 py-3 text-sm text-gray-600">{{ $payment->payment_date->format('l, M j, Y') }}</td>
-                                                    <td class="px-3 py-3 text-sm font-mono text-xs">
-                                                        <a href="{{ route('payments.show', $payment) }}" class="text-gold-600 hover:underline">{{ $payment->receipt_number }}</a>
-                                                    </td>
-                                                    <td class="px-3 py-3 text-sm text-gray-600">{{ $payment->description() }}</td>
-                                                    <td class="px-3 py-3 text-sm text-gray-600">{{ number_format($payment->amount, 2) }}</td>
-                                                    <td class="px-3 py-3 text-sm capitalize text-gray-600">{{ str_replace('_', ' ', $payment->payment_method) }}</td>
-                                                    <td class="px-3 py-3 text-sm">
-                                                        <x-badge :color="match ($payment->status) {
-                                                            'paid' => 'green',
-                                                            'pending' => 'amber',
-                                                            'failed' => 'red',
-                                                            'refunded' => 'blue',
-                                                            default => 'gray',
-                                                        }" class="capitalize">{{ $payment->status }}</x-badge>
-                                                    </td>
-                                                    <td class="px-3 py-3 text-sm text-gray-600">{{ $payment->recordedBy?->name ?? '—' }}</td>
-                                                    <td class="px-3 py-3 text-sm whitespace-nowrap">
-                                                        <a href="{{ route('payments.receipt', $payment) }}" class="text-sm text-gold-600 hover:underline">{{ __('Receipt') }}</a>
-                                                        @if (auth()->user()->isDirector())
-                                                            <span class="text-gray-300">|</span>
-                                                            <a href="{{ route('payments.edit', $payment) }}" class="text-sm text-gold-600 hover:underline">{{ __('Edit') }}</a>
-                                                        @endif
-                                                    </td>
-                                                </tr>
-                                            @empty
-                                                <tr>
-                                                    <td colspan="8" class="px-3 py-6 text-center text-sm text-gray-500">{{ __('No payments recorded yet.') }}</td>
-                                                </tr>
-                                            @endforelse
-                                        </tbody>
-                                        @if ($paidPayments->isNotEmpty())
-                                            <tfoot>
-                                                <tr class="bg-gold-50">
-                                                    <td colspan="{{ $paidPayments->count() >= 2 ? 4 : 3 }}" class="px-3 py-3 text-sm font-bold text-gray-900 text-right">{{ __('Total paid') }}</td>
-                                                    <td colspan="5" class="px-3 py-3 text-sm font-bold text-gray-900">{{ number_format($paidPayments->sum('amount'), 2) }}</td>
-                                                </tr>
-                                            </tfoot>
-                                        @endif
-                                    </table>
-                                </div>
-                            </div>
-                            @if ($paidPayments->count() >= 2)
-                                <div class="mt-2 flex justify-end">
-                                    <x-secondary-button type="submit">{{ __('Print Combined Receipt') }}</x-secondary-button>
-                                </div>
-                            @endif
-                            </form>
-                        </div>
-
-                        <div>
-                            <h3 class="text-sm font-bold uppercase tracking-wider text-gray-500 mb-2">{{ __('Services') }}</h3>
-
-                            <x-input-error class="mb-2" :messages="$errors->get('service_id')" />
-
-                            <div class="sm:hidden space-y-3">
-                                @forelse ($student->studentServices as $studentService)
-                                    <div class="rounded-xl ring-1 ring-gray-200 p-4">
-                                        <div class="flex items-center justify-between gap-2">
-                                            <span class="text-sm font-semibold text-gray-900">{{ $studentService->service->name }}</span>
-                                            <x-badge :color="match ($studentService->status()) {
-                                                'paid' => 'green',
-                                                'part_payment' => 'amber',
-                                                default => 'red',
-                                            }">{{ __(ucwords(str_replace('_', ' ', $studentService->status()))) }}</x-badge>
-                                        </div>
-                                        @if (auth()->user()->isDirector())
-                                            <dl class="mt-2 grid grid-cols-3 gap-2 text-sm">
-                                                <div><dt class="text-xs text-gray-500">{{ __('Price') }}</dt><dd class="text-gray-700">{{ number_format($studentService->price, 2) }}</dd></div>
-                                                <div><dt class="text-xs text-gray-500">{{ __('Paid') }}</dt><dd class="text-gray-700">{{ number_format($studentService->amountPaid(), 2) }}</dd></div>
-                                                <div><dt class="text-xs text-gray-500">{{ __('Balance') }}</dt><dd class="text-gray-700">{{ number_format($studentService->balance(), 2) }}</dd></div>
-                                            </dl>
-                                        @endif
-                                        <div class="mt-2">
-                                            <p class="text-xs text-gray-500 mb-1">{{ __('Processing Status') }}</p>
-                                            <form method="post" action="{{ route('student-services.processing-status.update', $studentService) }}">
-                                                @csrf
-                                                @method('patch')
-                                                <x-select name="processing_status" class="text-sm" onchange="this.form.submit()">
-                                                    @foreach (\App\Models\StudentService::PROCESSING_STATUSES as $value)
-                                                        <option value="{{ $value }}" @selected($studentService->processing_status === $value)>{{ ucwords(str_replace('_', ' ', $value)) }}</option>
-                                                    @endforeach
-                                                </x-select>
-                                            </form>
-                                            @if ($studentService->processingProgressPercent() !== null)
-                                                <div class="mt-1 text-xs text-gray-500">
-                                                    {{ $studentService->processingProgressPercent() }}%
-                                                    @if ($studentService->expectedReadyAt())
-                                                        &middot; {{ __('Ready by :date', ['date' => $studentService->expectedReadyAt()->format('l, M j, Y')]) }}
-                                                    @endif
-                                                    @if ($studentService->isOverdueProcessing())
-                                                        <x-badge color="red" class="ms-1">{{ __('Overdue') }}</x-badge>
-                                                    @endif
-                                                </div>
-                                            @endif
-                                        </div>
-                                        @if (auth()->user()->isDirector() && $studentService->amountPaid() <= 0 && $studentService->processing_status === 'not_started')
-                                            <form method="post" action="{{ route('student-services.destroy', $studentService) }}" class="mt-2 border-t border-gray-100 pt-2" onsubmit="return confirm('{{ __('Remove this charge? This cannot be undone.') }}');">
-                                                @csrf
-                                                @method('delete')
-                                                <button type="submit" class="text-sm text-red-600 hover:underline">{{ __('Remove') }}</button>
-                                            </form>
-                                        @endif
-                                    </div>
-                                @empty
-                                    <p class="text-center text-sm text-gray-500">{{ __('No service charges yet.') }}</p>
-                                @endforelse
-                            </div>
-
-                            <div class="hidden sm:block overflow-hidden rounded-xl ring-1 ring-gray-200">
-                                <div class="overflow-x-auto">
-                                    <table class="min-w-full divide-y divide-gray-200">
-                                        <thead>
-                                            <tr class="bg-gold-50/60 text-left text-xs font-semibold uppercase tracking-wider text-gold-800">
-                                                <th class="px-3 py-3">{{ __('Service') }}</th>
-                                                @if (auth()->user()->isDirector())
-                                                    <th class="px-3 py-3">{{ __('Price') }}</th>
-                                                    <th class="px-3 py-3">{{ __('Paid') }}</th>
-                                                    <th class="px-3 py-3">{{ __('Balance') }}</th>
-                                                @endif
-                                                <th class="px-3 py-3">{{ __('Payment Status') }}</th>
-                                                <th class="px-3 py-3">{{ __('Processing Status') }}</th>
-                                                <th class="px-3 py-3"></th>
-                                            </tr>
-                                        </thead>
-                                        <tbody class="divide-y divide-gray-100 bg-white">
-                                            @forelse ($student->studentServices as $studentService)
-                                                <tr>
-                                                    <td class="px-3 py-3 text-sm text-gray-900">{{ $studentService->service->name }}</td>
-                                                    @if (auth()->user()->isDirector())
-                                                        <td class="px-3 py-3 text-sm text-gray-600">{{ number_format($studentService->price, 2) }}</td>
-                                                        <td class="px-3 py-3 text-sm text-gray-600">{{ number_format($studentService->amountPaid(), 2) }}</td>
-                                                        <td class="px-3 py-3 text-sm text-gray-600">{{ number_format($studentService->balance(), 2) }}</td>
-                                                    @endif
-                                                    <td class="px-3 py-3 text-sm">
-                                                        <x-badge :color="match ($studentService->status()) {
-                                                            'paid' => 'green',
-                                                            'part_payment' => 'amber',
-                                                            default => 'red',
-                                                        }">{{ __(ucwords(str_replace('_', ' ', $studentService->status()))) }}</x-badge>
-                                                    </td>
-                                                    <td class="px-3 py-3 text-sm">
-                                                        <form method="post" action="{{ route('student-services.processing-status.update', $studentService) }}">
-                                                            @csrf
-                                                            @method('patch')
-                                                            <x-select name="processing_status" class="text-sm" onchange="this.form.submit()">
-                                                                @foreach (\App\Models\StudentService::PROCESSING_STATUSES as $value)
-                                                                    <option value="{{ $value }}" @selected($studentService->processing_status === $value)>{{ ucwords(str_replace('_', ' ', $value)) }}</option>
-                                                                @endforeach
-                                                            </x-select>
-                                                        </form>
-                                                        @if ($studentService->processingProgressPercent() !== null)
-                                                            <div class="mt-1 text-xs text-gray-500">
-                                                                {{ $studentService->processingProgressPercent() }}%
-                                                                @if ($studentService->expectedReadyAt())
-                                                                    &middot; {{ __('Ready by :date', ['date' => $studentService->expectedReadyAt()->format('l, M j, Y')]) }}
-                                                                @endif
-                                                                @if ($studentService->isOverdueProcessing())
-                                                                    <x-badge color="red" class="ms-1">{{ __('Overdue') }}</x-badge>
-                                                                @endif
-                                                            </div>
-                                                        @endif
-                                                    </td>
-                                                    <td class="px-3 py-3 text-sm">
-                                                        @if (auth()->user()->isDirector() && $studentService->amountPaid() <= 0 && $studentService->processing_status === 'not_started')
-                                                            <form method="post" action="{{ route('student-services.destroy', $studentService) }}" class="inline" onsubmit="return confirm('{{ __('Remove this charge? This cannot be undone.') }}');">
-                                                                @csrf
-                                                                @method('delete')
-                                                                <button type="submit" class="text-sm text-red-600 hover:underline">{{ __('Remove') }}</button>
-                                                            </form>
-                                                        @endif
-                                                    </td>
-                                                </tr>
-                                            @empty
-                                                <tr>
-                                                    <td colspan="7" class="px-3 py-6 text-center text-sm text-gray-500">{{ __('No service charges yet.') }}</td>
-                                                </tr>
-                                            @endforelse
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-
-                            <x-input-error class="mt-2" :messages="$errors->get('studentService')" />
-
-                            @if ($availableServices->isNotEmpty())
-                                <form method="post" action="{{ route('students.services.store', $student) }}" class="mt-4 flex items-end gap-4">
-                                    @csrf
-
-                                    <div>
-                                        <x-input-label for="service_id" :value="__('Charge for a Service')" />
-                                        <x-select id="service_id" name="service_id" class="mt-1 block w-full" required>
-                                            @foreach ($availableServices as $service)
-                                                <option value="{{ $service->id }}">{{ $service->name }} (₦{{ number_format($service->price, 2) }})</option>
-                                            @endforeach
-                                        </x-select>
-                                    </div>
-
-                                    <x-primary-button>{{ __('Add Charge') }}</x-primary-button>
-                                </form>
-                            @endif
-                        </div>
+                        @include('students.partials.payments-overview')
                     </div>
 
                     <div x-show="tab === 'certificates'">
@@ -1553,23 +1196,58 @@
                         </div>
                         <a href="{{ route('students.edit', $student) }}" class="mt-4 inline-block text-sm text-gold-600 hover:underline">{{ __('Upload or replace a document') }}</a>
                     </div>
-                </div>
 
-                <div class="flex justify-end relative" x-data="{ open: false }">
-                    <button type="button" @click="open = !open" class="inline-flex items-center gap-1 text-sm font-medium text-white bg-navy hover:bg-navy-600 rounded-md px-4 py-2">
-                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
-                        {{ __('Actions') }}
-                    </button>
-                    <div x-show="open" @click.outside="open = false" x-cloak class="absolute right-0 bottom-full mb-2 w-48 bg-white rounded-md shadow-lg ring-1 ring-gray-200 py-1 z-10">
-                        <a href="{{ route('students.edit', $student) }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">{{ __('Edit Student') }}</a>
-                        <a href="{{ route('students.scan-code', $student) }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">{{ __('Training Scan Code') }}</a>
-                        <a href="{{ route('students.index') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">{{ __('Back to List') }}</a>
-                    </div>
+                    @if (auth()->user()->isDirector())
+                        <div x-show="tab === 'history'">
+                            <h3 class="text-sm font-bold uppercase tracking-wider text-gray-500 mb-3">{{ __('History') }}</h3>
+                            @if ($studentActivityLogs->isEmpty())
+                                <p class="text-sm text-gray-500">{{ __('No activity recorded yet.') }}</p>
+                            @else
+                                <div class="space-y-0">
+                                    @foreach ($studentActivityLogs as $log)
+                                        @php
+                                            $logIconMeta = $log->iconMeta();
+                                            $logIconColorClasses = match ($logIconMeta['color']) {
+                                                'sky' => 'bg-sky-100 text-sky-600',
+                                                'purple' => 'bg-purple-100 text-purple-600',
+                                                'red' => 'bg-red-100 text-red-600',
+                                                'green' => 'bg-green-100 text-green-600',
+                                                'blue' => 'bg-blue-100 text-blue-600',
+                                                'amber' => 'bg-amber-100 text-amber-600',
+                                                'indigo' => 'bg-indigo-100 text-indigo-600',
+                                                'orange' => 'bg-orange-100 text-orange-600',
+                                                'teal' => 'bg-teal-100 text-teal-600',
+                                                default => 'bg-gray-100 text-gray-600',
+                                            };
+                                        @endphp
+                                        <div class="relative flex gap-4 pb-6 last:pb-0">
+                                            @unless ($loop->last)
+                                                <span class="absolute left-[1.375rem] top-11 bottom-0 w-px bg-gray-200"></span>
+                                            @endunless
+                                            <span class="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full {{ $logIconColorClasses }}">
+                                                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $logIconMeta['icon'] }}" /></svg>
+                                            </span>
+                                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 flex-1 min-w-0 pt-1.5">
+                                                <div>
+                                                    <p class="text-sm font-semibold text-gray-900">{{ $log->created_at->format('M j, Y') }}</p>
+                                                    <p class="text-xs text-gray-500">{{ $log->created_at->format('g:ia') }}</p>
+                                                </div>
+                                                <div>
+                                                    <p class="text-sm font-medium text-gray-700">{{ $log->user?->name ?? __('System') }}</p>
+                                                    <p class="text-xs text-gray-500 capitalize">{{ $log->user?->role }}</p>
+                                                </div>
+                                                <div class="sm:col-span-1">
+                                                    <p class="text-sm text-gray-600">{{ $log->description }}</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            @endif
+                        </div>
+                    @endif
                 </div>
-                </div>
-
-                </div><!-- /.flex-1 right column -->
-                </div><!-- /.flex two-column wrapper -->
+            </div>
             </div>
         </div>
     </div>
