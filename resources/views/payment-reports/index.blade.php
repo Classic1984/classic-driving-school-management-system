@@ -50,11 +50,18 @@
                         </div>
                     </div>
 
-                    <form method="get" action="{{ route('payment-reports.index') }}" class="relative mt-6 print:hidden">
+                    <div class="relative mt-5 h-1 w-40 rounded-full bg-gradient-to-r from-gold-500 to-navy-400/40"></div>
+
+                    <form method="get" action="{{ route('payment-reports.index') }}" class="relative mt-5 flex flex-wrap items-center gap-3 print:hidden">
                         <label class="inline-flex items-center gap-2 rounded-full bg-white/5 ring-1 ring-white/10 px-4 py-1.5">
                             <svg class="h-4 w-4 text-gold-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" /></svg>
                             <input type="date" name="date" value="{{ $date }}" class="bg-transparent border-0 p-0 text-sm font-semibold text-white focus:ring-0" onchange="this.form.submit()" max="{{ now()->format('Y-m-d') }}">
+                            <svg class="h-3.5 w-3.5 text-navy-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" /></svg>
                         </label>
+                        <button type="submit" class="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-gold-400 to-gold-500 px-4 py-1.5 text-sm font-bold text-navy hover:from-gold-300 hover:to-gold-400 transition">
+                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $chartBarIconPath }}" /></svg>
+                            {{ __('Generate Report') }}
+                        </button>
                     </form>
                 </div>
 
@@ -62,9 +69,9 @@
                     <h4 class="text-sm font-bold uppercase tracking-wide text-gray-500 mb-4">{{ __('Daily Payment Report') }} &middot; {{ \Illuminate\Support\Carbon::parse($date)->format('l, M j, Y') }}</h4>
 
                     <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
-                        <div class="relative overflow-hidden rounded-xl bg-navy p-4">
+                        <div class="relative overflow-hidden rounded-xl bg-navy p-4 col-span-2 sm:col-span-1">
                             <svg class="pointer-events-none absolute -right-3 -bottom-3 h-16 w-16 text-gold-500 opacity-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $chartBarIconPath }}" /></svg>
-                            <p class="relative text-xs uppercase tracking-wider text-gold-400/80">{{ __('Payments') }}</p>
+                            <p class="relative text-xs uppercase tracking-wider text-gold-400/80">{{ __('Total Payments') }}</p>
                             <p class="relative text-2xl font-extrabold text-gold-400 mt-1">{{ $daily['count'] }}</p>
                         </div>
                         <div class="rounded-xl bg-green-50 p-4">
@@ -108,7 +115,7 @@
                 </div>
             </div>
 
-            <div class="bg-white shadow-sm ring-1 ring-gray-200 rounded-xl overflow-hidden">
+            <div id="service-revenue" class="bg-white shadow-sm ring-1 ring-gray-200 rounded-xl overflow-hidden scroll-mt-6">
                 <div class="p-6 sm:p-8 pb-0">
                     <div class="flex items-center gap-4 mb-6">
                         <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-navy text-gold-400">
@@ -169,7 +176,34 @@
                 </div>
 
                 <div class="p-6 sm:p-8">
-                    <div class="overflow-hidden rounded-xl ring-1 ring-gray-200">
+                    <div class="sm:hidden space-y-3">
+                        @forelse ($outstanding as $row)
+                            <div class="rounded-xl ring-1 ring-gray-200 p-4">
+                                <div class="flex items-center gap-2">
+                                    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-navy text-gold-400">
+                                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $personIconPath }}" /></svg>
+                                    </span>
+                                    <a href="{{ route('students.show', $row['student_id']) }}" class="font-semibold text-gold-600 hover:underline">{{ $row['student'] }}</a>
+                                </div>
+                                <p class="mt-2 text-sm text-gray-600">{{ $row['label'] }}</p>
+                                <div class="mt-2 flex items-center justify-between text-sm">
+                                    <span class="text-gray-500">{{ __('Total') }}: ₦{{ number_format($row['price'], 2) }}</span>
+                                    <span class="text-gray-500">{{ __('Paid') }}: ₦{{ number_format($row['paid'], 2) }}</span>
+                                </div>
+                                <p class="mt-1 text-right text-sm font-bold text-red-600">{{ __('Balance') }}: ₦{{ number_format($row['balance'], 2) }}</p>
+                            </div>
+                        @empty
+                            <p class="text-center text-sm text-gray-500">{{ __('No students currently owe anything.') }}</p>
+                        @endforelse
+                        @if ($outstanding->isNotEmpty())
+                            <div class="rounded-xl bg-red-50 p-4 flex items-center justify-between">
+                                <span class="text-sm font-bold text-gray-900">{{ __('Total Outstanding') }}</span>
+                                <span class="text-sm font-bold text-red-600">₦{{ number_format($outstanding->sum('balance'), 2) }}</span>
+                            </div>
+                        @endif
+                    </div>
+
+                    <div class="hidden sm:block overflow-hidden rounded-xl ring-1 ring-gray-200">
                         <div class="overflow-x-auto">
                             <table class="min-w-full divide-y divide-gray-200">
                                 <thead class="bg-navy">
@@ -231,6 +265,21 @@
                         </div>
                     </div>
                 </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 print:hidden">
+                <div class="rounded-xl ring-2 ring-gold-400 bg-gold-50 p-4 text-center">
+                    <svg class="mx-auto h-6 w-6 text-gold-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" /></svg>
+                    <p class="mt-2 text-sm font-bold text-navy-900">{{ __('Daily Report') }}</p>
+                </div>
+                <a href="{{ route('finance.summary') }}" class="rounded-xl ring-1 ring-gray-200 bg-white p-4 text-center hover:ring-gold-300 transition">
+                    <svg class="mx-auto h-6 w-6 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $chartBarIconPath }}" /></svg>
+                    <p class="mt-2 text-sm font-bold text-gray-700">{{ __('Monthly Overview') }}</p>
+                </a>
+                <a href="#service-revenue" class="rounded-xl ring-1 ring-gray-200 bg-white p-4 text-center hover:ring-gold-300 transition">
+                    <svg class="mx-auto h-6 w-6 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $receiptIconPath }}" /></svg>
+                    <p class="mt-2 text-sm font-bold text-gray-700">{{ __('Service Revenue') }}</p>
+                </a>
             </div>
         </div>
     </div>

@@ -39,14 +39,18 @@
 
             <div class="lg:pl-64">
                 <!-- Mobile Top Bar -->
-                <div class="sticky top-0 z-30 flex h-16 items-center gap-4 bg-navy px-4 print:hidden lg:hidden">
-                    <button @click="sidebarOpen = true" class="inline-flex items-center justify-center p-2 rounded-md text-navy-300 hover:text-gold-300 hover:bg-white/5 focus:outline-none focus:bg-white/5 focus:text-gold-300 transition duration-150 ease-in-out">
+                <div class="sticky top-0 z-30 flex h-16 items-center gap-3 bg-navy px-4 print:hidden lg:hidden">
+                    <button @click="sidebarOpen = true" class="inline-flex items-center justify-center p-2 -ml-2 rounded-md text-navy-300 hover:text-gold-300 hover:bg-white/5 focus:outline-none focus:bg-white/5 focus:text-gold-300 transition duration-150 ease-in-out">
                         <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
                         </svg>
                     </button>
-                    <a href="{{ route('dashboard') }}">
-                        <x-application-logo class="block h-8 w-auto" />
+                    <a href="{{ route('dashboard') }}" class="flex min-w-0 items-center gap-2.5">
+                        <x-application-logo class="h-8 w-8 shrink-0 rounded-full ring-2 ring-gold-400" />
+                        <span class="min-w-0">
+                            <span class="block text-sm font-extrabold leading-tight text-white">CD<span class="text-gold-400">SMS</span></span>
+                            <span class="block truncate text-[9px] leading-tight text-navy-300">{{ __('Driving School Management System') }}</span>
+                        </span>
                     </a>
                 </div>
 
