@@ -122,7 +122,53 @@
                     </div>
 
                     <div class="p-6">
-                        <div class="overflow-x-auto">
+                        <div class="sm:hidden space-y-3">
+                            @forelse ($students as $student)
+                                @php
+                                    $initials = collect(explode(' ', $student->name))->map(fn ($part) => mb_substr($part, 0, 1))->take(2)->implode('');
+                                    $totalCharged = $student->studentServices->sum('price');
+                                    $totalPaid = $student->studentServices->sum->amountPaid();
+                                    $overallStatus = $totalCharged <= 0 ? 'unpaid' : ($totalPaid >= $totalCharged ? 'paid' : ($totalPaid > 0 ? 'part_payment' : 'unpaid'));
+                                    $serviceAccent = $serviceStatusAccent[$overallStatus];
+                                @endphp
+                                <div class="rounded-xl ring-1 ring-gray-200 border-l-4 {{ $serviceAccent['border'] }} p-4">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <div class="flex items-center gap-2 min-w-0">
+                                            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-navy text-gold-400 text-xs font-bold">{{ $initials }}</span>
+                                            <div class="min-w-0">
+                                                <p class="font-semibold text-gray-800 truncate">{{ $student->name }}</p>
+                                                <p class="text-xs font-mono text-gray-400">{{ $student->student_id_number }}</p>
+                                            </div>
+                                        </div>
+                                        <a href="{{ route('students.show', $student) }}" class="shrink-0 text-sm font-semibold text-gold-600 hover:underline">{{ __('View') }}</a>
+                                    </div>
+                                    <p class="mt-2 text-sm text-gray-600">{{ $student->phone }}</p>
+                                    <div class="mt-2 flex flex-wrap gap-1">
+                                        @forelse ($student->studentServices as $studentService)
+                                            <x-badge color="blue">{{ $studentService->service->name }}</x-badge>
+                                        @empty
+                                            <span class="text-gray-400">&mdash;</span>
+                                        @endforelse
+                                    </div>
+                                    <div class="mt-2 flex items-center justify-between">
+                                        @if (auth()->user()->isDirector())
+                                            <span class="text-sm font-semibold text-gray-800">₦{{ number_format($totalCharged, 2) }}</span>
+                                        @else
+                                            <span></span>
+                                        @endif
+                                        <x-badge :color="$serviceAccent['color']">{{ __(match ($overallStatus) {
+                                            'paid' => 'Paid',
+                                            'part_payment' => 'Part Payment',
+                                            default => 'Unpaid',
+                                        }) }}</x-badge>
+                                    </div>
+                                </div>
+                            @empty
+                                <p class="text-center text-sm text-gray-500">{{ __('No walk-in students yet.') }}</p>
+                            @endforelse
+                        </div>
+
+                        <div class="hidden sm:block overflow-x-auto">
                             <table class="min-w-full">
                                 <thead>
                                     <tr class="bg-navy rounded-xl text-left text-xs font-semibold uppercase tracking-wider text-gold-400">
@@ -216,7 +262,61 @@
                 <div class="bg-white shadow-sm ring-1 ring-gray-200 rounded-xl p-6">
                     <h3 class="text-lg font-bold text-gray-900 mb-4">{{ __('Student Records') }}</h3>
 
-                    <div class="overflow-x-auto">
+                    <div class="sm:hidden space-y-3">
+                        @forelse ($students as $student)
+                            @php
+                                $accent = $statusAccent[$student->status] ?? ['color' => 'gray', 'border' => 'border-gray-300'];
+                                $initials = collect(explode(' ', $student->name))->map(fn ($part) => mb_substr($part, 0, 1))->take(2)->implode('');
+                            @endphp
+                            <div class="rounded-xl ring-1 ring-gray-200 border-l-4 {{ $accent['border'] }} p-4">
+                                <div class="flex items-center gap-2">
+                                    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-navy text-gold-400 text-xs font-bold">{{ $initials }}</span>
+                                    <div class="min-w-0">
+                                        <span class="font-semibold text-gray-800 truncate block">{{ $student->name }}</span>
+                                        <span class="text-xs font-mono text-gray-400">{{ $student->student_id_number }}</span>
+                                    </div>
+                                </div>
+                                @if ($student->isCorporateSponsored())
+                                    <div class="mt-1.5">
+                                        <x-badge :color="$student->corporateCompany->hasOverdueInvoice() ? 'red' : 'amber'">{{ $student->corporateCompany->name }}</x-badge>
+                                    </div>
+                                @endif
+                                <p class="mt-2 text-sm text-gray-600">{{ $student->email }}</p>
+                                <p class="text-sm text-gray-600">{{ $student->phone }}</p>
+                                <p class="mt-1 text-sm capitalize text-gray-600">{{ __('Course') }}: {{ $student->course_type }}</p>
+                                <div class="mt-2 flex flex-wrap items-center gap-1.5">
+                                    <x-badge :color="$accent['color']" class="capitalize">{{ $student->status }}</x-badge>
+                                    @if ($student->courses->contains(fn ($enrolledCourse) => $enrolledCourse->pivot->status === 'locked'))
+                                        <x-badge color="red">{{ __('Locked') }}</x-badge>
+                                    @else
+                                        <x-badge color="green">{{ __('Clear') }}</x-badge>
+                                    @endif
+                                    @if ($student->hasAppAccess())
+                                        <x-badge :color="$student->user->pin_set_at ? 'green' : 'amber'">
+                                            {{ $student->user->pin_set_at ? __('Active') : __('Pending first login') }}
+                                        </x-badge>
+                                    @else
+                                        <x-badge color="gray">{{ __('Not Enabled') }}</x-badge>
+                                    @endif
+                                </div>
+                                <div class="mt-3 flex items-center gap-4 border-t border-gray-100 pt-3">
+                                    <a href="{{ route('students.show', $student) }}" class="text-sm font-semibold text-gold-600 hover:underline">{{ __('View') }}</a>
+                                    <a href="{{ route('students.edit', $student) }}" class="text-sm font-semibold text-gray-600 hover:underline">{{ __('Edit') }}</a>
+                                    @if (auth()->user()->isAdmin())
+                                        <form method="post" action="{{ route('students.destroy', $student) }}" onsubmit="return confirm('{{ __('Are you sure you want to remove this student?') }}');">
+                                            @csrf
+                                            @method('delete')
+                                            <button type="submit" class="text-sm font-semibold text-red-600 hover:underline">{{ __('Delete') }}</button>
+                                        </form>
+                                    @endif
+                                </div>
+                            </div>
+                        @empty
+                            <p class="text-center text-sm text-gray-500">{{ __('No students registered yet.') }}</p>
+                        @endforelse
+                    </div>
+
+                    <div class="hidden sm:block overflow-x-auto">
                         <table class="min-w-full">
                             <thead>
                                 <tr class="bg-gold-50/60 rounded-xl text-left text-xs font-semibold uppercase tracking-wider text-gold-800">

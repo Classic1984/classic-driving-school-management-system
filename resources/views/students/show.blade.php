@@ -506,7 +506,104 @@
                             @endif
                             <x-input-error class="mb-2" :messages="$errors->get('enrollment')" />
 
-                            <div class="overflow-hidden rounded-xl ring-1 ring-gray-200">
+                            <div class="sm:hidden space-y-3">
+                                @forelse ($student->courses as $enrolledCourse)
+                                    <div class="rounded-xl ring-1 ring-gray-200 p-4">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <span class="font-semibold text-gray-900">{{ $enrolledCourse->name }}</span>
+                                            <x-badge :color="match ($enrolledCourse->pivot->statusLabel()) {
+                                                'Registered' => 'gray',
+                                                'Locked' => 'red',
+                                                'Completed' => 'blue',
+                                                'Certified' => 'amber',
+                                                default => 'green',
+                                            }">{{ __($enrolledCourse->pivot->statusLabel()) }}</x-badge>
+                                        </div>
+                                        @if ($enrolledCourse->pivot->status === 'locked')
+                                            <p class="text-xs text-gray-500 mt-0.5">{{ $enrolledCourse->pivot->lockedReasonLabel() }}</p>
+                                        @endif
+                                        @if (auth()->user()->isDirector())
+                                            <dl class="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-sm">
+                                                <div>
+                                                    <dt class="text-xs text-gray-500">{{ __('Fee') }}</dt>
+                                                    <dd class="text-gray-700">
+                                                        @if ($enrolledCourse->pivot->hasDiscount())
+                                                            <span class="line-through text-gray-400">₦{{ number_format($enrolledCourse->pivot->originalFee(), 2) }}</span>
+                                                            <span class="font-medium">₦{{ number_format($enrolledCourse->pivot->fee(), 2) }}</span>
+                                                        @else
+                                                            ₦{{ number_format($enrolledCourse->pivot->fee(), 2) }}
+                                                        @endif
+                                                    </dd>
+                                                </div>
+                                                <div>
+                                                    <dt class="text-xs text-gray-500">{{ __('Discount') }}</dt>
+                                                    <dd class="text-gray-700">
+                                                        @if ($enrolledCourse->pivot->hasDiscount())
+                                                            <span class="text-green-600">{{ rtrim(rtrim(number_format((float) $enrolledCourse->pivot->discount_percentage, 2), '0'), '.') }}% (₦{{ number_format($enrolledCourse->pivot->discount_amount, 2) }})</span>
+                                                        @else
+                                                            —
+                                                        @endif
+                                                    </dd>
+                                                </div>
+                                                <div>
+                                                    <dt class="text-xs text-gray-500">{{ __('Balance') }}</dt>
+                                                    <dd class="text-gray-700">{{ number_format($enrolledCourse->pivot->balance(), 2) }}</dd>
+                                                </div>
+                                                <div>
+                                                    <dt class="text-xs text-gray-500">{{ __('Due Date') }}</dt>
+                                                    <dd class="text-gray-700">{{ optional($enrolledCourse->pivot->due_date)->format('M j, Y') ?? '—' }}</dd>
+                                                </div>
+                                            </dl>
+                                        @else
+                                            <p class="mt-2 text-sm text-gray-600">{{ __('Due Date') }}: {{ optional($enrolledCourse->pivot->due_date)->format('l, M j, Y') ?? '—' }}</p>
+                                        @endif
+                                        <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-gray-100 pt-3">
+                                            @if ($enrolledCourse->pivot->status !== 'completed' && $enrolledCourse->pivot->hasCompletedTraining() && $enrolledCourse->pivot->balance() <= 0)
+                                                <form method="post" action="{{ route('enrollments.complete', $enrolledCourse->pivot->id) }}" class="inline">
+                                                    @csrf
+                                                    @method('patch')
+                                                    <button type="submit" class="text-sm text-gold-600 hover:underline">{{ __('Mark Complete') }}</button>
+                                                </form>
+                                            @endif
+                                            @if ($enrolledCourse->pivot->isLockedForExpiredTrainingPeriod() && auth()->user()->isDirector())
+                                                <a href="{{ route('enrollments.reactivate.create', $enrolledCourse->pivot->id) }}" class="text-sm text-gold-600 hover:underline">{{ __('Reactivate') }}</a>
+                                            @endif
+                                            @if (auth()->user()->isDirector())
+                                                @php $rejectedDiscountRequest = $enrolledCourse->pivot->rejectedDiscountRequest(); @endphp
+                                                @if ($rejectedDiscountRequest)
+                                                    <form method="post" action="{{ route('discount-requests.approve', $rejectedDiscountRequest) }}" class="inline" onsubmit="return confirm('{{ __('Approve this previously rejected discount after all?') }}');">
+                                                        @csrf
+                                                        @method('patch')
+                                                        <button type="submit" class="text-sm text-gold-600 hover:underline">{{ __('Approve Discount Anyway') }}</button>
+                                                    </form>
+                                                @endif
+                                            @endif
+                                            @php $pendingUpgradeRequest = $enrolledCourse->pivot->pendingUpgradeRequest(); @endphp
+                                            @if ($pendingUpgradeRequest)
+                                                <span class="text-sm text-gold-600" title="{{ __('Requested by :name', ['name' => $pendingUpgradeRequest->requestedBy?->name ?? '—']) }}">{{ __('Upgrade Pending Approval') }}</span>
+                                            @else
+                                                @if ($enrolledCourse->pivot->canUpgrade())
+                                                    <a href="{{ route('enrollments.upgrade.create', $enrolledCourse->pivot->id) }}" class="text-sm text-gold-600 hover:underline">{{ __('Upgrade') }}</a>
+                                                @endif
+                                                @if ($enrolledCourse->pivot->canUpgradeTier())
+                                                    <a href="{{ route('enrollments.upgrade-tier.create', $enrolledCourse->pivot->id) }}" class="text-sm text-gold-600 hover:underline">{{ __('Upgrade Tier') }}</a>
+                                                @endif
+                                            @endif
+                                            @if (auth()->user()->isDirector() && $enrolledCourse->pivot->amountPaid() <= 0)
+                                                <form method="post" action="{{ route('enrollments.destroy', $enrolledCourse->pivot->id) }}" class="inline" onsubmit="return confirm('{{ __('Remove this enrollment? This cannot be undone.') }}');">
+                                                    @csrf
+                                                    @method('delete')
+                                                    <button type="submit" class="text-sm text-red-600 hover:underline">{{ __('Remove') }}</button>
+                                                </form>
+                                            @endif
+                                        </div>
+                                    </div>
+                                @empty
+                                    <p class="text-center text-sm text-gray-500">{{ __('Not enrolled in any courses yet.') }}</p>
+                                @endforelse
+                            </div>
+
+                            <div class="hidden sm:block overflow-hidden rounded-xl ring-1 ring-gray-200">
                                 <div class="overflow-x-auto">
                                     <table class="min-w-full divide-y divide-gray-200">
                                         <thead>
@@ -768,7 +865,36 @@
                         @endif
                         <x-input-error class="mb-2" :messages="$errors->get('student_id')" />
 
-                        <div class="overflow-hidden rounded-xl ring-1 ring-gray-200">
+                        <div class="sm:hidden space-y-3">
+                            @forelse ($student->attendances as $attendance)
+                                <div class="rounded-xl ring-1 ring-gray-200 p-4">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-sm font-semibold text-gray-900">{{ $attendance->date->format('l, M j, Y') }}</span>
+                                        <span class="text-xs capitalize text-gray-500">{{ $attendance->type ?? '—' }}</span>
+                                    </div>
+                                    <p class="mt-1 text-sm text-gray-600">{{ $attendance->course->name }}</p>
+                                    <p class="mt-1 text-xs text-gray-500">{{ __('Duration') }}: {{ $attendance->duration ?? '—' }} &middot; {{ __('Instructor') }}: {{ $attendance->instructor?->name ?? '—' }} &middot; {{ __('Vehicle') }}: {{ $attendance->vehicle?->name ?? '—' }}</p>
+                                    @if (auth()->user()->canManageCourses() || auth()->user()->isAdmin())
+                                        <div class="mt-2 flex items-center gap-3 border-t border-gray-100 pt-2">
+                                            @if (auth()->user()->canManageCourses())
+                                                <a href="{{ route('attendances.edit', $attendance) }}?redirect_to=student" class="text-sm text-gold-600 hover:underline">{{ __('Edit') }}</a>
+                                            @endif
+                                            @if (auth()->user()->isAdmin())
+                                                <form method="post" action="{{ route('attendances.destroy', $attendance) }}" class="inline" onsubmit="return confirm('{{ __('Are you sure you want to remove this training login?') }}');">
+                                                    @csrf
+                                                    @method('delete')
+                                                    <button type="submit" class="text-sm text-red-600 hover:underline">{{ __('Delete') }}</button>
+                                                </form>
+                                            @endif
+                                        </div>
+                                    @endif
+                                </div>
+                            @empty
+                                <p class="text-center text-sm text-gray-500">{{ __('No training logins yet.') }}</p>
+                            @endforelse
+                        </div>
+
+                        <div class="hidden sm:block overflow-hidden rounded-xl ring-1 ring-gray-200">
                             <div class="overflow-x-auto">
                                 <table class="min-w-full divide-y divide-gray-200">
                                     <thead>
@@ -922,7 +1048,43 @@
                                 </div>
 
                                 @if ($financialOverview->isNotEmpty())
-                                    <div class="overflow-hidden rounded-xl ring-1 ring-gray-200">
+                                    <div class="sm:hidden space-y-3">
+                                        @foreach ($financialOverview as $charge)
+                                            <div class="rounded-xl ring-1 ring-gray-200 p-4">
+                                                <div class="flex items-center justify-between gap-2">
+                                                    <span class="text-sm font-semibold text-gray-900">{{ $charge['label'] }}</span>
+                                                    <x-badge :color="match ($charge['status']) {
+                                                        'paid' => 'green',
+                                                        'part_payment' => 'amber',
+                                                        default => 'red',
+                                                    }">{{ __(ucwords(str_replace('_', ' ', $charge['status']))) }}</x-badge>
+                                                </div>
+                                                <dl class="mt-2 grid grid-cols-3 gap-2 text-sm">
+                                                    <div><dt class="text-xs text-gray-500">{{ __('Price') }}</dt><dd class="text-gray-700">{{ number_format($charge['price'], 2) }}</dd></div>
+                                                    <div><dt class="text-xs text-gray-500">{{ __('Paid') }}</dt><dd class="text-gray-700">{{ number_format($charge['paid'], 2) }}</dd></div>
+                                                    <div><dt class="text-xs text-gray-500">{{ __('Balance') }}</dt><dd class="text-gray-700">{{ number_format($charge['balance'], 2) }}</dd></div>
+                                                </dl>
+                                                @if ($charge['balance'] > 0)
+                                                    <a href="{{ route('payments.record.create', ['student_id' => $student->id, 'charge_type' => $charge['type'], 'charge_id' => $charge['id']]) }}" class="mt-2 inline-block text-sm text-gold-600 hover:underline">
+                                                        {{ __('Balance Payment') }}
+                                                    </a>
+                                                @endif
+                                            </div>
+                                        @endforeach
+                                        <div class="rounded-xl bg-gold-50 p-4">
+                                            <div class="flex items-center justify-between gap-2">
+                                                <span class="text-sm font-bold text-gray-900">{{ __('TOTAL') }}</span>
+                                                <span class="text-sm font-bold text-gray-900">{{ $totalOutstanding > 0 ? __('Outstanding') : __('Paid') }}</span>
+                                            </div>
+                                            <dl class="mt-2 grid grid-cols-3 gap-2 text-sm">
+                                                <div><dt class="text-xs text-gray-500">{{ __('Price') }}</dt><dd class="font-bold text-gray-900">{{ number_format($totalCharges, 2) }}</dd></div>
+                                                <div><dt class="text-xs text-gray-500">{{ __('Paid') }}</dt><dd class="font-bold text-gray-900">{{ number_format($totalOverviewPaid, 2) }}</dd></div>
+                                                <div><dt class="text-xs text-gray-500">{{ __('Balance') }}</dt><dd class="font-bold text-gray-900">{{ number_format($totalOutstanding, 2) }}</dd></div>
+                                            </dl>
+                                        </div>
+                                    </div>
+
+                                    <div class="hidden sm:block overflow-hidden rounded-xl ring-1 ring-gray-200">
                                         <div class="overflow-x-auto">
                                             <table class="min-w-full divide-y divide-gray-200">
                                                 <thead>
@@ -995,7 +1157,49 @@
                                 <a href="{{ route('payments.record.create', ['student_id' => $student->id]) }}" class="text-sm text-gold-600 hover:underline">{{ __('Record a Payment') }}</a>
                             </div>
                             <form method="GET" action="{{ route('students.combined-receipt', $student) }}">
-                            <div class="overflow-hidden rounded-xl ring-1 ring-gray-200">
+                            <div class="sm:hidden space-y-3">
+                                @forelse ($student->payments as $payment)
+                                    <div class="rounded-xl ring-1 ring-gray-200 p-4">
+                                        <div class="flex items-start justify-between gap-2">
+                                            <div class="flex items-start gap-2">
+                                                @if ($paidPayments->count() >= 2 && $payment->status === 'paid')
+                                                    <input type="checkbox" name="payment_ids[]" value="{{ $payment->id }}" class="mt-1 rounded border-gray-300 text-gold-600 focus:ring-gold-500">
+                                                @endif
+                                                <div>
+                                                    <p class="text-sm font-semibold text-gray-900">{{ $payment->payment_date->format('l, M j, Y') }}</p>
+                                                    <a href="{{ route('payments.show', $payment) }}" class="text-xs font-mono text-gold-600 hover:underline">{{ $payment->receipt_number }}</a>
+                                                </div>
+                                            </div>
+                                            <x-badge :color="match ($payment->status) {
+                                                'paid' => 'green',
+                                                'pending' => 'amber',
+                                                'failed' => 'red',
+                                                'refunded' => 'blue',
+                                                default => 'gray',
+                                            }" class="capitalize">{{ $payment->status }}</x-badge>
+                                        </div>
+                                        <p class="mt-2 text-sm text-gray-600">{{ $payment->description() }}</p>
+                                        <p class="mt-1 text-sm font-semibold text-gray-800">₦{{ number_format($payment->amount, 2) }}</p>
+                                        <p class="mt-1 text-xs text-gray-500 capitalize">{{ str_replace('_', ' ', $payment->payment_method) }} &middot; {{ __('Recorded By') }}: {{ $payment->recordedBy?->name ?? '—' }}</p>
+                                        <div class="mt-2 flex items-center gap-3 border-t border-gray-100 pt-2">
+                                            <a href="{{ route('payments.receipt', $payment) }}" class="text-sm text-gold-600 hover:underline">{{ __('Receipt') }}</a>
+                                            @if (auth()->user()->isDirector())
+                                                <a href="{{ route('payments.edit', $payment) }}" class="text-sm text-gold-600 hover:underline">{{ __('Edit') }}</a>
+                                            @endif
+                                        </div>
+                                    </div>
+                                @empty
+                                    <p class="text-center text-sm text-gray-500">{{ __('No payments recorded yet.') }}</p>
+                                @endforelse
+                                @if ($paidPayments->isNotEmpty())
+                                    <div class="rounded-xl bg-gold-50 p-4 flex items-center justify-between">
+                                        <span class="text-sm font-bold text-gray-900">{{ __('Total paid') }}</span>
+                                        <span class="text-sm font-bold text-gray-900">{{ number_format($paidPayments->sum('amount'), 2) }}</span>
+                                    </div>
+                                @endif
+                            </div>
+
+                            <div class="hidden sm:block overflow-hidden rounded-xl ring-1 ring-gray-200">
                                 <div class="overflow-x-auto">
                                     <table class="min-w-full divide-y divide-gray-200">
                                         <thead>
@@ -1083,7 +1287,61 @@
 
                             <x-input-error class="mb-2" :messages="$errors->get('service_id')" />
 
-                            <div class="overflow-hidden rounded-xl ring-1 ring-gray-200">
+                            <div class="sm:hidden space-y-3">
+                                @forelse ($student->studentServices as $studentService)
+                                    <div class="rounded-xl ring-1 ring-gray-200 p-4">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <span class="text-sm font-semibold text-gray-900">{{ $studentService->service->name }}</span>
+                                            <x-badge :color="match ($studentService->status()) {
+                                                'paid' => 'green',
+                                                'part_payment' => 'amber',
+                                                default => 'red',
+                                            }">{{ __(ucwords(str_replace('_', ' ', $studentService->status()))) }}</x-badge>
+                                        </div>
+                                        @if (auth()->user()->isDirector())
+                                            <dl class="mt-2 grid grid-cols-3 gap-2 text-sm">
+                                                <div><dt class="text-xs text-gray-500">{{ __('Price') }}</dt><dd class="text-gray-700">{{ number_format($studentService->price, 2) }}</dd></div>
+                                                <div><dt class="text-xs text-gray-500">{{ __('Paid') }}</dt><dd class="text-gray-700">{{ number_format($studentService->amountPaid(), 2) }}</dd></div>
+                                                <div><dt class="text-xs text-gray-500">{{ __('Balance') }}</dt><dd class="text-gray-700">{{ number_format($studentService->balance(), 2) }}</dd></div>
+                                            </dl>
+                                        @endif
+                                        <div class="mt-2">
+                                            <p class="text-xs text-gray-500 mb-1">{{ __('Processing Status') }}</p>
+                                            <form method="post" action="{{ route('student-services.processing-status.update', $studentService) }}">
+                                                @csrf
+                                                @method('patch')
+                                                <x-select name="processing_status" class="text-sm" onchange="this.form.submit()">
+                                                    @foreach (\App\Models\StudentService::PROCESSING_STATUSES as $value)
+                                                        <option value="{{ $value }}" @selected($studentService->processing_status === $value)>{{ ucwords(str_replace('_', ' ', $value)) }}</option>
+                                                    @endforeach
+                                                </x-select>
+                                            </form>
+                                            @if ($studentService->processingProgressPercent() !== null)
+                                                <div class="mt-1 text-xs text-gray-500">
+                                                    {{ $studentService->processingProgressPercent() }}%
+                                                    @if ($studentService->expectedReadyAt())
+                                                        &middot; {{ __('Ready by :date', ['date' => $studentService->expectedReadyAt()->format('l, M j, Y')]) }}
+                                                    @endif
+                                                    @if ($studentService->isOverdueProcessing())
+                                                        <x-badge color="red" class="ms-1">{{ __('Overdue') }}</x-badge>
+                                                    @endif
+                                                </div>
+                                            @endif
+                                        </div>
+                                        @if (auth()->user()->isDirector() && $studentService->amountPaid() <= 0 && $studentService->processing_status === 'not_started')
+                                            <form method="post" action="{{ route('student-services.destroy', $studentService) }}" class="mt-2 border-t border-gray-100 pt-2" onsubmit="return confirm('{{ __('Remove this charge? This cannot be undone.') }}');">
+                                                @csrf
+                                                @method('delete')
+                                                <button type="submit" class="text-sm text-red-600 hover:underline">{{ __('Remove') }}</button>
+                                            </form>
+                                        @endif
+                                    </div>
+                                @empty
+                                    <p class="text-center text-sm text-gray-500">{{ __('No service charges yet.') }}</p>
+                                @endforelse
+                            </div>
+
+                            <div class="hidden sm:block overflow-hidden rounded-xl ring-1 ring-gray-200">
                                 <div class="overflow-x-auto">
                                     <table class="min-w-full divide-y divide-gray-200">
                                         <thead>
@@ -1180,7 +1438,28 @@
 
                     <div x-show="tab === 'certificates'">
                         <h3 class="text-sm font-bold uppercase tracking-wider text-gray-500 mb-2">{{ __('Certificates') }}</h3>
-                        <div class="overflow-hidden rounded-xl ring-1 ring-gray-200">
+                        <div class="sm:hidden space-y-3">
+                            @forelse ($student->certificates as $certificate)
+                                <div class="rounded-xl ring-1 ring-gray-200 p-4">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-sm font-mono font-semibold text-gray-900">{{ $certificate->certificate_number }}</span>
+                                        <x-badge color="amber">{{ __('Certified') }}</x-badge>
+                                    </div>
+                                    <p class="mt-1 text-sm text-gray-600">{{ $certificate->course->name }}</p>
+                                    <p class="mt-1 text-xs text-gray-500">{{ $certificate->issue_date->format('l, M j, Y') }}</p>
+                                    <a href="{{ route('certificates.show', $certificate) }}" class="mt-2 inline-block text-sm text-gold-600 hover:underline">{{ __('View / Print') }}</a>
+                                </div>
+                            @empty
+                                <div class="flex flex-col items-center gap-2 py-6">
+                                    <span class="flex h-12 w-12 items-center justify-center rounded-full bg-gray-50 text-gray-300">
+                                        <svg class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $noSymbolIconPath }}" /></svg>
+                                    </span>
+                                    <p class="text-sm text-gray-500">{{ __('No certificates issued yet.') }}</p>
+                                </div>
+                            @endforelse
+                        </div>
+
+                        <div class="hidden sm:block overflow-hidden rounded-xl ring-1 ring-gray-200">
                             <div class="overflow-x-auto">
                                 <table class="min-w-full divide-y divide-gray-200">
                                     <thead>
