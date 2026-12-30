@@ -129,7 +129,40 @@
                             </div>
                         </div>
 
-                        <div class="overflow-x-auto px-6 pb-6">
+                        <div class="sm:hidden space-y-3 px-6 pb-6">
+                            @foreach ($months as $month)
+                                @php $hasActivity = $month['income'] > 0 || $month['expenses'] > 0; @endphp
+                                <div class="rounded-xl ring-1 ring-gray-200 p-4 {{ $hasActivity ? 'bg-gold-50/60' : '' }}">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="inline-flex items-center gap-2 text-sm font-semibold text-gray-800">
+                                            <svg class="h-4 w-4 text-gold-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" /></svg>
+                                            {{ $month['label'] }}
+                                        </span>
+                                        <span class="text-sm font-bold {{ $month['balance'] < 0 ? 'text-red-600' : 'text-green-600' }}">
+                                            ₦{{ number_format($month['balance'], 2) }}
+                                        </span>
+                                    </div>
+                                    <div class="mt-2 flex items-center justify-between text-xs text-gray-500">
+                                        <span>{{ __('Income') }}: ₦{{ number_format($month['income'], 2) }}</span>
+                                        <span>{{ __('Expenses') }}: ₦{{ number_format($month['expenses'], 2) }}</span>
+                                    </div>
+                                </div>
+                            @endforeach
+                            <div class="rounded-xl bg-gold-100/70 ring-1 ring-gold-300 p-4">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-sm font-bold text-gray-900">{{ __('Year Total') }}</span>
+                                    <span class="text-sm font-bold {{ $totals['balance'] < 0 ? 'text-red-600' : 'text-green-600' }}">
+                                        ₦{{ number_format($totals['balance'], 2) }}
+                                    </span>
+                                </div>
+                                <div class="mt-2 flex items-center justify-between text-xs font-semibold text-gray-600">
+                                    <span>{{ __('Income') }}: ₦{{ number_format($totals['income'], 2) }}</span>
+                                    <span>{{ __('Expenses') }}: ₦{{ number_format($totals['expenses'], 2) }}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="hidden sm:block overflow-x-auto px-6 pb-6">
                             <table class="min-w-full divide-y divide-gray-100">
                                 <thead>
                                     <tr class="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
@@ -180,7 +213,53 @@
                                 <h3 class="text-lg font-bold text-gray-900">{{ __('Discounts') }} — {{ $year }}</h3>
                             </div>
 
-                            <div class="overflow-x-auto px-6 pb-6">
+                            <div class="sm:hidden space-y-3 px-6 pb-6">
+                                @foreach ($discounts as $enrollment)
+                                    @php
+                                        $initials = collect(explode(' ', $enrollment->student->name))->map(fn ($part) => mb_substr($part, 0, 1))->take(2)->implode('');
+                                        $discountPercent = $enrollment->originalFee() > 0 ? round($enrollment->discount_amount / $enrollment->originalFee() * 100, 2) : 0;
+                                        $experienceLabel = is_null($enrollment->student->has_driving_experience) ? null : ($enrollment->student->has_driving_experience ? __('Partial Experience') : __('Non-Experience'));
+                                        $transmissionLabel = $transmissionLabels[$enrollment->course->course_type] ?? null;
+                                    @endphp
+                                    <div class="rounded-xl ring-1 ring-gray-200 p-4">
+                                        <div class="flex items-center gap-2">
+                                            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-navy text-xs font-bold text-gold-400">{{ $initials }}</span>
+                                            <div class="min-w-0">
+                                                <a href="{{ route('students.show', $enrollment->student_id) }}" class="font-medium text-gold-600 hover:underline">{{ $enrollment->student->name }}</a>
+                                                <p class="text-xs text-gray-400">
+                                                    {{ __('Approved by :name', ['name' => $enrollment->discountApprovedBy?->name ?? '—']) }}
+                                                    &middot; {{ config("discounts.reasons.{$enrollment->discount_reason}", $enrollment->discount_reason) }}
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <p class="mt-2 text-sm text-gray-800">{{ $enrollment->course->name }}</p>
+                                        <p class="text-xs text-gray-400">
+                                            @if ($experienceLabel && $transmissionLabel)
+                                                {{ __(':experience (:transmission)', ['experience' => $experienceLabel, 'transmission' => $transmissionLabel]) }}
+                                            @elseif ($transmissionLabel)
+                                                {{ $transmissionLabel }}
+                                            @endif
+                                            &middot; {{ $enrollment->course->duration_weeks }} {{ __('Weeks') }}
+                                        </p>
+                                        <div class="mt-3 flex items-center justify-between text-xs">
+                                            <span class="text-gray-500">{{ __('Original Fee') }}: ₦{{ number_format($enrollment->originalFee(), 2) }}</span>
+                                            <span class="font-medium text-green-600">-₦{{ number_format($enrollment->discount_amount, 2) }}</span>
+                                            <span class="inline-flex items-center rounded-full bg-green-100 px-2 py-0.5 font-semibold text-green-700">{{ $discountPercent }}%</span>
+                                        </div>
+                                    </div>
+                                @endforeach
+                                <div class="rounded-xl bg-gold-100/70 ring-1 ring-gold-300 p-4">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-sm font-bold text-gray-900">{{ __('Total Discounts') }}</span>
+                                        <span class="text-sm font-bold text-green-600">₦{{ number_format($discounts->sum('discount_amount'), 2) }}</span>
+                                    </div>
+                                    <div class="mt-2 flex justify-end">
+                                        <span class="inline-flex items-center rounded-full bg-gold-200 px-2 py-0.5 text-xs font-bold text-gold-800">{{ $totalDiscountPercent }}%</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="hidden sm:block overflow-x-auto px-6 pb-6">
                                 <table class="min-w-full divide-y divide-gray-100">
                                     <thead>
                                         <tr class="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
