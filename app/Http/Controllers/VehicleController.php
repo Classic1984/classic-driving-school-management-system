@@ -7,19 +7,54 @@ use App\Http\Requests\UpdateVehicleRequest;
 use App\Models\ActivityLog;
 use App\Models\Vehicle;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class VehicleController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index(): View
+    public function index(Request $request): View
     {
-        $vehicles = Vehicle::latest()->paginate(10);
+        $search = trim((string) $request->string('search'));
 
-        return view('vehicles.index', compact('vehicles'));
+        $vehicles = Vehicle::query()
+            ->when($search !== '', fn ($query) => $query->where(function ($query) use ($search) {
+                $query->where('name', 'like', "%{$search}%")
+                    ->orWhere('plate_number', 'like', "%{$search}%");
+            }))
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        $totalVehicles = Vehicle::count();
+        $activeVehicles = Vehicle::where('status', 'active')->count();
+        $inactiveVehicles = Vehicle::where('status', 'inactive')->count();
+
+        return view('vehicles.index', compact('vehicles', 'search', 'totalVehicles', 'activeVehicles', 'inactiveVehicles'));
+    }
+
+    /**
+     * Download a CSV export of every registered vehicle.
+     */
+    public function export(): StreamedResponse
+    {
+        $vehicles = Vehicle::latest()->get();
+
+        return response()->streamDownload(function () use ($vehicles) {
+            $handle = fopen('php://output', 'w');
+
+            fputcsv($handle, ['Name', 'Plate Number', 'Status']);
+
+            foreach ($vehicles as $vehicle) {
+                fputcsv($handle, [$vehicle->name, $vehicle->plate_number, $vehicle->status]);
+            }
+
+            fclose($handle);
+        }, 'vehicles.csv', ['Content-Type' => 'text/csv']);
     }
 
     /**

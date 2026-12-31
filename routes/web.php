@@ -430,6 +430,7 @@ Route::middleware(['auth', 'not-instructor', 'not-student'])->group(function () 
     Route::resource('students', StudentController::class)->except(['destroy']);
     Route::resource('courses', CourseController::class)->only(['index', 'show']);
     Route::resource('instructors', InstructorController::class)->only(['index', 'show']);
+    Route::get('vehicles/export', [VehicleController::class, 'export'])->name('vehicles.export');
     Route::resource('vehicles', VehicleController::class)->only(['index', 'show']);
     Route::resource('attendances', AttendanceController::class)->only(['index', 'show']);
     Route::resource('theory-classes', TheoryClassController::class)->only(['index', 'show']);
