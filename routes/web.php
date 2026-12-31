@@ -249,6 +249,7 @@ Route::middleware(['auth', 'not-instructor', 'not-student'])->group(function () 
         Route::get('bank-reconciliation', [BankReconciliationController::class, 'index'])->name('bank-reconciliation.index');
         Route::post('bank-reconciliation', [BankReconciliationController::class, 'store'])->name('bank-reconciliation.store');
         Route::get('bank-reconciliation/{bankReconciliation}', [BankReconciliationController::class, 'show'])->name('bank-reconciliation.show');
+        Route::get('bank-reconciliation/{bankReconciliation}/report', [BankReconciliationController::class, 'downloadReport'])->name('bank-reconciliation.report');
         Route::post('bank-reconciliation/{bankReconciliation}/lines', [BankReconciliationController::class, 'storeLine'])->name('bank-reconciliation.lines.store');
         Route::post('bank-reconciliation/{bankReconciliation}/upload', [BankReconciliationController::class, 'uploadCsv'])->name('bank-reconciliation.upload');
         Route::post('bank-reconciliation/{bankReconciliation}/lines/{bankStatementLine}/match', [BankReconciliationController::class, 'matchLine'])->name('bank-reconciliation.lines.match');

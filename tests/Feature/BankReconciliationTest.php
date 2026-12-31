@@ -165,6 +165,18 @@ class BankReconciliationTest extends TestCase
         ])->assertNotFound();
     }
 
+    public function test_a_director_can_download_a_reconciliation_report(): void
+    {
+        $director = User::factory()->director()->create();
+        $reconciliation = BankReconciliation::create(['period_start' => '2026-11-01', 'period_end' => '2026-11-30', 'status' => 'in_progress', 'created_by' => $director->id]);
+        $reconciliation->lines()->create(['line_date' => '2026-11-10', 'description' => 'Bank deposit', 'amount' => 50000]);
+
+        $response = $this->actingAs($director)->get(route('bank-reconciliation.report', $reconciliation));
+
+        $response->assertOk();
+        $response->assertHeader('Content-Type', 'application/pdf');
+    }
+
     public function test_a_secretary_cannot_access_bank_reconciliation(): void
     {
         $secretary = User::factory()->secretary()->create();

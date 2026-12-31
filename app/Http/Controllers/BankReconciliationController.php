@@ -6,8 +6,10 @@ use App\Models\ActivityLog;
 use App\Models\BankReconciliation;
 use App\Models\BankStatementLine;
 use App\Services\GeneralLedgerService;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
@@ -61,6 +63,27 @@ class BankReconciliationController extends Controller
             'bankReconciliation' => $bankReconciliation,
             'unmatchedMovements' => $unmatchedMovements,
         ]);
+    }
+
+    /**
+     * A printable PDF summary of one reconciliation: its period, balances,
+     * every bank statement line and its match status, and whatever the
+     * books still show as unmatched for the period.
+     */
+    public function downloadReport(BankReconciliation $bankReconciliation): Response
+    {
+        $bankReconciliation->load('lines', 'createdBy', 'completedBy');
+
+        $cashMovements = GeneralLedgerService::cashMovements($bankReconciliation->period_start, $bankReconciliation->period_end);
+        $claimed = $bankReconciliation->lines->where('status', 'matched')->map(fn (BankStatementLine $line) => $line->matched_type.':'.$line->matched_id);
+        $unmatchedMovements = $cashMovements->reject(fn (array $movement) => $claimed->contains($movement['source_type'].':'.$movement['source_id']));
+
+        $pdf = Pdf::loadView('bank-reconciliation.pdf', [
+            'bankReconciliation' => $bankReconciliation,
+            'unmatchedMovements' => $unmatchedMovements,
+        ]);
+
+        return $pdf->download("bank-reconciliation-{$bankReconciliation->period_start->format('Y-m-d')}.pdf");
     }
 
     /**
