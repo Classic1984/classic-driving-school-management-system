@@ -29,9 +29,7 @@
 
                 // Shared light-tile palette for every white card on this
                 // page that carries a semantic 'color' key - the hero
-                // cards, the At a Glance group panels, and the dark-navy
-                // status panels further down (Today's Attendance,
-                // Outstanding Payments, Service Processing) all read from
+                // cards and the At a Glance group panels all read from
                 // this, so a given color key (e.g. 'purple') always means
                 // the same tile bg/ring/chip/text/edge combination.
                 $tileColorClasses = [
@@ -423,11 +421,13 @@
                                 ['label' => 'Vehicle(s) In Use Today', 'value' => number_format($todaysOperations['vehicles_in_use']), 'href' => route('vehicles.index'), 'color' => 'gray', 'icon' => 'M8.25 18.75a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 0 1-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 0 0-3.213-9.193 2.056 2.056 0 0 0-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 0 0-10.026 0 1.106 1.106 0 0 0-.987 1.106v7.635m12-6.677v6.677m0 0h-12'],
                                 ['label' => 'Active Instructors', 'value' => number_format($stats['instructors']), 'href' => route('instructors.index'), 'color' => 'gray', 'icon' => 'M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 22.5c-2.676 0-5.216-.584-7.499-1.632Z'],
                                 ['label' => 'Completed Training', 'value' => number_format($kpis['completed_training']), 'modal' => 'completed_training-modal', 'color' => 'green', 'icon' => 'M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z'],
-                                // "Absent Today" reads straight off the live Today's
-                                // Attendance roster (same modal), not the finalized
-                                // Attendance rows the week/month/year figures use - see
-                                // FinalizeDailyAttendance for why those two sources
-                                // differ during the day.
+                                // "Present Today" and "Absent Today" read straight off
+                                // the live Today's Attendance roster (same modals the
+                                // standalone Today's Attendance panel used to open),
+                                // not the finalized Attendance rows the week/month/year
+                                // figures use - see FinalizeDailyAttendance for why
+                                // those two sources differ during the day.
+                                ['label' => 'Present Today', 'value' => number_format($presentToday->count()), 'modal' => 'present-today-modal', 'color' => 'green', 'icon' => 'M18 18.72a9.094 9.094 0 0 0 3.741-.479 3 3 0 0 0-4.682-2.72m.94 3.198.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0 1 12 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 0 1 6 18.719m12 0a5.971 5.971 0 0 0-.941-3.197m0 0A5.995 5.995 0 0 0 12 12.75a5.995 5.995 0 0 0-5.058 2.772m0 0a3 3 0 0 0-4.681 2.72 8.986 8.986 0 0 0 3.74.477m.94-3.197a5.971 5.971 0 0 0-.94 3.197M15 6.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm6 3a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Zm-13.5 0a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Z'],
                                 ['label' => 'Absent Today', 'value' => number_format($absentToday->count()), 'modal' => 'absent-today-modal', 'color' => 'red', 'icon' => 'M9.75 9.75l4.5 4.5m0-4.5-4.5 4.5M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z'],
                                 ['label' => 'Absent This Week', 'value' => number_format($absenceStats['week']), 'href' => route('absence-report.index', ['period' => 'week']), 'color' => 'amber', 'icon' => 'M9.75 9.75l4.5 4.5m0-4.5-4.5 4.5M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z'],
                                 ['label' => 'Absent This Month', 'value' => number_format($absenceStats['month']), 'href' => route('absence-report.index', ['period' => 'month']), 'color' => 'orange', 'icon' => 'M9.75 9.75l4.5 4.5m0-4.5-4.5 4.5M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z'],
@@ -465,7 +465,7 @@
                                 // figure and the same link) - no need to
                                 // restate it here too.
                                 ['label' => 'Certificates Due', 'value' => number_format($kpis['certificates_due']), 'modal' => 'certificates_due-modal', 'color' => 'amber', 'icon' => 'M15 9h3.75M15 12h3.75M15 15h3.75M4.5 19.5h15a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25v10.5A2.25 2.25 0 0 0 4.5 19.5Zm6.75-10.5a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Zm-4.5 4.5a4.5 4.5 0 0 1 4.5 0'],
-                                ['label' => "Learner's Permit Pending", 'value' => number_format(max(0, $learnersPermitStats['charged'] - $learnersPermitStats['completed'])), 'href' => '#learners-permit-requests', 'color' => 'amber', 'icon' => 'M15 9h3.75M15 12h3.75M15 15h3.75M4.5 19.5h15a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25v10.5A2.25 2.25 0 0 0 4.5 19.5Zm6.75-10.5a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Zm-4.5 4.5a4.5 4.5 0 0 1 4.5 0'],
+                                ['label' => "Learner's Permit Pending", 'value' => number_format(max(0, $learnersPermitStats['charged'] - $learnersPermitStats['completed'])), 'href' => route('learners-permit.applicants'), 'color' => 'amber', 'icon' => 'M15 9h3.75M15 12h3.75M15 15h3.75M4.5 19.5h15a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25v10.5A2.25 2.25 0 0 0 4.5 19.5Zm6.75-10.5a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Zm-4.5 4.5a4.5 4.5 0 0 1 4.5 0'],
                                 ['label' => "Driver's License Pending", 'value' => number_format(max(0, $driversLicenseStats['charged'] - $driversLicenseStats['completed'])), 'href' => '#drivers-license-requests', 'color' => 'amber', 'icon' => 'M8.25 18.75a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 0 1-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 0 0-3.213-9.193 2.056 2.056 0 0 0-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 0 0-10.026 0 1.106 1.106 0 0 0-.987 1.106v7.635m12-6.677v6.677m0 0h-12'],
                             ],
                         ],
@@ -917,57 +917,6 @@
                 </div>
             </div>
 
-            @php
-                $usersIconPath = 'M18 18.72a9.094 9.094 0 0 0 3.741-.479 3 3 0 0 0-4.682-2.72m.94 3.198.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0 1 12 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 0 1 6 18.719m12 0a5.971 5.971 0 0 0-.941-3.197m0 0A5.995 5.995 0 0 0 12 12.75a5.995 5.995 0 0 0-5.058 2.772m0 0a3 3 0 0 0-4.681 2.72 8.986 8.986 0 0 0 3.74.477m.94-3.197a5.971 5.971 0 0 0-.94 3.197M15 6.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm6 3a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Zm-13.5 0a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Z';
-            @endphp
-
-            <div class="bg-white shadow-sm ring-1 ring-gray-200 rounded-xl p-6 sm:p-8 mt-6">
-                <div class="flex flex-wrap items-start justify-between gap-4">
-                    <div class="flex items-center gap-3 border-l-2 border-gold-500 pl-4">
-                        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gold-500 text-black">
-                            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $usersIconPath }}" /></svg>
-                        </span>
-                        <div>
-                            <h3 class="text-2xl font-bold text-navy-900">{{ __("Today's Attendance") }}</h3>
-                            <p class="text-sm font-medium text-gray-500">{{ __('See how many students are present and absent today.') }}</p>
-                        </div>
-                    </div>
-                    <span class="inline-flex items-center gap-2 rounded-full bg-gold-50 ring-1 ring-gold-200 px-4 py-2 text-sm font-semibold text-navy-900">
-                        <svg class="h-4 w-4 text-gold-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" /></svg>
-                        {{ now()->format('l, M j, Y') }}
-                    </span>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6">
-                    @php $presentColor = $tileColor('emerald'); $absentColor = $tileColor('red'); @endphp
-                    <button type="button" x-data x-on:click="$dispatch('open-modal', 'present-today-modal')" class="flex flex-col text-left {{ $presentColor['bg'] }} border-l-4 {{ $presentColor['edge'] }} rounded-lg p-4 ring-1 {{ $presentColor['ring'] }} transition hover:shadow-md">
-                        <div class="flex items-center gap-2.5">
-                            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg {{ $presentColor['chip'] }}">
-                                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $usersIconPath }}" /></svg>
-                            </span>
-                            <p class="text-xs font-semibold uppercase tracking-wider text-gray-600">{{ __('Present') }}</p>
-                        </div>
-
-                        <p class="text-2xl font-bold mt-3 whitespace-nowrap {{ $presentColor['text'] }}">{{ $presentToday->count() }}</p>
-
-                        <p class="mt-1 text-xs font-medium text-gray-500">{{ __('Click to view names') }}</p>
-                    </button>
-
-                    <button type="button" x-data x-on:click="$dispatch('open-modal', 'absent-today-modal')" class="flex flex-col text-left {{ $absentColor['bg'] }} border-l-4 {{ $absentColor['edge'] }} rounded-lg p-4 ring-1 {{ $absentColor['ring'] }} transition hover:shadow-md">
-                        <div class="flex items-center gap-2.5">
-                            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg {{ $absentColor['chip'] }}">
-                                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $usersIconPath }}" /></svg>
-                            </span>
-                            <p class="text-xs font-semibold uppercase tracking-wider text-gray-600">{{ __('Absent') }}</p>
-                        </div>
-
-                        <p class="text-2xl font-bold mt-3 whitespace-nowrap {{ $absentColor['text'] }}">{{ $absentToday->count() }}</p>
-
-                        <p class="mt-1 text-xs font-medium text-gray-500">{{ __('Click to view names') }}</p>
-                    </button>
-                </div>
-            </div>
-
             <x-modal name="present-today-modal">
                 <div class="p-6">
                     <h3 class="text-lg font-bold text-gray-800 mb-4">🟢 {{ __('Students Present Today') }}</h3>
@@ -1019,141 +968,41 @@
                 </div>
             </x-modal>
 
-            @php
-                // The "Upcoming" card below is a per-student balance/due-date
-                // list - Director-only, same as every other individual
-                // student balance on this page. "Locked" stays visible to a
-                // secretary (they need to know who to redirect to the
-                // Director), just without the ₦ figure in its modal.
-                $showUpcomingPaymentsCard = auth()->user()->isDirector() && $upcomingPayments->isNotEmpty();
-            @endphp
-            @if ($showUpcomingPaymentsCard || $lockedEnrollments->isNotEmpty())
-                @php
-                    $walletIconPath = 'M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-9-10.5h16.5a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H3.75a1.5 1.5 0 0 1-1.5-1.5v-9a1.5 1.5 0 0 1 1.5-1.5Z';
-                    $arrowRightIconPath = 'M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3';
-                @endphp
-                <div id="outstanding-payments" class="relative overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-gray-200 p-6 sm:p-8 mt-6">
-                    <svg class="pointer-events-none absolute -right-8 -top-8 h-48 w-48 text-gold-100" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="0.75"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $walletIconPath }}" /></svg>
-
-                    <div class="relative flex items-center gap-4">
-                        <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gold-100 text-gold-700 ring-1 ring-gold-200">
-                            <svg class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $walletIconPath }}" /></svg>
-                        </span>
-                        <div>
-                            <h3 class="text-xl font-bold text-navy-900">{{ __('Outstanding Payments') }}</h3>
-                            <p class="text-sm text-gray-500">{{ __('Students with upcoming payments due.') }}</p>
+            {{-- Not Director-gated, matching the Locked Balance tile
+            itself - everyone who can see the tile can open this. --}}
+            <x-modal name="locked-balance-modal">
+                <div class="p-6">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">🔒 {{ __('Locked Balance') }}</h3>
+                    @if ($lockedForBalanceEnrollments->isEmpty())
+                        <p class="text-sm text-gray-500">{{ __('No students locked out for balance.') }}</p>
+                    @else
+                        <div class="max-h-96 overflow-y-auto divide-y divide-gray-100">
+                            @include('partials.dashboard.locked-enrollments-list', ['enrollments' => $lockedForBalanceEnrollments])
                         </div>
-                    </div>
-
-                    <div class="relative grid grid-cols-1 {{ $showUpcomingPaymentsCard && $lockedEnrollments->isNotEmpty() ? 'sm:grid-cols-2' : '' }} gap-4 mt-6">
-                        @if ($showUpcomingPaymentsCard)
-                            <div class="relative overflow-hidden rounded-2xl bg-gold-50 border-l-4 border-gold-500 ring-1 ring-gold-100 p-6">
-                                <svg class="pointer-events-none absolute -right-6 -bottom-6 h-32 w-32 text-gold-200/60" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="0.75"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $walletIconPath }}" /></svg>
-                                <div class="relative">
-                                    <p class="text-xs font-bold uppercase tracking-widest text-gold-700">{{ __('Upcoming') }}</p>
-                                    <p class="mt-2 text-4xl font-extrabold text-gold-700">{{ $upcomingPayments->count() }}</p>
-                                    <p class="mt-1 text-sm text-gray-600">{{ trans_choice('{1} student with payment due soon|[2,*] :count students with payment due soon', $upcomingPayments->count(), ['count' => $upcomingPayments->count()]) }}</p>
-                                    <button type="button" x-data x-on:click="$dispatch('open-modal', 'upcoming-payments-modal')" class="mt-4 inline-flex items-center gap-1.5 rounded-full bg-white ring-1 ring-gold-300 px-4 py-2 text-sm font-semibold text-gold-800 hover:bg-gold-100 transition">
-                                        {{ __('Click to view names') }}
-                                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $arrowRightIconPath }}" /></svg>
-                                    </button>
-                                </div>
-                            </div>
-                        @endif
-
-                        @if ($lockedEnrollments->isNotEmpty())
-                            <div id="locked-students" class="relative overflow-hidden rounded-2xl bg-red-50 border-l-4 border-red-500 ring-1 ring-red-100 p-6">
-                                <svg class="pointer-events-none absolute -right-6 -bottom-6 h-32 w-32 text-red-200/60" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="0.75"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z" /></svg>
-                                <div class="relative">
-                                    <p class="text-xs font-bold uppercase tracking-widest text-red-700">{{ __('Locked') }}</p>
-                                    <p class="mt-2 text-4xl font-extrabold text-red-700">{{ $lockedEnrollments->count() }}</p>
-                                    <p class="mt-1 text-sm text-gray-600">{{ trans_choice('{1} student currently locked out|[2,*] :count students currently locked out', $lockedEnrollments->count(), ['count' => $lockedEnrollments->count()]) }}</p>
-                                    <button type="button" x-data x-on:click="$dispatch('open-modal', 'locked-students-modal')" class="mt-4 inline-flex items-center gap-1.5 rounded-full bg-white ring-1 ring-red-300 px-4 py-2 text-sm font-semibold text-red-800 hover:bg-red-100 transition">
-                                        {{ __('Click to view names') }}
-                                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $arrowRightIconPath }}" /></svg>
-                                    </button>
-                                </div>
-                            </div>
-                        @endif
+                    @endif
+                    <div class="mt-4 text-right">
+                        <x-secondary-button x-on:click="$dispatch('close-modal', 'locked-balance-modal')">{{ __('Close') }}</x-secondary-button>
                     </div>
                 </div>
+            </x-modal>
 
-                @if ($showUpcomingPaymentsCard)
-                    <x-modal name="upcoming-payments-modal">
-                        <div class="p-6">
-                            <h3 class="text-lg font-bold text-gray-800 mb-4">🟠 {{ __('Upcoming Payments') }}</h3>
-                            <div class="max-h-96 overflow-y-auto divide-y divide-gray-100">
-                                @foreach ($upcomingPayments as $enrollment)
-                                    <div class="py-2.5 flex items-center justify-between gap-4 text-sm">
-                                        <div>
-                                            <a href="{{ route('students.show', $enrollment->student_id) }}" class="text-gold-600 hover:underline font-medium">{{ $enrollment->student->name }}</a>
-                                            <span class="text-gray-500"> — {{ $enrollment->course->name }}</span>
-                                        </div>
-                                        <span class="text-xs text-gray-500 whitespace-nowrap">₦{{ number_format($enrollment->balance(), 2) }} · {{ optional($enrollment->due_date)->format('l, M j, Y') ?? '—' }}</span>
-                                    </div>
-                                @endforeach
-                            </div>
-                            <div class="mt-4 text-right">
-                                <x-secondary-button x-on:click="$dispatch('close-modal', 'upcoming-payments-modal')">{{ __('Close') }}</x-secondary-button>
-                            </div>
+            {{-- Not Director-gated, matching the Training Expired tile
+            itself - everyone who can see the tile can open this. --}}
+            <x-modal name="training-expired-modal">
+                <div class="p-6">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">⏰ {{ __('Training Expired') }}</h3>
+                    @if ($trainingExpiredEnrollments->isEmpty())
+                        <p class="text-sm text-gray-500">{{ __('No students past the training period.') }}</p>
+                    @else
+                        <div class="max-h-96 overflow-y-auto divide-y divide-gray-100">
+                            @include('partials.dashboard.locked-enrollments-list', ['enrollments' => $trainingExpiredEnrollments])
                         </div>
-                    </x-modal>
-                @endif
-
-                @if ($lockedEnrollments->isNotEmpty())
-                    {{-- Combined view for the "at a glance" locked-count card
-                    above, which deliberately totals every lock reason - the
-                    hero tiles each get their own modal below, scoped to just
-                    the reason they're about. --}}
-                    <x-modal name="locked-students-modal">
-                        <div class="p-6">
-                            <h3 class="text-lg font-bold text-gray-800 mb-4">🔒 {{ __('Locked Students') }}</h3>
-                            <div class="max-h-96 overflow-y-auto divide-y divide-gray-100">
-                                @include('partials.dashboard.locked-enrollments-list', ['enrollments' => $lockedEnrollments])
-                            </div>
-                            <div class="mt-4 text-right">
-                                <x-secondary-button x-on:click="$dispatch('close-modal', 'locked-students-modal')">{{ __('Close') }}</x-secondary-button>
-                            </div>
-                        </div>
-                    </x-modal>
-                @endif
-
-                {{-- Not Director-gated, matching the Locked Balance tile
-                itself - everyone who can see the tile can open this. --}}
-                <x-modal name="locked-balance-modal">
-                    <div class="p-6">
-                        <h3 class="text-lg font-bold text-gray-800 mb-4">🔒 {{ __('Locked Balance') }}</h3>
-                        @if ($lockedForBalanceEnrollments->isEmpty())
-                            <p class="text-sm text-gray-500">{{ __('No students locked out for balance.') }}</p>
-                        @else
-                            <div class="max-h-96 overflow-y-auto divide-y divide-gray-100">
-                                @include('partials.dashboard.locked-enrollments-list', ['enrollments' => $lockedForBalanceEnrollments])
-                            </div>
-                        @endif
-                        <div class="mt-4 text-right">
-                            <x-secondary-button x-on:click="$dispatch('close-modal', 'locked-balance-modal')">{{ __('Close') }}</x-secondary-button>
-                        </div>
+                    @endif
+                    <div class="mt-4 text-right">
+                        <x-secondary-button x-on:click="$dispatch('close-modal', 'training-expired-modal')">{{ __('Close') }}</x-secondary-button>
                     </div>
-                </x-modal>
-
-                {{-- Not Director-gated, matching the Training Expired tile
-                itself - everyone who can see the tile can open this. --}}
-                <x-modal name="training-expired-modal">
-                    <div class="p-6">
-                        <h3 class="text-lg font-bold text-gray-800 mb-4">⏰ {{ __('Training Expired') }}</h3>
-                        @if ($trainingExpiredEnrollments->isEmpty())
-                            <p class="text-sm text-gray-500">{{ __('No students past the training period.') }}</p>
-                        @else
-                            <div class="max-h-96 overflow-y-auto divide-y divide-gray-100">
-                                @include('partials.dashboard.locked-enrollments-list', ['enrollments' => $trainingExpiredEnrollments])
-                            </div>
-                        @endif
-                        <div class="mt-4 text-right">
-                            <x-secondary-button x-on:click="$dispatch('close-modal', 'training-expired-modal')">{{ __('Close') }}</x-secondary-button>
-                        </div>
-                    </div>
-                </x-modal>
-            @endif
+                </div>
+            </x-modal>
 
             <x-modal name="todays-payments-modal">
                 <div class="p-6">
@@ -1432,241 +1281,11 @@
                 $calendarIconPath = 'M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5';
             @endphp
 
-            @if ($serviceProcessing->isNotEmpty())
-                @php
-                    $serviceProcessingNames = $serviceProcessing->pluck('service.name')->unique()->values();
-
-                    $pendingPaymentServices = $serviceProcessing->filter(fn (\App\Models\StudentService $studentService) => $studentService->balance() > 0)->values();
-                    $overdueServices = $serviceProcessing->filter(fn (\App\Models\StudentService $studentService) => $studentService->isOverdueProcessing())->values();
-                    // Not yet overdue, but due within the next 3 days - a
-                    // heads-up before a service tips over into Overdue.
-                    $needsAttentionServices = $serviceProcessing->filter(function (\App\Models\StudentService $studentService) {
-                        $expectedReadyAt = $studentService->expectedReadyAt();
-
-                        return $expectedReadyAt !== null && ! $studentService->isOverdueProcessing() && now()->diffInDays($expectedReadyAt, false) <= 3;
-                    })->values();
-
-                    $pendingPaymentCount = $pendingPaymentServices->count();
-                    $overdueCount = $overdueServices->count();
-                    $needsAttentionCount = $needsAttentionServices->count();
-
-                    $serviceStatCards = [
-                        ['key' => 'total-services', 'label' => 'Total Services', 'value' => $serviceProcessing->count(), 'description' => 'All services in progress', 'color' => 'amber', 'icon' => 'M9 4.5h6M9 4.5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 4.5M9 4.5H6.75A2.25 2.25 0 0 0 4.5 6.75v12A2.25 2.25 0 0 0 6.75 21h10.5a2.25 2.25 0 0 0 2.25-2.25v-12A2.25 2.25 0 0 0 17.25 4.5H15M9 12.75l2.25 2.25L15 10.5'],
-                        ['key' => 'in-progress', 'label' => 'In Progress', 'value' => $serviceProcessing->count(), 'description' => 'Currently being processed', 'color' => 'green', 'icon' => 'M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z'],
-                        ['key' => 'pending-payment', 'label' => 'Pending Payment', 'value' => $pendingPaymentCount, 'description' => 'Awaiting payments', 'color' => 'indigo', 'icon' => 'M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-9-10.5h16.5a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H3.75a1.5 1.5 0 0 1-1.5-1.5v-9a1.5 1.5 0 0 1 1.5-1.5Z'],
-                        ['key' => 'overdue', 'label' => 'Overdue', 'value' => $overdueCount, 'description' => 'Overdue services', 'color' => 'orange', 'icon' => 'M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z'],
-                        ['key' => 'needs-attention', 'label' => 'Needs Attention', 'value' => $needsAttentionCount, 'description' => 'Due within 3 days', 'color' => 'red', 'icon' => 'M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z'],
-                    ];
-                    $serviceModalGroups = [
-                        'total-services' => ['title' => 'Total Services', 'items' => $serviceProcessing],
-                        'in-progress' => ['title' => 'In Progress', 'items' => $serviceProcessing],
-                        'pending-payment' => ['title' => 'Pending Payment', 'items' => $pendingPaymentServices],
-                        'overdue' => ['title' => 'Overdue Services', 'items' => $overdueServices],
-                        'needs-attention' => ['title' => 'Needs Attention', 'items' => $needsAttentionServices],
-                    ];
-                @endphp
-
-                <div class="bg-white shadow-sm ring-1 ring-gray-200 rounded-xl p-6 sm:p-8 mt-6">
-                    <div class="flex items-center gap-3 border-l-2 border-gold-500 pl-4">
-                        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gold-500 text-black">
-                            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 4.5h6M9 4.5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 4.5M9 4.5H6.75A2.25 2.25 0 0 0 4.5 6.75v12A2.25 2.25 0 0 0 6.75 21h10.5a2.25 2.25 0 0 0 2.25-2.25v-12A2.25 2.25 0 0 0 17.25 4.5H15M9 12.75l2.25 2.25L15 10.5" /></svg>
-                        </span>
-                        <div>
-                            <h3 class="text-2xl font-bold text-navy-900">{{ __('Service Processing') }}</h3>
-                            <p class="text-sm font-medium text-gray-500">{{ __('Track and manage all ongoing services') }}</p>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-2 lg:grid-cols-5 gap-4 mt-6">
-                        @foreach ($serviceStatCards as $card)
-                            @php $accent = $tileColor($card['color']); @endphp
-                            <button
-                                type="button"
-                                x-data
-                                x-on:click="$dispatch('open-modal', '{{ $card['key'] }}-modal')"
-                                class="flex flex-col text-left {{ $accent['bg'] }} border-l-4 {{ $accent['edge'] }} rounded-lg p-4 ring-1 {{ $accent['ring'] }} transition hover:shadow-md"
-                            >
-                                <div class="flex items-center gap-2.5">
-                                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg {{ $accent['chip'] }}">
-                                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $card['icon'] }}" /></svg>
-                                    </span>
-                                    <p class="text-xs font-semibold uppercase tracking-wider text-gray-600">{{ __($card['label']) }}</p>
-                                </div>
-
-                                <p class="text-2xl font-bold mt-3 whitespace-nowrap {{ $accent['text'] }}">{{ $card['value'] }}</p>
-
-                                <p class="mt-1 text-xs font-medium text-gray-500">{{ __($card['description']) }}</p>
-                            </button>
-                        @endforeach
-                    </div>
-                </div>
-
-                @foreach ($serviceModalGroups as $modalKey => $group)
-                    <x-modal name="{{ $modalKey }}-modal">
-                        <div class="p-6">
-                            <h3 class="text-lg font-bold text-gray-800 mb-4">{{ __($group['title']) }}</h3>
-                            @if ($group['items']->isEmpty())
-                                <p class="text-sm text-gray-500">{{ __('No services in this group right now.') }}</p>
-                            @else
-                                <div class="max-h-96 overflow-y-auto divide-y divide-gray-100">
-                                    @foreach ($group['items'] as $studentService)
-                                        <div class="py-2.5 flex items-center justify-between gap-4 text-sm">
-                                            <div class="min-w-0">
-                                                <a href="{{ route('students.show', $studentService->student_id) }}" class="text-gold-600 hover:underline font-medium">{{ $studentService->student->name }}</a>
-                                                <span class="text-gray-500"> — {{ $studentService->service->name }}</span>
-                                            </div>
-                                            <div class="flex items-center gap-2 whitespace-nowrap">
-                                                @if ($studentService->balance() > 0 && auth()->user()->isDirector())
-                                                    <span class="text-xs font-semibold text-gray-700">₦{{ number_format($studentService->balance(), 2) }}</span>
-                                                @endif
-                                                @if ($studentService->isOverdueProcessing())
-                                                    <span class="inline-flex items-center gap-1.5 rounded-full bg-red-100 text-red-700 px-2.5 py-1 text-xs font-semibold">
-                                                        <span class="h-1.5 w-1.5 rounded-full bg-red-500"></span>
-                                                        {{ __('Overdue') }}
-                                                    </span>
-                                                @endif
-                                            </div>
-                                        </div>
-                                    @endforeach
-                                </div>
-                            @endif
-                            <div class="mt-4 text-right">
-                                <x-secondary-button x-on:click="$dispatch('close-modal', '{{ $modalKey }}-modal')">{{ __('Close') }}</x-secondary-button>
-                            </div>
-                        </div>
-                    </x-modal>
-                @endforeach
-
-                <div class="bg-white shadow-sm ring-1 ring-gray-200 rounded-xl p-8 mt-6" x-data="{ activeFilter: 'all', overdueOnly: false }">
-                    <div class="flex items-center gap-3 mb-4">
-                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gold-50 text-gold-500">
-                            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 12h16.5m-16.5 3.75h16.5M3.75 8.25h16.5M5.25 19.5h13.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H5.25A1.5 1.5 0 0 0 3.75 6v12a1.5 1.5 0 0 0 1.5 1.5Z" /></svg>
-                        </span>
-                        <h4 class="text-lg font-bold text-gray-900">{{ __('Service List') }}</h4>
-                        <span class="text-sm text-gray-500">{{ trans_choice('{1} :count service in progress|[2,*] :count services in progress', $serviceProcessing->count(), ['count' => $serviceProcessing->count()]) }}</span>
-                    </div>
-
-                    <div class="flex flex-wrap items-center gap-2 mb-5">
-                        <button
-                            type="button"
-                            @click="activeFilter = 'all'"
-                            :class="activeFilter === 'all' ? 'bg-gold-100 text-gold-800 ring-gold-300' : 'bg-gray-50 text-gray-600 ring-gray-200 hover:bg-gray-100'"
-                            class="inline-flex items-center gap-2 rounded-full ring-1 px-4 py-2 text-sm font-semibold transition"
-                        >
-                            {{ __('All Services') }}
-                            <span class="inline-flex items-center justify-center h-5 min-w-[1.25rem] px-1 rounded-full bg-navy text-gold-400 text-xs">{{ $serviceProcessing->count() }}</span>
-                        </button>
-                        @foreach ($serviceProcessingNames as $serviceName)
-                            <button
-                                type="button"
-                                @click="activeFilter = @js($serviceName)"
-                                :class="activeFilter === @js($serviceName) ? 'bg-gold-100 text-gold-800 ring-gold-300' : 'bg-gray-50 text-gray-600 ring-gray-200 hover:bg-gray-100'"
-                                class="inline-flex items-center gap-2 rounded-full ring-1 px-4 py-2 text-sm font-semibold transition"
-                            >
-                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 9h3.75M15 12h3.75M15 15h3.75M4.5 19.5h15a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25v10.5A2.25 2.25 0 0 0 4.5 19.5Zm6.75-10.5a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Zm-4.5 4.5a4.5 4.5 0 0 1 4.5 0" /></svg>
-                                {{ $serviceName }}
-                            </button>
-                        @endforeach
-                        <button
-                            type="button"
-                            @click="overdueOnly = !overdueOnly"
-                            :class="overdueOnly ? 'bg-gold-100 text-gold-800 ring-gold-300' : 'bg-gray-50 text-gray-600 ring-gray-200 hover:bg-gray-100'"
-                            class="inline-flex items-center gap-2 rounded-full ring-1 px-4 py-2 text-sm font-semibold transition"
-                        >
-                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 0 1-.659 1.591l-5.432 5.432a2.25 2.25 0 0 0-.659 1.591v2.927a2.25 2.25 0 0 1-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 0 0-.659-1.591L3.659 7.409A2.25 2.25 0 0 1 3 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0 1 12 3Z" /></svg>
-                            {{ __('Overdue Only') }}
-                        </button>
-                    </div>
-
-                    <div class="space-y-3">
-                        @foreach ($serviceProcessing as $studentService)
-                            @php
-                                $percent = $studentService->processingProgressPercent() ?? 0;
-                                $overdue = $studentService->isOverdueProcessing();
-                                $edge = $overdue ? 'border-red-500' : 'border-gold-400';
-                                $bar = $overdue ? 'from-red-500 to-red-600' : 'from-gold-400 to-gold-500';
-                                $cardBg = $overdue ? 'bg-red-50' : 'bg-gold-50/60';
-                                $cardRing = $overdue ? 'ring-red-100' : 'ring-gold-200';
-                                $initials = collect(explode(' ', $studentService->student->name))->map(fn ($part) => mb_substr($part, 0, 1))->take(2)->implode('');
-                            @endphp
-                            <a
-                                href="{{ route('students.show', $studentService->student_id) }}"
-                                x-show="(activeFilter === 'all' || activeFilter === @js($studentService->service->name)) && (!overdueOnly || {{ $overdue ? 'true' : 'false' }})"
-                                class="group flex flex-wrap items-center gap-4 rounded-xl {{ $cardBg }} ring-1 {{ $cardRing }} border-l-4 {{ $edge }} p-4 transition hover:shadow-md"
-                            >
-                                <div class="flex items-center gap-3 min-w-[14rem] flex-1">
-                                    <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gold-100 text-sm font-bold text-gold-800">
-                                        {{ $initials }}
-                                    </div>
-                                    <div class="min-w-0">
-                                        <div class="flex items-center gap-2">
-                                            <p class="truncate font-bold text-gray-900 group-hover:text-gold-600">{{ $studentService->student->name }}</p>
-                                            @if ($overdue)
-                                                <span class="inline-flex shrink-0 items-center gap-1 rounded-full bg-red-100 px-2 py-0.5 text-[11px] font-semibold text-red-700">
-                                                    <svg class="h-2.5 w-2.5 fill-current" viewBox="0 0 8 8"><circle cx="4" cy="4" r="4" /></svg>
-                                                    {{ __('Overdue') }}
-                                                </span>
-                                            @endif
-                                        </div>
-                                        <p class="text-sm text-gray-500 truncate">{{ $studentService->service->name }}</p>
-                                    </div>
-                                </div>
-
-                                <div class="flex items-start gap-1.5 text-xs">
-                                    <svg class="h-4 w-4 text-gray-400 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" /></svg>
-                                    <div>
-                                        <p class="text-gray-400">{{ __('Started') }}</p>
-                                        <p class="font-semibold text-gray-700">{{ $studentService->processing_started_at?->format('l, M j, Y') ?? '—' }}</p>
-                                    </div>
-                                </div>
-
-                                <div class="flex items-start gap-1.5 text-xs">
-                                    <svg class="h-4 w-4 text-gray-400 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" /></svg>
-                                    <div>
-                                        <p class="text-gray-400">{{ __('Expected Ready') }}</p>
-                                        <p class="font-semibold text-gray-700">{{ $studentService->expectedReadyAt()?->format('l, M j, Y') ?? '—' }}</p>
-                                    </div>
-                                </div>
-
-                                <div class="w-full sm:w-40 shrink-0">
-                                    <div class="flex items-baseline justify-between">
-                                        <span class="text-xs font-medium text-gray-500">{{ __('Progress') }}</span>
-                                        <span class="text-sm font-bold text-gray-800">{{ $percent }}%</span>
-                                    </div>
-                                    <div class="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-gray-100">
-                                        <div class="h-full rounded-full bg-gradient-to-r {{ $bar }} transition-all" style="width: {{ $percent }}%"></div>
-                                    </div>
-                                </div>
-
-                                <span class="hidden sm:flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gray-100 text-gray-400 group-hover:bg-gold-100 group-hover:text-gold-600 transition">
-                                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" /></svg>
-                                </span>
-                            </a>
-                        @endforeach
-                    </div>
-                </div>
-            @endif
-
             @php
                 $idCardIconPath = 'M15 9h3.75M15 12h3.75M15 15h3.75M4.5 19.5h15a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25v10.5A2.25 2.25 0 0 0 4.5 19.5Zm6.75-10.5a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Zm-4.5 4.5a4.5 4.5 0 0 1 4.5 0';
                 $vehicleIconPath = 'M8.25 18.75a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 0 1-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 0 0-3.213-9.193 2.056 2.056 0 0 0-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 0 0-10.026 0 1.106 1.106 0 0 0-.987 1.106v7.635m12-6.677v6.677m0 0h-12';
                 $certificateIconPath = 'M9 4.5h6M9 4.5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 4.5M9 4.5H6.75A2.25 2.25 0 0 0 4.5 6.75v12A2.25 2.25 0 0 0 6.75 21h10.5a2.25 2.25 0 0 0 2.25-2.25v-12A2.25 2.25 0 0 0 17.25 4.5H15M9 12.75l2.25 2.25L15 10.5';
             @endphp
-
-            <div id="learners-permit-requests"></div>
-            @if ($learnersPermitRequests->isNotEmpty())
-                @include('dashboard.partials.service-requests', [
-                    'title' => "Learner's Permit Requests",
-                    'subtitle' => "Track and manage learner's permit applications",
-                    'requests' => $learnersPermitRequests,
-                    'stats' => $learnersPermitStats,
-                    'completedLabel' => 'Permit Obtained',
-                    'actionLabel' => 'Mark Obtained',
-                    'actionStatus' => 'completed',
-                    'pageName' => 'permit_page',
-                    'iconPaths' => [$idCardIconPath, $vehicleIconPath],
-                ])
-            @endif
 
             @if ($onlineCertificateRequests->isNotEmpty())
                 @include('dashboard.partials.service-requests', [
