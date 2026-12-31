@@ -35,6 +35,24 @@ class LeadTest extends TestCase
         $response->assertSee('Jane Prospect');
     }
 
+    public function test_the_index_page_shows_overview_stats_for_total_new_contacted_and_converted_leads(): void
+    {
+        $secretary = User::factory()->secretary()->create();
+        Lead::factory()->create(['status' => 'new']);
+        Lead::factory()->create(['status' => 'new']);
+        Lead::factory()->create(['status' => 'contacted']);
+        Lead::factory()->create(['status' => 'converted']);
+        Lead::factory()->create(['status' => 'lost']);
+
+        $response = $this->actingAs($secretary)->get('/leads');
+
+        $response->assertOk();
+        $response->assertSeeTextInOrder(['5', 'Total Inquiries']);
+        $response->assertSeeTextInOrder(['2', 'New']);
+        $response->assertSeeTextInOrder(['1', 'Contacted']);
+        $response->assertSeeTextInOrder(['1', 'Converted']);
+    }
+
     public function test_any_authenticated_staff_can_log_an_inquiry(): void
     {
         $secretary = User::factory()->secretary()->create();

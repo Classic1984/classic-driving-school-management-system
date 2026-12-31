@@ -12,14 +12,26 @@
             'converted' => ['color' => 'green', 'border' => 'border-green-500'],
             'lost' => ['color' => 'gray', 'border' => 'border-gray-300'],
         ];
+
+        $userIconPath = 'M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.129.166 2.27.293 3.423.379.35.026.67.21.865.501L12 21l2.755-4.133a1.14 1.14 0 0 1 .865-.501 48.172 48.172 0 0 0 3.423-.379c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0 0 12 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.769Z';
+        $sparkleIconPath = 'M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09Z';
+        $phoneIconPath = 'M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 0 0 2.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 0 1-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 0 0-1.091-.852H4.5A2.25 2.25 0 0 0 2.25 4.5v2.25Z';
+        $checkBadgeIconPath = 'M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z';
+
+        $statCards = [
+            ['label' => 'Total Inquiries', 'value' => $totalLeads, 'icon' => 'bg-navy text-gold-400', 'path' => $userIconPath],
+            ['label' => 'New', 'value' => $newLeads, 'icon' => 'bg-blue-50 text-blue-600', 'path' => $sparkleIconPath],
+            ['label' => 'Contacted', 'value' => $contactedLeads, 'icon' => 'bg-gold-50 text-gold-600', 'path' => $phoneIconPath],
+            ['label' => 'Converted', 'value' => $convertedLeads, 'icon' => 'bg-green-50 text-green-600', 'path' => $checkBadgeIconPath],
+        ];
     @endphp
 
     <div class="py-6">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="flex flex-wrap items-start justify-between gap-4 mb-6">
+        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
+            <div class="flex flex-wrap items-start justify-between gap-4">
                 <div class="flex items-center gap-4">
                     <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gold-50">
-                        <svg class="h-7 w-7 text-gold-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.129.166 2.27.293 3.423.379.35.026.67.21.865.501L12 21l2.755-4.133a1.14 1.14 0 0 1 .865-.501 48.172 48.172 0 0 0 3.423-.379c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0 0 12 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.769Z" /></svg>
+                        <svg class="h-7 w-7 text-gold-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $userIconPath }}" /></svg>
                     </span>
                     <div>
                         <h3 class="text-2xl font-extrabold text-gray-900">{{ __('Leads') }}</h3>
@@ -40,16 +52,33 @@
             </div>
 
             @if (session('status') === 'lead-created')
-                <p class="mb-4 text-sm font-medium text-green-600">{{ __('Inquiry logged successfully.') }}</p>
+                <p class="text-sm font-medium text-green-600">{{ __('Inquiry logged successfully.') }}</p>
             @elseif (session('status') === 'lead-updated')
-                <p class="mb-4 text-sm font-medium text-green-600">{{ __('Inquiry updated successfully.') }}</p>
+                <p class="text-sm font-medium text-green-600">{{ __('Inquiry updated successfully.') }}</p>
             @elseif (session('status') === 'lead-deleted')
-                <p class="mb-4 text-sm font-medium text-green-600">{{ __('Inquiry removed successfully.') }}</p>
+                <p class="text-sm font-medium text-green-600">{{ __('Inquiry removed successfully.') }}</p>
             @endif
 
-            <div class="bg-white shadow-sm ring-1 ring-gray-200 rounded-xl p-6">
-                <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
-                    <h3 class="text-lg font-bold text-gray-900">{{ __('Inquiry Records') }}</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+                @foreach ($statCards as $card)
+                    <div class="flex items-center gap-3 bg-white ring-1 ring-gray-200 rounded-xl p-4">
+                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl {{ $card['icon'] }}">
+                            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $card['path'] }}" /></svg>
+                        </span>
+                        <div class="min-w-0">
+                            <p class="text-xl font-extrabold text-gray-900 leading-tight">{{ $card['value'] }}</p>
+                            <p class="mt-1 text-xs text-gray-500 whitespace-nowrap">{{ __($card['label']) }}</p>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+
+            <div class="bg-white shadow-sm ring-1 ring-gray-200 rounded-xl overflow-hidden">
+                <div class="flex flex-wrap items-center justify-between gap-3 bg-gradient-to-br from-gold-200 via-gold-300 to-gold-500 px-6 py-4">
+                    <div class="flex items-center gap-2.5">
+                        <svg class="h-5 w-5 text-navy" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $userIconPath }}" /></svg>
+                        <h3 class="text-base font-bold text-navy">{{ __('Inquiry Records') }}</h3>
+                    </div>
                     <form method="get" action="{{ route('leads.index') }}">
                         <x-select name="status" onchange="this.form.submit()" class="text-sm">
                             <option value="">{{ __('All Statuses') }}</option>
@@ -60,7 +89,51 @@
                     </form>
                 </div>
 
-                <div class="overflow-x-auto">
+                <div class="p-6">
+                <div class="sm:hidden space-y-3">
+                    @forelse ($leads as $lead)
+                        @php
+                            $accent = $statusAccent[$lead->status] ?? ['color' => 'gray', 'border' => 'border-gray-300'];
+                            $initials = collect(explode(' ', $lead->name))->map(fn ($part) => mb_substr($part, 0, 1))->take(2)->implode('');
+                        @endphp
+                        <div class="rounded-xl ring-1 ring-gray-200 border-l-4 {{ $accent['border'] }} p-4">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-navy text-gold-400 text-xs font-bold">{{ $initials }}</span>
+                                    <div class="min-w-0">
+                                        <p class="font-semibold text-gray-800 truncate">{{ $lead->name }}</p>
+                                        <p class="text-xs text-gray-400 truncate">{{ $lead->phone }}</p>
+                                    </div>
+                                </div>
+                                <x-badge :color="$accent['color']" class="shrink-0">{{ \App\Models\Lead::STATUSES[$lead->status] ?? $lead->status }}</x-badge>
+                            </div>
+
+                            <dl class="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-sm">
+                                <div>
+                                    <dt class="text-xs text-gray-400">{{ __('Course Interested In') }}</dt>
+                                    <dd class="text-gray-700">{{ $lead->course_interested ?: '—' }}</dd>
+                                </div>
+                                <div>
+                                    <dt class="text-xs text-gray-400">{{ __('Source') }}</dt>
+                                    <dd class="text-gray-700">{{ $lead->source ?: '—' }}</dd>
+                                </div>
+                            </dl>
+
+                            <div class="mt-3 flex items-center gap-4 border-t border-gray-100 pt-3">
+                                <a href="{{ route('leads.edit', $lead) }}" class="text-sm font-semibold text-gold-700 hover:text-gold-800">{{ __('Edit') }}</a>
+                                <form method="post" action="{{ route('leads.destroy', $lead) }}" onsubmit="return confirm('{{ __('Are you sure you want to remove this inquiry?') }}');">
+                                    @csrf
+                                    @method('delete')
+                                    <button type="submit" class="text-sm font-semibold text-red-600 hover:text-red-700">{{ __('Delete') }}</button>
+                                </form>
+                            </div>
+                        </div>
+                    @empty
+                        <p class="py-6 text-center text-sm text-gray-500">{{ __('No inquiries logged yet.') }}</p>
+                    @endforelse
+                </div>
+
+                <div class="hidden sm:block overflow-x-auto">
                     <table class="min-w-full">
                         <thead>
                             <tr class="bg-gold-50/60 rounded-xl text-left text-xs font-semibold uppercase tracking-wider text-gold-800">
@@ -125,6 +198,7 @@
 
                 <div class="mt-4">
                     {{ $leads->links() }}
+                </div>
                 </div>
             </div>
         </div>
