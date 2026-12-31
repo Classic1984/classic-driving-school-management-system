@@ -27,7 +27,12 @@ class LeadController extends Controller
 
         $leads = $query->latest()->paginate(15)->appends($request->query());
 
-        return view('leads.index', compact('leads'));
+        $totalLeads = Lead::count();
+        $newLeads = Lead::where('status', 'new')->count();
+        $contactedLeads = Lead::where('status', 'contacted')->count();
+        $convertedLeads = Lead::where('status', 'converted')->count();
+
+        return view('leads.index', compact('leads', 'totalLeads', 'newLeads', 'contactedLeads', 'convertedLeads'));
     }
 
     /**
