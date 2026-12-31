@@ -176,7 +176,91 @@
                 </div>
 
                 <div class="px-6 sm:px-8 pb-6 sm:pb-8">
-                    <div class="overflow-hidden rounded-xl ring-1 ring-gray-200">
+                    <div class="sm:hidden space-y-3">
+                        @forelse ($roster as $entry)
+                            <div x-data="{ editing: false }" class="rounded-xl ring-1 ring-gray-200 p-4">
+                                <div class="flex items-center gap-2">
+                                    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gold-100 text-gold-600">
+                                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $personIconPath }}" /></svg>
+                                    </span>
+                                    <span class="font-semibold text-gray-800 truncate">{{ $entry['student']->name }}</span>
+                                </div>
+
+                                <div x-show="!editing" class="mt-3">
+                                    <div class="flex flex-wrap items-center gap-3">
+                                        @if ($entry['attendance'])
+                                            <x-badge :color="match ($entry['attendance']->status) {
+                                                'present' => 'green',
+                                                'absent' => 'red',
+                                                'late' => 'amber',
+                                                'excused' => 'blue',
+                                                default => 'gray',
+                                            }" class="capitalize">{{ $entry['attendance']->status }}</x-badge>
+                                            @if ($entry['attendance']->score !== null)
+                                                <span class="text-sm text-gray-500">{{ __('Score') }}: {{ $entry['attendance']->score }}</span>
+                                            @endif
+                                            @if ($entry['attendance']->remarks)
+                                                <span class="text-sm text-gray-500">{{ $entry['attendance']->remarks }}</span>
+                                            @endif
+                                        @else
+                                            <x-badge color="gray">{{ __('Not yet marked') }}</x-badge>
+                                        @endif
+                                    </div>
+
+                                    @if (auth()->user()->canManageCourses())
+                                        <div class="mt-3 flex items-center gap-3 border-t border-gray-100 pt-2">
+                                            @if (($entry['attendance']->status ?? null) !== 'present')
+                                                <form method="post" action="{{ route('theory-classes.attendances.store', $theoryClass) }}">
+                                                    @csrf
+                                                    <input type="hidden" name="student_id" value="{{ $entry['student']->id }}">
+                                                    <input type="hidden" name="status" value="present">
+                                                    <button type="submit" class="inline-flex items-center gap-1.5 rounded-md bg-green-600 hover:bg-green-700 px-3 py-1.5 text-xs font-bold text-white transition">
+                                                        <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $checkCircleIconPath }}" /></svg>
+                                                        {{ __('Mark Present') }}
+                                                    </button>
+                                                </form>
+                                            @endif
+                                            <button type="button" @click="editing = true" class="text-sm text-gold-600 hover:underline">
+                                                {{ $entry['attendance'] ? __('Edit') : __('Other') }}
+                                            </button>
+                                        </div>
+                                    @endif
+                                </div>
+
+                                @if (auth()->user()->canManageCourses())
+                                    <div x-show="editing" x-cloak class="mt-3 border-t border-gray-100 pt-3">
+                                        <form method="post" action="{{ route('theory-classes.attendances.store', $theoryClass) }}" class="space-y-2">
+                                            @csrf
+                                            <input type="hidden" name="student_id" value="{{ $entry['student']->id }}">
+
+                                            <select name="status" class="w-full rounded-md border-gray-300 shadow-sm text-sm focus:border-gold-500 focus:ring-gold-500">
+                                                @foreach (['present', 'absent', 'late', 'excused'] as $status)
+                                                    <option value="{{ $status }}" @selected(($entry['attendance']->status ?? 'present') === $status)>{{ ucfirst($status) }}</option>
+                                                @endforeach
+                                            </select>
+                                            <div class="grid grid-cols-2 gap-2">
+                                                <input type="number" name="score" min="0" max="100" placeholder="{{ __('Score') }}" value="{{ $entry['attendance']->score ?? '' }}" class="w-full rounded-md border-gray-300 shadow-sm text-sm focus:border-gold-500 focus:ring-gold-500">
+                                                <input type="text" name="remarks" placeholder="{{ __('Remarks') }}" value="{{ $entry['attendance']->remarks ?? '' }}" class="w-full rounded-md border-gray-300 shadow-sm text-sm focus:border-gold-500 focus:ring-gold-500">
+                                            </div>
+                                            <div class="flex items-center gap-3">
+                                                <button type="submit" class="text-sm font-medium text-white bg-gold-600 hover:bg-gold-700 rounded-md px-3 py-1.5">{{ __('Save') }}</button>
+                                                <button type="button" @click="editing = false" class="text-sm text-gold-600 hover:underline">{{ __('Cancel') }}</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                @endif
+                            </div>
+                        @empty
+                            <div class="flex flex-col items-center gap-2 py-10">
+                                <span class="flex h-12 w-12 items-center justify-center rounded-full bg-gray-50 text-gray-300">
+                                    <svg class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $noSymbolIconPath }}" /></svg>
+                                </span>
+                                <p class="text-sm text-gray-500">{{ __('No actively enrolled students.') }}</p>
+                            </div>
+                        @endforelse
+                    </div>
+
+                    <div class="hidden sm:block overflow-hidden rounded-xl ring-1 ring-gray-200">
                         <div class="overflow-x-auto">
                             <table class="min-w-full divide-y divide-gray-200">
                                 <thead class="bg-navy">
