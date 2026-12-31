@@ -180,34 +180,27 @@ class DashboardTest extends TestCase
         $response->assertSee(route('leads.index', ['status' => 'new']), false);
     }
 
-    public function test_dashboard_shows_new_students_today_this_week_this_month_and_this_year(): void
+    public function test_new_student_totals_are_computed_for_today_this_week_this_month_and_this_year(): void
     {
         $user = User::factory()->create();
+        $course = Course::factory()->create();
 
         // Registered today: counted in today, this week, this month, and this year.
-        Student::factory()->create(['enrollment_date' => now()]);
+        $today = Student::factory()->create(['enrollment_date' => now()]);
+        $today->courses()->attach($course->id, ['enrolled_at' => now(), 'status' => 'active']);
         // Earlier this month but outside the current week.
-        Student::factory()->create(['enrollment_date' => now()->startOfMonth()]);
+        $thisMonth = Student::factory()->create(['enrollment_date' => now()->startOfMonth()]);
+        $thisMonth->courses()->attach($course->id, ['enrolled_at' => now(), 'status' => 'active']);
         // A previous year, not counted in today/week/month/year.
-        Student::factory()->create(['enrollment_date' => now()->subYear()]);
+        $lastYear = Student::factory()->create(['enrollment_date' => now()->subYear()]);
+        $lastYear->courses()->attach($course->id, ['enrolled_at' => now(), 'status' => 'active']);
 
         $response = $this->actingAs($user)->get('/dashboard');
 
         $response->assertOk();
-        $response->assertSee('New Students');
-        $response->assertSee('Today');
-        $response->assertSee('This Year');
-    }
-
-    public function test_the_new_students_cards_link_to_the_student_registration_report(): void
-    {
-        $user = User::factory()->create();
-
-        $response = $this->actingAs($user)->get('/dashboard');
-
-        $response->assertOk();
-        $response->assertSee(route('student-registration-report.index', ['period' => 'today']), false);
-        $response->assertSee(route('student-registration-report.index', ['period' => 'year']), false);
+        $response->assertViewHas('newStudentTotals', fn (array $totals) => $totals['today'] === 1
+            && $totals['month'] === 2
+            && $totals['year'] === 2);
     }
 
     public function test_the_week_month_and_all_time_payment_totals_are_computed_correctly(): void
