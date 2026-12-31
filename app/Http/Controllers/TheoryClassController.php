@@ -31,7 +31,21 @@ class TheoryClassController extends Controller
         $todaysClassExists = TheoryClass::whereDate('class_date', today())->exists();
         $todaysClassCancelled = TheoryClassCancellation::whereDate('class_date', today())->exists();
 
-        return view('theory-classes.index', compact('theoryClasses', 'todaysClassExists', 'todaysClassCancelled'));
+        $allClasses = TheoryClass::with('attendances')->get();
+        $totalClasses = $allClasses->count();
+        $classesThisMonth = $allClasses->filter(fn (TheoryClass $class) => $class->class_date->isSameMonth(now()))->count();
+        $averageAttendance = $totalClasses > 0
+            ? (int) round($allClasses->avg(fn (TheoryClass $class) => $class->attendancePercentage()))
+            : 0;
+
+        return view('theory-classes.index', compact(
+            'theoryClasses',
+            'todaysClassExists',
+            'todaysClassCancelled',
+            'totalClasses',
+            'classesThisMonth',
+            'averageAttendance',
+        ));
     }
 
     /**

@@ -303,6 +303,28 @@ class TheoryClassTest extends TestCase
         $this->assertSame(50, $theoryClass->attendancePercentage());
     }
 
+    public function test_the_index_page_shows_overview_stats_for_total_classes_this_month_and_average_attendance(): void
+    {
+        $user = User::factory()->create();
+
+        $oldClass = TheoryClass::factory()->create(['class_date' => now()->subMonths(2)->toDateString()]);
+        $present = $this->activeStudent();
+        $absent = $this->activeStudent();
+        TheoryClassAttendance::factory()->create(['theory_class_id' => $oldClass->id, 'student_id' => $present->id, 'status' => 'present']);
+        TheoryClassAttendance::factory()->create(['theory_class_id' => $oldClass->id, 'student_id' => $absent->id, 'status' => 'absent']);
+
+        $thisMonthClass = TheoryClass::factory()->create(['class_date' => now()->toDateString()]);
+        TheoryClassAttendance::factory()->create(['theory_class_id' => $thisMonthClass->id, 'student_id' => $present->id, 'status' => 'present']);
+        TheoryClassAttendance::factory()->create(['theory_class_id' => $thisMonthClass->id, 'student_id' => $absent->id, 'status' => 'present']);
+
+        $response = $this->actingAs($user)->get(route('theory-classes.index'));
+
+        $response->assertOk();
+        $response->assertSeeTextInOrder(['2', 'Total Classes']);
+        $response->assertSeeTextInOrder(['1', 'This Month']);
+        $response->assertSeeTextInOrder(['75%', 'Avg Attendance']); // average of 50% and 100% attendance
+    }
+
     public function test_the_index_page_prompts_a_course_manager_to_create_todays_class_when_missing(): void
     {
         $user = User::factory()->create();
