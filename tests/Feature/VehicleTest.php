@@ -133,4 +133,35 @@ class VehicleTest extends TestCase
         $response->assertRedirect('/vehicles');
         $this->assertDatabaseMissing('vehicles', ['id' => $vehicle->id]);
     }
+
+    public function test_the_index_search_filters_by_name_or_plate_number(): void
+    {
+        $user = User::factory()->create();
+        Vehicle::factory()->create(['name' => 'Toyota Corolla', 'plate_number' => 'ABC-123XY']);
+        Vehicle::factory()->create(['name' => 'Honda Civic', 'plate_number' => 'XYZ-987AB']);
+
+        $response = $this->actingAs($user)->get('/vehicles?search=Corolla');
+
+        $response->assertOk();
+        $response->assertSee('Toyota Corolla');
+        $response->assertDontSee('Honda Civic');
+
+        $response = $this->actingAs($user)->get('/vehicles?search=XYZ-987AB');
+
+        $response->assertOk();
+        $response->assertSee('Honda Civic');
+        $response->assertDontSee('Toyota Corolla');
+    }
+
+    public function test_authenticated_user_can_export_vehicles_as_csv(): void
+    {
+        $user = User::factory()->create();
+        Vehicle::factory()->create(['name' => 'Toyota Corolla', 'plate_number' => 'ABC-123XY']);
+
+        $response = $this->actingAs($user)->get('/vehicles/export');
+
+        $response->assertOk();
+        $response->assertHeader('Content-Type', 'text/csv; charset=UTF-8');
+        $this->assertStringContainsString('Toyota Corolla', $response->streamedContent());
+    }
 }
