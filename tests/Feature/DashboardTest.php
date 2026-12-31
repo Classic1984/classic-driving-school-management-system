@@ -28,7 +28,7 @@ class DashboardTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_dashboard_shows_training_statistics_linking_to_the_training_report(): void
+    public function test_training_statistics_are_computed_for_today_this_week_this_month_and_this_year(): void
     {
         $user = User::factory()->create();
         $course = Course::factory()->create();
@@ -46,13 +46,14 @@ class DashboardTest extends TestCase
         $response = $this->actingAs($user)->get('/dashboard');
 
         $response->assertOk();
-        $response->assertSee('Training Statistics');
-        // "Today" is intentionally skipped in this panel - it duplicates
-        // the At a Glance Training & Operations tile's "Students Trained
-        // Today" row.
-        $response->assertSee(route('training-report.index', ['period' => 'week']), false);
-        $response->assertSee(route('training-report.index', ['period' => 'month']), false);
-        $response->assertSee(route('training-report.index', ['period' => 'year']), false);
+        // The standalone Training Statistics panel is gone - its figures
+        // now live as rows in the At a Glance Training & Operations tile
+        // ("Training Today"), so this just checks the underlying
+        // computation the controller still feeds that tile from.
+        $response->assertViewHas('trainingStats', fn (array $stats) => $stats['today'] === 2
+            && $stats['week'] === 2
+            && $stats['month'] === 2
+            && $stats['year'] === 2);
     }
 
     public function test_at_a_glance_shows_absences_linking_to_the_absence_report(): void
