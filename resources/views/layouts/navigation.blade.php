@@ -30,6 +30,20 @@
         'logout' => 'M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15M12 9l3 3m0 0-3 3m3-3H3',
         'user-circle' => 'M17.982 18.725A7.488 7.488 0 0 0 12 15.75a7.488 7.488 0 0 0-5.982 2.975m11.963 0a9 9 0 1 0-11.963 0m11.963 0A8.966 8.966 0 0 1 12 21a8.966 8.966 0 0 1-5.982-2.275M15 9.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
     ];
+
+    // A thin decorative gold wave, used once under the header and once
+    // pinned to the bottom of the drawer - purely ornamental.
+    $goldWave = '<svg class="h-3 w-full shrink-0 text-gold-500" viewBox="0 0 400 16" preserveAspectRatio="none" fill="none" aria-hidden="true"><path d="M0 8c50 9 150-9 200 0s150 9 200 0" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" /></svg>';
+
+    // A sub-nav "section" bar (e.g. Training Management) - a gold-outlined pill with its own icon.
+    $sectionBar = fn (array|string $icon, string $label) => '
+        <p class="relative mt-5 mb-1 flex items-center gap-2 rounded-lg ring-1 ring-gold-500/50 bg-navy-800/60 px-3 py-2">
+            <svg class="h-4 w-4 shrink-0 text-gold-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">'
+            . collect((array) $icon)->map(fn ($segment) => '<path stroke-linecap="round" stroke-linejoin="round" d="'.$segment.'" />')->implode('')
+            . '</svg>
+            <span class="text-xs font-bold uppercase tracking-wider text-white">' . __($label) . '</span>
+        </p>
+    ';
 @endphp
 
 <!-- Mobile backdrop -->
@@ -40,13 +54,13 @@
     :class="{ 'translate-x-0': sidebarOpen, '-translate-x-full': ! sidebarOpen }"
     class="fixed inset-y-0 left-0 z-50 flex w-64 -translate-x-full flex-col bg-navy transition-transform duration-200 ease-in-out lg:translate-x-0"
 >
-    <div class="relative shrink-0 px-4 pt-4 pb-5">
+    <div class="relative shrink-0 px-4 pt-5 pb-4">
         <div class="flex items-center justify-between gap-2">
-            <a href="{{ route('dashboard') }}" class="flex min-w-0 items-center gap-2.5">
-                <x-application-logo class="h-9 w-9 shrink-0 rounded-full ring-2 ring-gold-400" />
+            <a href="{{ route('dashboard') }}" class="flex min-w-0 items-center gap-3">
+                <x-application-logo class="h-12 w-12 shrink-0 rounded-full ring-2 ring-gold-400" />
                 <span class="min-w-0">
-                    <span class="block text-base font-extrabold leading-tight text-white">CD<span class="text-gold-400">SMS</span></span>
-                    <span class="block truncate text-[10px] leading-tight text-navy-300">{{ __('Driving School Management System') }}</span>
+                    <span class="block text-lg font-extrabold leading-tight text-white">CD<span class="text-gold-400">SMS</span></span>
+                    <span class="block truncate text-[11px] leading-tight text-navy-300">{{ __('Driving School Management System') }}</span>
                 </span>
             </a>
             <button @click="sidebarOpen = false" class="shrink-0 text-navy-300 hover:text-gold-300 lg:hidden">
@@ -56,156 +70,230 @@
             </button>
         </div>
 
-        <a href="{{ route('profile.edit') }}" class="mt-4 flex items-center gap-3 rounded-xl bg-white/5 ring-1 ring-white/10 px-3 py-2.5 hover:bg-white/10 transition">
-            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gold-500/20 text-gold-300">
+        {!! $goldWave !!}
+
+        <a href="{{ route('profile.edit') }}" class="mt-4 flex items-center gap-3 rounded-xl bg-navy-800/60 ring-1 ring-gold-500/40 px-3 py-2.5 hover:bg-navy-800 transition">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-navy-900 ring-2 ring-gold-400 text-gold-300">
                 <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $icons['user-circle'] }}" /></svg>
             </span>
             <span class="min-w-0 flex-1">
-                <span class="block truncate text-xs font-bold uppercase tracking-wide text-white">{{ Auth::user()->role }}</span>
+                <span class="block truncate text-sm font-extrabold uppercase tracking-wide text-white">{{ Auth::user()->role }}</span>
                 <span class="block truncate text-[11px] text-navy-300">{{ Auth::user()->email }}</span>
             </span>
             <svg class="h-4 w-4 shrink-0 text-gold-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" /></svg>
         </a>
     </div>
 
-    <nav class="flex-1 overflow-y-auto rounded-t-3xl bg-white px-2.5 py-4 space-y-1">
-        <x-responsive-nav-link :light="true" :icon="$icons['dashboard']" :href="route('dashboard')" :active="request()->routeIs('dashboard')">
+    <nav class="flex-1 overflow-y-auto bg-navy px-3 py-2 space-y-1">
+        <x-responsive-nav-link :icon="$icons['dashboard']" :href="route('dashboard')" :active="request()->routeIs('dashboard')">
             {{ __('Dashboard') }}
         </x-responsive-nav-link>
-        <x-responsive-nav-link :light="true" :icon="$icons['people']" :href="route('students.index')" :active="request()->routeIs('students.*')">
+        <x-responsive-nav-link :icon="$icons['people']" :href="route('students.index')" :active="request()->routeIs('students.*')">
             {{ __('Students') }}
         </x-responsive-nav-link>
-        <x-responsive-nav-link :light="true" :icon="$icons['cube']" :href="route('service-management.index')" :active="request()->routeIs('service-management.*', 'driver-license.*', 'learners-permit.*', 'online-certificate.*', 'school-certificate.*', 'service-applicants.*')">
+        <x-responsive-nav-link :icon="$icons['cube']" :href="route('service-management.index')" :active="request()->routeIs('service-management.*', 'driver-license.*', 'learners-permit.*', 'online-certificate.*', 'school-certificate.*', 'service-applicants.*')">
             {{ __('Service Management') }}
         </x-responsive-nav-link>
-        <x-responsive-nav-link :light="true" :icon="$icons['chat']" :href="route('leads.index')" :active="request()->routeIs('leads.*')">
+        <x-responsive-nav-link :icon="$icons['chat']" :href="route('leads.index')" :active="request()->routeIs('leads.*')">
             <span class="flex-1 flex items-center justify-between gap-2">
                 {{ __('Leads') }}
                 @if ($newLeadsCount > 0)
-                    <span class="inline-flex items-center justify-center rounded-full bg-gold-500 px-2 py-0.5 text-xs font-bold text-navy">{{ $newLeadsCount }}</span>
+                    <span class="inline-flex items-center justify-center rounded-full bg-red-500 px-2 py-0.5 text-xs font-bold text-white">{{ $newLeadsCount }}</span>
                 @endif
             </span>
         </x-responsive-nav-link>
 
-        <p class="mx-1 mt-4 mb-1 flex items-center gap-2 rounded-lg bg-navy-50 px-3 py-2">
-            <svg class="h-4 w-4 text-navy-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $icons['car'] }}" /></svg>
-            <span class="text-xs font-bold uppercase tracking-wide text-navy-700">{{ __('Training Management') }}</span>
-        </p>
-        <x-responsive-nav-link :light="true" :icon="$icons['open-book']" :href="route('courses.index')" :active="request()->routeIs('courses.*')">
-            {{ __('Courses') }}
-        </x-responsive-nav-link>
-        <x-responsive-nav-link :light="true" :icon="$icons['person-badge']" :href="route('instructors.index')" :active="request()->routeIs('instructors.*')">
-            {{ __('Instructors') }}
-        </x-responsive-nav-link>
-        <x-responsive-nav-link :light="true" :icon="$icons['car']" :href="route('vehicles.index')" :active="request()->routeIs('vehicles.*')">
-            {{ __('Vehicles') }}
-        </x-responsive-nav-link>
-        <x-responsive-nav-link :light="true" :icon="$icons['id-card']" :href="route('enrolled-trainees.index')" :active="request()->routeIs('enrolled-trainees.*') || request()->routeIs('attendances.*') || request()->routeIs('students.training-record')">
-            {{ __('Student Login Training') }}
-        </x-responsive-nav-link>
-        <x-responsive-nav-link :light="true" :icon="$icons['book']" :href="route('theory-classes.index')" :active="request()->routeIs('theory-classes.*')">
-            {{ __('Theory Classes') }}
-        </x-responsive-nav-link>
+        {!! $sectionBar($icons['car'], 'Training Management') !!}
+        <div class="relative ml-[13px] space-y-1 border-l-2 border-gold-500/30 py-1 pl-4">
+            <div class="relative">
+                <span class="absolute -left-[21px] top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-gold-400 ring-4 ring-navy"></span>
+                <x-responsive-nav-link :icon="$icons['open-book']" :href="route('courses.index')" :active="request()->routeIs('courses.*')">
+                    {{ __('Courses') }}
+                </x-responsive-nav-link>
+            </div>
+            <div class="relative">
+                <span class="absolute -left-[21px] top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-gold-400 ring-4 ring-navy"></span>
+                <x-responsive-nav-link :icon="$icons['person-badge']" :href="route('instructors.index')" :active="request()->routeIs('instructors.*')">
+                    {{ __('Instructors') }}
+                </x-responsive-nav-link>
+            </div>
+            <div class="relative">
+                <span class="absolute -left-[21px] top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-gold-400 ring-4 ring-navy"></span>
+                <x-responsive-nav-link :icon="$icons['car']" :href="route('vehicles.index')" :active="request()->routeIs('vehicles.*')">
+                    {{ __('Vehicles') }}
+                </x-responsive-nav-link>
+            </div>
+            <div class="relative">
+                <span class="absolute -left-[21px] top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-gold-400 ring-4 ring-navy"></span>
+                <x-responsive-nav-link :icon="$icons['id-card']" :href="route('enrolled-trainees.index')" :active="request()->routeIs('enrolled-trainees.*') || request()->routeIs('attendances.*') || request()->routeIs('students.training-record')">
+                    {{ __('Student Login Training') }}
+                </x-responsive-nav-link>
+            </div>
+            <div class="relative">
+                <span class="absolute -left-[21px] top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-gold-400 ring-4 ring-navy"></span>
+                <x-responsive-nav-link :icon="$icons['book']" :href="route('theory-classes.index')" :active="request()->routeIs('theory-classes.*')">
+                    {{ __('Theory Classes') }}
+                </x-responsive-nav-link>
+            </div>
+        </div>
 
-        <p class="mx-1 mt-4 mb-1 flex items-center gap-2 rounded-lg bg-navy-50 px-3 py-2">
-            <svg class="h-4 w-4 text-navy-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $icons['wallet'] }}" /></svg>
-            <span class="text-xs font-bold uppercase tracking-wide text-navy-700">{{ __('Financial Management') }}</span>
-        </p>
-        <x-responsive-nav-link :light="true" :icon="$icons['cash']" :href="auth()->user()->isDirector() ? route('payments.index') : route('payments.record.create')" :active="request()->routeIs('payments.*')">
-            {{ __('Payments') }}
-        </x-responsive-nav-link>
-        @if (auth()->user()->isDirector() || auth()->user()->isAccountant())
-            <x-responsive-nav-link :light="true" :icon="$icons['wallet']" :href="route('smart-finance.index')" :active="request()->routeIs('smart-finance.*')">
-                {{ __('Smart Finance') }}
-            </x-responsive-nav-link>
-        @endif
+        {!! $sectionBar($icons['wallet'], 'Financial Management') !!}
+        <div class="relative ml-[13px] space-y-1 border-l-2 border-gold-500/30 py-1 pl-4">
+            <div class="relative">
+                <span class="absolute -left-[21px] top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-gold-400 ring-4 ring-navy"></span>
+                <x-responsive-nav-link :icon="$icons['cash']" :href="auth()->user()->isDirector() ? route('payments.index') : route('payments.record.create')" :active="request()->routeIs('payments.*')">
+                    {{ __('Payments') }}
+                </x-responsive-nav-link>
+            </div>
+            @if (auth()->user()->isDirector() || auth()->user()->isAccountant())
+                <div class="relative">
+                    <span class="absolute -left-[21px] top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-gold-400 ring-4 ring-navy"></span>
+                    <x-responsive-nav-link :icon="$icons['wallet']" :href="route('smart-finance.index')" :active="request()->routeIs('smart-finance.*')">
+                        {{ __('Smart Finance') }}
+                    </x-responsive-nav-link>
+                </div>
+            @endif
+            @if (auth()->user()->isDirector())
+                <div class="relative">
+                    <span class="absolute -left-[21px] top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-gold-400 ring-4 ring-navy"></span>
+                    <x-responsive-nav-link :icon="$icons['document-report']" :href="route('finance.summary')" :active="request()->routeIs('finance.*') || (request()->routeIs('expenses.*') && request()->query('category') !== 'investment_return')">
+                        {{ __('Financial Reports') }}
+                    </x-responsive-nav-link>
+                </div>
+                <div class="relative">
+                    <span class="absolute -left-[21px] top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-gold-400 ring-4 ring-navy"></span>
+                    <x-responsive-nav-link :icon="$icons['chart-bar']" :href="route('general-ledger.index')" :active="request()->routeIs('general-ledger.*')">
+                        {{ __('General Ledger') }}
+                    </x-responsive-nav-link>
+                </div>
+                <div class="relative">
+                    <span class="absolute -left-[21px] top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-gold-400 ring-4 ring-navy"></span>
+                    <x-responsive-nav-link :icon="$icons['document-folded']" :href="route('financial-statements.index')" :active="request()->routeIs('financial-statements.*')">
+                        {{ __('Financial Statements') }}
+                    </x-responsive-nav-link>
+                </div>
+                <div class="relative">
+                    <span class="absolute -left-[21px] top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-gold-400 ring-4 ring-navy"></span>
+                    <x-responsive-nav-link :icon="$icons['cash']" :href="route('payroll.index')" :active="request()->routeIs('payroll.*')">
+                        {{ __('Payroll') }}
+                    </x-responsive-nav-link>
+                </div>
+                <div class="relative">
+                    <span class="absolute -left-[21px] top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-gold-400 ring-4 ring-navy"></span>
+                    <x-responsive-nav-link :icon="$icons['scale']" :href="route('bank-reconciliation.index')" :active="request()->routeIs('bank-reconciliation.*')">
+                        {{ __('Bank Reconciliation') }}
+                    </x-responsive-nav-link>
+                </div>
+                <div class="relative">
+                    <span class="absolute -left-[21px] top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-gold-400 ring-4 ring-navy"></span>
+                    <x-responsive-nav-link :icon="$icons['trending-up']" :href="route('expenses.create', ['category' => 'investment_return'])" :active="request()->routeIs('expenses.create') && request()->query('category') === 'investment_return'">
+                        {{ __('Investment Return') }}
+                    </x-responsive-nav-link>
+                </div>
+            @endif
+        </div>
+
+        {!! $sectionBar($icons['cube'], 'Other Services') !!}
+        <div class="relative ml-[13px] space-y-1 border-l-2 border-gold-500/30 py-1 pl-4">
+            <div class="relative">
+                <span class="absolute -left-[21px] top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-gold-400 ring-4 ring-navy"></span>
+                <x-responsive-nav-link :icon="$icons['clipboard']" :href="route('certificates.index')" :active="request()->routeIs('certificates.*')">
+                    {{ __('Certificates') }}
+                </x-responsive-nav-link>
+            </div>
+            <div class="relative">
+                <span class="absolute -left-[21px] top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-gold-400 ring-4 ring-navy"></span>
+                <x-responsive-nav-link :icon="$icons['check-in']" :href="route('front-desk.check-in')" :active="request()->routeIs('front-desk.check-in')">
+                    {{ __('Front Desk Check-In') }}
+                </x-responsive-nav-link>
+            </div>
+            @if (auth()->user()->isDirector())
+                <div class="relative">
+                    <span class="absolute -left-[21px] top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-gold-400 ring-4 ring-navy"></span>
+                    <x-responsive-nav-link :icon="$icons['shield-check']" :href="route('approvals.index')" :active="request()->routeIs('approvals.*')">
+                        {{ __('Approval Centre') }}
+                    </x-responsive-nav-link>
+                </div>
+                <div class="relative">
+                    <span class="absolute -left-[21px] top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-gold-400 ring-4 ring-navy"></span>
+                    <x-responsive-nav-link :icon="$icons['cog']" :href="route('services.index')" :active="request()->routeIs('services.*')">
+                        {{ __('Services') }}
+                    </x-responsive-nav-link>
+                </div>
+                <div class="relative">
+                    <span class="absolute -left-[21px] top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-gold-400 ring-4 ring-navy"></span>
+                    <x-responsive-nav-link :icon="$icons['calendar-x']" :href="route('theory-class-cancellations.index')" :active="request()->routeIs('theory-class-cancellations.*')">
+                        {{ __('Theory Class') }}
+                    </x-responsive-nav-link>
+                </div>
+                <div class="relative">
+                    <span class="absolute -left-[21px] top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-gold-400 ring-4 ring-navy"></span>
+                    <x-responsive-nav-link :icon="$icons['clock']" :href="route('activity-log.index')" :active="request()->routeIs('activity-log.*')">
+                        {{ __('Activity Log') }}
+                    </x-responsive-nav-link>
+                </div>
+                <div class="relative">
+                    <span class="absolute -left-[21px] top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-gold-400 ring-4 ring-navy"></span>
+                    <x-responsive-nav-link :icon="$icons['chat']" :href="route('message-log.index')" :active="request()->routeIs('message-log.*')">
+                        {{ __('Message Log') }}
+                    </x-responsive-nav-link>
+                </div>
+                <div class="relative">
+                    <span class="absolute -left-[21px] top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-gold-400 ring-4 ring-navy"></span>
+                    <x-responsive-nav-link :icon="$icons['camera']" :href="route('desk-stations.index')" :active="request()->routeIs('desk-stations.*')">
+                        {{ __('Desk Stations') }}
+                    </x-responsive-nav-link>
+                </div>
+                <div class="relative">
+                    <span class="absolute -left-[21px] top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-gold-400 ring-4 ring-navy"></span>
+                    <x-responsive-nav-link :icon="$icons['people']" :href="route('users.index')" :active="request()->routeIs('users.*')">
+                        {{ __('Staff & Permissions') }}
+                    </x-responsive-nav-link>
+                </div>
+            @endif
+        </div>
+
         @if (auth()->user()->isDirector())
-            <x-responsive-nav-link :light="true" :icon="$icons['document-report']" :href="route('finance.summary')" :active="request()->routeIs('finance.*') || (request()->routeIs('expenses.*') && request()->query('category') !== 'investment_return')">
-                {{ __('Financial Reports') }}
-            </x-responsive-nav-link>
-            <x-responsive-nav-link :light="true" :icon="$icons['chart-bar']" :href="route('general-ledger.index')" :active="request()->routeIs('general-ledger.*')">
-                {{ __('General Ledger') }}
-            </x-responsive-nav-link>
-            <x-responsive-nav-link :light="true" :icon="$icons['document-folded']" :href="route('financial-statements.index')" :active="request()->routeIs('financial-statements.*')">
-                {{ __('Financial Statements') }}
-            </x-responsive-nav-link>
-            <x-responsive-nav-link :light="true" :icon="$icons['cash']" :href="route('payroll.index')" :active="request()->routeIs('payroll.*')">
-                {{ __('Payroll') }}
-            </x-responsive-nav-link>
-            <x-responsive-nav-link :light="true" :icon="$icons['scale']" :href="route('bank-reconciliation.index')" :active="request()->routeIs('bank-reconciliation.*')">
-                {{ __('Bank Reconciliation') }}
-            </x-responsive-nav-link>
-            <x-responsive-nav-link :light="true" :icon="$icons['trending-up']" :href="route('expenses.create', ['category' => 'investment_return'])" :active="request()->routeIs('expenses.create') && request()->query('category') === 'investment_return'">
-                {{ __('Investment Return') }}
-            </x-responsive-nav-link>
+            {!! $sectionBar($icons['building'], 'Corporate') !!}
+            <div class="relative ml-[13px] space-y-1 border-l-2 border-gold-500/30 py-1 pl-4">
+                <div class="relative">
+                    <span class="absolute -left-[21px] top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-gold-400 ring-4 ring-navy"></span>
+                    <x-responsive-nav-link
+                        :icon="$icons['building']"
+                        :href="route('corporate-companies.index')"
+                        :active="request()->routeIs('corporate-companies.*', 'corporate-quotations.*', 'corporate-invoices.*', 'corporate-payments.*', 'corporate-invoice-settings.*')"
+                    >
+                        {{ __('Companies') }}
+                    </x-responsive-nav-link>
+                </div>
+            </div>
         @endif
 
-        <p class="mx-1 mt-4 mb-1 flex items-center gap-2 rounded-lg bg-navy-50 px-3 py-2">
-            <svg class="h-4 w-4 text-navy-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $icons['cube'] }}" /></svg>
-            <span class="text-xs font-bold uppercase tracking-wide text-navy-700">{{ __('Other Services') }}</span>
-        </p>
-        <x-responsive-nav-link :light="true" :icon="$icons['clipboard']" :href="route('certificates.index')" :active="request()->routeIs('certificates.*')">
-            {{ __('Certificates') }}
-        </x-responsive-nav-link>
-        <x-responsive-nav-link :light="true" :icon="$icons['check-in']" :href="route('front-desk.check-in')" :active="request()->routeIs('front-desk.check-in')">
-            {{ __('Front Desk Check-In') }}
-        </x-responsive-nav-link>
-        @if (auth()->user()->isDirector())
-            <x-responsive-nav-link :light="true" :icon="$icons['shield-check']" :href="route('approvals.index')" :active="request()->routeIs('approvals.*')">
-                {{ __('Approval Centre') }}
-            </x-responsive-nav-link>
-            <x-responsive-nav-link :light="true" :icon="$icons['cog']" :href="route('services.index')" :active="request()->routeIs('services.*')">
-                {{ __('Services') }}
-            </x-responsive-nav-link>
-            <x-responsive-nav-link :light="true" :icon="$icons['calendar-x']" :href="route('theory-class-cancellations.index')" :active="request()->routeIs('theory-class-cancellations.*')">
-                {{ __('Theory Class') }}
-            </x-responsive-nav-link>
-            <x-responsive-nav-link :light="true" :icon="$icons['clock']" :href="route('activity-log.index')" :active="request()->routeIs('activity-log.*')">
-                {{ __('Activity Log') }}
-            </x-responsive-nav-link>
-            <x-responsive-nav-link :light="true" :icon="$icons['chat']" :href="route('message-log.index')" :active="request()->routeIs('message-log.*')">
-                {{ __('Message Log') }}
-            </x-responsive-nav-link>
-            <x-responsive-nav-link :light="true" :icon="$icons['camera']" :href="route('desk-stations.index')" :active="request()->routeIs('desk-stations.*')">
-                {{ __('Desk Stations') }}
-            </x-responsive-nav-link>
-            <x-responsive-nav-link :light="true" :icon="$icons['people']" :href="route('users.index')" :active="request()->routeIs('users.*')">
-                {{ __('Staff & Permissions') }}
-            </x-responsive-nav-link>
-
-            <p class="mx-1 mt-4 mb-1 flex items-center gap-2 rounded-lg bg-navy-50 px-3 py-2">
-                <svg class="h-4 w-4 text-navy-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $icons['building'] }}" /></svg>
-                <span class="text-xs font-bold uppercase tracking-wide text-navy-700">{{ __('Corporate') }}</span>
-            </p>
-            <x-responsive-nav-link
-                :light="true"
-                :icon="$icons['building']"
-                :href="route('corporate-companies.index')"
-                :active="request()->routeIs('corporate-companies.*', 'corporate-quotations.*', 'corporate-invoices.*', 'corporate-payments.*', 'corporate-invoice-settings.*')"
-            >
-                {{ __('Companies') }}
-            </x-responsive-nav-link>
-        @endif
-
-        <p class="mx-1 mt-4 mb-1 flex items-center gap-2 rounded-lg bg-navy-50 px-3 py-2">
-            <svg class="h-4 w-4 text-navy-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-                @foreach ((array) $icons['cog'] as $segment)
-                    <path stroke-linecap="round" stroke-linejoin="round" d="{{ $segment }}" />
-                @endforeach
-            </svg>
-            <span class="text-xs font-bold uppercase tracking-wide text-navy-700">{{ __('System & Settings') }}</span>
-        </p>
-        @include('partials.push-notifications', ['sidebar' => true])
-        <x-responsive-nav-link :light="true" :icon="$icons['user-circle']" :href="route('profile.edit')">
-            {{ __('Profile') }}
-        </x-responsive-nav-link>
-        <form method="POST" action="{{ route('logout') }}">
-            @csrf
-            <x-responsive-nav-link :light="true" :icon="$icons['logout']" :href="route('logout')"
-                    onclick="event.preventDefault();
-                                this.closest('form').submit();">
-                {{ __('Log Out') }}
-            </x-responsive-nav-link>
-        </form>
+        {!! $sectionBar($icons['cog'], 'System & Settings') !!}
+        <div class="relative ml-[13px] space-y-1 border-l-2 border-gold-500/30 py-1 pl-4">
+            <div class="relative">
+                <span class="absolute -left-[21px] top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-gold-400 ring-4 ring-navy"></span>
+                @include('partials.push-notifications', ['sidebar' => true])
+            </div>
+            <div class="relative">
+                <span class="absolute -left-[21px] top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-gold-400 ring-4 ring-navy"></span>
+                <x-responsive-nav-link :icon="$icons['user-circle']" :href="route('profile.edit')">
+                    {{ __('Profile') }}
+                </x-responsive-nav-link>
+            </div>
+            <div class="relative">
+                <span class="absolute -left-[21px] top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-gold-400 ring-4 ring-navy"></span>
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <x-responsive-nav-link :icon="$icons['logout']" :href="route('logout')"
+                            onclick="event.preventDefault();
+                                        this.closest('form').submit();">
+                        {{ __('Log Out') }}
+                    </x-responsive-nav-link>
+                </form>
+            </div>
+        </div>
     </nav>
+
+    {!! $goldWave !!}
 </aside>
