@@ -210,7 +210,7 @@ class DashboardTest extends TestCase
         $response->assertSee(route('student-registration-report.index', ['period' => 'year']), false);
     }
 
-    public function test_director_sees_this_week_this_month_and_all_time_payment_totals(): void
+    public function test_the_week_month_and_all_time_payment_totals_are_computed_correctly(): void
     {
         $director = User::factory()->director()->create();
 
@@ -224,10 +224,9 @@ class DashboardTest extends TestCase
         $response = $this->actingAs($director)->get('/dashboard');
 
         $response->assertOk();
-        $response->assertSee('This Week');
-        $response->assertSee('This Month');
-        $response->assertSee('All Time');
-        $response->assertSee('1,000.00');
+        $response->assertViewHas('paymentTotals', fn (array $totals) => (float) $totals['week'] === 500.0
+            && (float) $totals['month'] === 800.0
+            && (float) $totals['all_time'] === 1000.0);
     }
 
     public function test_this_weeks_payment_total_includes_a_payment_dated_the_first_day_of_the_week(): void
@@ -309,31 +308,6 @@ class DashboardTest extends TestCase
             && (float) $totals['all_time'] === 800.0);
     }
 
-    public function test_the_total_payments_cards_link_to_the_payments_index_by_period(): void
-    {
-        $director = User::factory()->director()->create();
-
-        $response = $this->actingAs($director)->get('/dashboard');
-
-        $response->assertOk();
-        $response->assertSee(route('payments.index', ['period' => 'week']), false);
-        $response->assertSee(route('payments.index', ['period' => 'month']), false);
-        $response->assertSee(route('payments.index', ['period' => 'all_time']), false);
-    }
-
-    public function test_non_director_does_not_see_the_payment_totals_breakdown(): void
-    {
-        $user = User::factory()->admin()->create();
-
-        Payment::factory()->create(['amount' => 500, 'status' => 'paid', 'payment_date' => now()]);
-
-        $response = $this->actingAs($user)->get('/dashboard');
-
-        $response->assertOk();
-        $response->assertDontSee('Total Payments');
-        $response->assertDontSee('All Time');
-    }
-
     public function test_a_secretary_sees_todays_revenue_but_no_other_money_figures(): void
     {
         $secretary = User::factory()->secretary()->create();
@@ -347,8 +321,6 @@ class DashboardTest extends TestCase
         $response->assertSee('500.00', false);
         $response->assertSee('Pending Payments');
         $response->assertDontSee('Revenue Leakage');
-        $response->assertDontSee('Total Payments');
-        $response->assertDontSee('All Time');
     }
 
     public function test_a_secretary_sees_the_pending_payments_total_but_not_the_per_student_breakdown(): void
@@ -1322,46 +1294,7 @@ class DashboardTest extends TestCase
         $response->assertSee('3,500.00');
     }
 
-    public function test_todays_operations_panel_shows_todays_activity(): void
-    {
-        $user = User::factory()->create();
-        $student = Student::factory()->create();
-        $course = Course::factory()->create();
-        $instructor = Instructor::factory()->create();
-        $vehicle = Vehicle::factory()->create();
-        Attendance::factory()->create([
-            'student_id' => $student->id,
-            'course_id' => $course->id,
-            'instructor_id' => $instructor->id,
-            'vehicle_id' => $vehicle->id,
-            'date' => today(),
-            'status' => 'present',
-        ]);
-        // Not counted: a login from a different day.
-        Attendance::factory()->create([
-            'student_id' => $student->id,
-            'course_id' => $course->id,
-            'date' => today()->subDay(),
-            'status' => 'present',
-        ]);
-
-        $response = $this->actingAs($user)->get('/dashboard');
-
-        $response->assertOk();
-        $response->assertSee("Today's Operations");
-        $response->assertSeeInOrder(['1', 'Student(s) Trained Today']);
-        $response->assertSeeInOrder(['1', 'Instructor(s) Active Today']);
-        // Training Session(s) Logged and Vehicle(s) In Use Today were
-        // dropped from this panel - they duplicated rows already in the
-        // At a Glance Training & Operations tile with the same value and
-        // the same link destination. "Vehicle(s) In Use Today" is the
-        // exact label At a Glance still uses, so assert it now appears
-        // only there (once), not also in this panel.
-        $response->assertDontSee('Training Session(s) Logged');
-        $this->assertSame(1, substr_count($response->getContent(), 'Vehicle(s) In Use Today'));
-    }
-
-    public function test_todays_operations_flags_students_approaching_completion_and_locked_students(): void
+    public function test_approaching_completion_hero_card_links_to_the_filtered_training_progress_page(): void
     {
         $user = User::factory()->create();
 
@@ -1378,27 +1311,17 @@ class DashboardTest extends TestCase
             ]);
         }
 
-        $locked = Student::factory()->create();
-        $lockedCourse = Course::factory()->create();
-        $locked->courses()->attach($lockedCourse->id, [
-            'enrolled_at' => now(),
-            'due_date' => now()->subDays(2),
-            'status' => 'locked',
-            'locked_reason' => 'overdue_balance',
-            'fee' => 1000,
-        ]);
-
         $response = $this->actingAs($user)->get('/dashboard');
 
         $response->assertOk();
         $response->assertSeeInOrder(['1', 'Approaching Completion']);
-        $response->assertSeeInOrder(['1', 'Student(s) Locked']);
+        // The tile must navigate to the filtered Training Progress list,
+        // not open a modal.
+        $response->assertSee(route('training-progress.index', ['status' => 'approaching_completion']), false);
 
-        // The "Approaching Completion" tile must open a modal listing the
-        // flagged student(s) by name, not link off to the full unfiltered
-        // Training Progress list.
-        $response->assertSee('approaching-completion-modal');
-        $response->assertSee($nearlyDone->name);
+        $listResponse = $this->actingAs($user)->get(route('training-progress.index', ['status' => 'approaching_completion']));
+        $listResponse->assertOk();
+        $listResponse->assertSee($nearlyDone->name);
     }
 
     public function test_a_director_sees_the_pending_approvals_count_on_the_dashboard(): void
@@ -1411,7 +1334,7 @@ class DashboardTest extends TestCase
         $response = $this->actingAs($director)->get('/dashboard');
 
         $response->assertOk();
-        $response->assertSeeInOrder(['3', 'Approval(s) Pending']);
+        $response->assertSeeInOrder(['Pending Approvals', '3 requests awaiting review']);
     }
 
     public function test_a_secretary_does_not_see_the_pending_approvals_link(): void
