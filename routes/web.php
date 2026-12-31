@@ -427,6 +427,8 @@ Route::middleware(['auth', 'not-instructor', 'not-student'])->group(function () 
     Route::get('service-applicants/{serviceApplicant}', [ServiceApplicantController::class, 'show'])->name('service-applicants.show');
     Route::patch('service-applicants/{serviceApplicant}/applications/{serviceApplication}/status', [ServiceApplicantController::class, 'updateStatus'])->name('service-applicants.applications.status.update');
 
+    Route::get('students/export', [StudentController::class, 'export'])->name('students.export');
+    Route::get('students/export-pdf', [StudentController::class, 'exportPdf'])->name('students.export-pdf');
     Route::resource('students', StudentController::class)->except(['destroy']);
     Route::resource('courses', CourseController::class)->only(['index', 'show']);
     Route::resource('instructors', InstructorController::class)->only(['index', 'show']);

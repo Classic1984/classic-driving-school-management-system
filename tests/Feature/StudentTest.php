@@ -1708,6 +1708,31 @@ class StudentTest extends TestCase
      * has no course by default, so any test exercising that index needs
      * one attached to actually show up.
      */
+    public function test_authenticated_user_can_export_students_as_csv(): void
+    {
+        $user = User::factory()->create();
+        $student = Student::factory()->create(['name' => 'Toyin Exporter']);
+        $this->enrollInCourse($student);
+
+        $response = $this->actingAs($user)->get('/students/export');
+
+        $response->assertOk();
+        $response->assertHeader('Content-Type', 'text/csv; charset=UTF-8');
+        $this->assertStringContainsString('Toyin Exporter', $response->streamedContent());
+    }
+
+    public function test_authenticated_user_can_export_students_as_pdf(): void
+    {
+        $user = User::factory()->create();
+        $student = Student::factory()->create(['name' => 'Toyin Exporter']);
+        $this->enrollInCourse($student);
+
+        $response = $this->actingAs($user)->get('/students/export-pdf');
+
+        $response->assertOk();
+        $response->assertHeader('Content-Type', 'application/pdf');
+    }
+
     protected function enrollInCourse(Student $student): void
     {
         $student->courses()->attach(Course::factory()->create()->id, ['enrolled_at' => now(), 'status' => 'active']);

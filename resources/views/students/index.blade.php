@@ -17,6 +17,12 @@
             'part_payment' => ['color' => 'amber', 'border' => 'border-gold-500'],
             'unpaid' => ['color' => 'red', 'border' => 'border-red-500'],
         ];
+        $peopleIconPath = 'M18 18.72a9.094 9.094 0 0 0 3.741-.479 3 3 0 0 0-4.682-2.72m.94 3.198.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0 1 12 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 0 1 6 18.719m12 0a5.971 5.971 0 0 0-.941-3.197m0 0A5.995 5.995 0 0 0 12 12.75a5.995 5.995 0 0 0-5.058 2.772m0 0a3 3 0 0 0-4.681 2.72 8.986 8.986 0 0 0 3.74.477m.94-3.197a5.971 5.971 0 0 0-.94 3.197M15 6.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm6 3a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Zm-13.5 0a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Z';
+        $checkCircleIconPath = 'M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z';
+        $pauseCircleIconPath = 'M15 9.75v4.5m-6-4.5v4.5m11.25-2.25a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z';
+        $academicCapIconPath = 'M4.26 10.147a60.438 60.438 0 0 0-.491 6.347A48.62 48.62 0 0 1 12 20.904a48.62 48.62 0 0 1 8.232-4.41 60.46 60.46 0 0 0-.491-6.347m-15.482 0a50.636 50.636 0 0 0-2.658-.813A59.906 59.906 0 0 1 12 3.493a59.903 59.903 0 0 1 10.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.717 50.717 0 0 1 12 13.489a50.702 50.702 0 0 1 7.74-3.342M6.75 15a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm0 0v-3.675A55.378 55.378 0 0 1 12 8.443m-7.007 11.55A5.981 5.981 0 0 0 6.75 15.75v-1.5';
+        $funnelIconPath = 'M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 0 1-.659 1.591l-5.432 5.432a2.25 2.25 0 0 0-.659 1.591v2.927a2.25 2.25 0 0 1-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 0 0-.659-1.591L3.659 7.409A2.25 2.25 0 0 1 3 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0 1 12 3Z';
+        $clipboardIconPath = 'M15 9h3.75M15 12h3.75M15 15h3.75M4.5 19.5h15a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25v10.5A2.25 2.25 0 0 0 4.5 19.5Zm6.75-10.5a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Zm-4.5 4.5a4.5 4.5 0 0 1 4.5 0';
     @endphp
 
     <div class="py-6">
@@ -54,21 +60,56 @@
                 <p class="mb-4 text-sm font-medium text-green-600">{{ __('Student removed successfully.') }}</p>
             @endif
 
-            <div class="bg-gold-50/40 ring-1 ring-gold-200 border-l-4 border-gold-500 rounded-xl p-6 mb-6">
-                <h3 class="text-lg font-bold text-gray-900 mb-4">{{ __('Filter Students') }}</h3>
+            @php
+                $studentStatCards = [
+                    ['label' => 'Total Students', 'value' => $totalStudents, 'theme' => 'dark', 'path' => $peopleIconPath],
+                    ['label' => 'Active', 'value' => $activeStudents, 'theme' => 'green', 'path' => $checkCircleIconPath],
+                    ['label' => 'Inactive', 'value' => $inactiveStudents, 'theme' => 'red', 'path' => $pauseCircleIconPath],
+                    ['label' => 'Completed', 'value' => $completedStudents, 'theme' => 'blue', 'path' => $academicCapIconPath],
+                ];
+                $studentStatThemes = [
+                    'dark' => ['card' => 'bg-navy', 'icon' => 'bg-white/10 text-gold-400', 'value' => 'text-white', 'label' => 'text-gray-300'],
+                    'green' => ['card' => 'bg-green-50', 'icon' => 'bg-white text-green-600', 'value' => 'text-green-700', 'label' => 'text-gray-600'],
+                    'red' => ['card' => 'bg-red-50', 'icon' => 'bg-white text-red-500', 'value' => 'text-red-600', 'label' => 'text-gray-600'],
+                    'blue' => ['card' => 'bg-blue-50', 'icon' => 'bg-white text-blue-600', 'value' => 'text-blue-700', 'label' => 'text-gray-600'],
+                ];
+            @endphp
 
-                <form method="get" action="{{ route('students.index') }}" class="grid grid-cols-1 md:grid-cols-4 gap-4">
-                    <div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-6">
+                @foreach ($studentStatCards as $card)
+                    @php
+                        $theme = $studentStatThemes[$card['theme']];
+                    @endphp
+                    <div class="flex items-center gap-3 sm:gap-4 rounded-2xl {{ $theme['card'] }} p-4 sm:p-5">
+                        <span class="flex h-10 w-10 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-xl {{ $theme['icon'] }}">
+                            <svg class="h-5 w-5 sm:h-6 sm:w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $card['path'] }}" /></svg>
+                        </span>
+                        <div class="min-w-0">
+                            <p class="text-xl sm:text-3xl font-extrabold {{ $theme['value'] }} leading-none">{{ $card['value'] }}</p>
+                            <p class="mt-1 text-xs sm:text-sm {{ $theme['label'] }} whitespace-nowrap">{{ __($card['label']) }}</p>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+
+            <div class="bg-white ring-1 ring-gray-200 rounded-xl p-6 mb-6">
+                <div class="flex items-center gap-2 mb-4">
+                    <svg class="h-5 w-5 text-gold-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $funnelIconPath }}" /></svg>
+                    <h3 class="text-lg font-bold text-gray-900">{{ __('Filter Students') }}</h3>
+                </div>
+
+                <form method="get" action="{{ route('students.index') }}" class="flex flex-wrap items-end gap-4">
+                    <div class="flex-1 min-w-[200px]">
                         <x-input-label for="search" :value="__('Search')" />
                         <div class="relative mt-1">
                             <svg class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" /></svg>
-                            <x-text-input id="search" name="search" type="text" class="block w-full pl-9" placeholder="{{ __('Name, email, or phone') }}" :value="request('search')" />
+                            <x-text-input id="search" name="search" type="text" class="block w-full pl-9" placeholder="{{ __('Name, email, or phone...') }}" :value="request('search')" />
                         </div>
                     </div>
 
-                    <div>
+                    <div class="w-full sm:w-auto">
                         <x-input-label for="status" :value="__('Status')" />
-                        <x-select id="status" name="status" class="mt-1 block w-full">
+                        <x-select id="status" name="status" class="mt-1 block w-full sm:w-36">
                             <option value="">{{ __('All') }}</option>
                             @foreach (['active' => 'Active', 'completed' => 'Completed', 'withdrawn' => 'Withdrawn'] as $value => $label)
                                 <option value="{{ $value }}" @selected(request('status') === $value)>{{ __($label) }}</option>
@@ -76,31 +117,34 @@
                         </x-select>
                     </div>
 
-                    <div>
+                    <div class="w-full sm:w-auto">
                         <x-input-label for="course_id" :value="__('Course')" />
-                        <x-select id="course_id" name="course_id" class="mt-1 block w-full">
-                            <option value="">{{ __('All') }}</option>
+                        <x-select id="course_id" name="course_id" class="mt-1 block w-full sm:w-48">
+                            <option value="">{{ __('All Courses') }}</option>
                             @foreach ($courses as $course)
                                 <option value="{{ $course->id }}" @selected((string) request('course_id') === (string) $course->id)>{{ $course->name }}</option>
                             @endforeach
                         </x-select>
                     </div>
 
-                    <div>
+                    <div class="w-full sm:w-auto">
                         <x-input-label for="payment" :value="__('Payment')" />
-                        <x-select id="payment" name="payment" class="mt-1 block w-full">
+                        <x-select id="payment" name="payment" class="mt-1 block w-full sm:w-36">
                             <option value="">{{ __('All') }}</option>
                             <option value="clear" @selected(request('payment') === 'clear')>{{ __('Clear') }}</option>
                             <option value="locked" @selected(request('payment') === 'locked')>{{ __('Locked') }}</option>
                         </x-select>
                     </div>
 
-                    <div class="md:col-span-4 flex items-center gap-4">
-                        <button type="submit" class="inline-flex items-center gap-2 rounded-lg bg-navy hover:bg-navy-600 px-4 py-2 text-sm font-semibold text-white transition">
-                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 0 1-.659 1.591l-5.432 5.432a2.25 2.25 0 0 0-.659 1.591v2.927a2.25 2.25 0 0 1-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 0 0-.659-1.591L3.659 7.409A2.25 2.25 0 0 1 3 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0 1 12 3Z" /></svg>
+                    <div class="flex items-center gap-2">
+                        <button type="submit" class="inline-flex items-center gap-2 rounded-lg bg-gold-500 hover:bg-gold-600 px-4 py-2.5 text-sm font-bold text-navy transition">
+                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $funnelIconPath }}" /></svg>
                             {{ __('Apply Filters') }}
                         </button>
-                        <a href="{{ route('students.index') }}" class="text-sm text-gray-600 hover:underline">{{ __('Reset') }}</a>
+                        <a href="{{ route('students.index') }}" class="inline-flex items-center gap-2 rounded-lg ring-1 ring-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 transition">
+                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" /></svg>
+                            {{ __('Reset') }}
+                        </a>
                     </div>
                 </form>
             </div>
@@ -254,13 +298,35 @@
                         </div>
 
                         <div class="mt-4">
-                            {{ $students->links() }}
+                            {{ $students->links('students.partials.pagination') }}
                         </div>
                     </div>
                 </div>
             @else
                 <div class="bg-white shadow-sm ring-1 ring-gray-200 rounded-xl p-6">
-                    <h3 class="text-lg font-bold text-gray-900 mb-4">{{ __('Student Records') }}</h3>
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                        <div class="flex items-center gap-2.5">
+                            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gold-100 text-gold-600">
+                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $clipboardIconPath }}" /></svg>
+                            </span>
+                            <h3 class="text-lg font-bold text-gray-900">{{ __('Student Records') }}</h3>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2 print:hidden">
+                            <a href="{{ route('students.export', request()->query()) }}" class="inline-flex items-center gap-2 rounded-lg ring-1 ring-gray-300 bg-white px-3.5 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 transition">
+                                <svg class="h-4 w-4 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17.25v1.007a3 3 0 0 1-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0 1 15 18.257V17.25m6-12V15a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 15V5.25m18 0A2.25 2.25 0 0 0 18.75 3H5.25A2.25 2.25 0 0 0 3 5.25m18 0V12a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 12V5.25" /></svg>
+                                {{ __('Export CSV') }}
+                            </a>
+                            <a href="{{ route('students.export-pdf', request()->query()) }}" class="inline-flex items-center gap-2 rounded-lg ring-1 ring-gray-300 bg-white px-3.5 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 transition">
+                                <svg class="h-4 w-4 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" /></svg>
+                                {{ __('Download PDF') }}
+                            </a>
+                            <button type="button" onclick="window.print()" class="inline-flex items-center gap-2 rounded-lg ring-1 ring-gray-300 bg-white px-3.5 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 transition">
+                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0 1 10.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0 .229 2.523a1.125 1.125 0 0 1-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0 0 21 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.07 48.07 0 0 0-1.913-.247M6.34 18H5.25A2.25 2.25 0 0 1 3 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.054 48.054 0 0 1 1.913-.247m10.5 0a48.536 48.536 0 0 0-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5Zm-3 0h.008v.008H15V10.5Z" /></svg>
+                                {{ __('Print') }}
+                            </button>
+                        </div>
+                    </div>
 
                     <div class="sm:hidden space-y-3">
                         @forelse ($students as $student)
@@ -319,16 +385,17 @@
                     <div class="hidden sm:block overflow-x-auto">
                         <table class="min-w-full">
                             <thead>
-                                <tr class="bg-gold-50/60 rounded-xl text-left text-xs font-semibold uppercase tracking-wider text-gold-800">
+                                <tr class="bg-navy rounded-xl text-left text-xs font-semibold uppercase tracking-wider text-gold-400">
+                                    <th class="px-3 py-3">#</th>
                                     <th class="px-3 py-3">
                                         <span class="inline-flex items-center gap-1.5">
-                                            <svg class="h-4 w-4 text-gold-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 9h3.75M15 12h3.75M15 15h3.75M4.5 19.5h15a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25v10.5A2.25 2.25 0 0 0 4.5 19.5Zm6.75-10.5a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Zm-4.5 4.5a4.5 4.5 0 0 1 4.5 0" /></svg>
+                                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 9h3.75M15 12h3.75M15 15h3.75M4.5 19.5h15a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25v10.5A2.25 2.25 0 0 0 4.5 19.5Zm6.75-10.5a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Zm-4.5 4.5a4.5 4.5 0 0 1 4.5 0" /></svg>
                                             {{ __('Student ID') }}
                                         </span>
                                     </th>
-                                    <th class="px-3 py-3 sticky left-0 z-10 bg-gold-50">
+                                    <th class="px-3 py-3 sticky left-0 z-10 bg-navy">
                                         <span class="inline-flex items-center gap-1.5">
-                                            <svg class="h-4 w-4 text-gold-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 22.5c-2.676 0-5.216-.584-7.499-1.632Z" /></svg>
+                                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 22.5c-2.676 0-5.216-.584-7.499-1.632Z" /></svg>
                                             {{ __('Name') }}
                                         </span>
                                     </th>
@@ -338,7 +405,7 @@
                                     <th class="px-3 py-3">{{ __('Status') }}</th>
                                     <th class="px-3 py-3">{{ __('Payment') }}</th>
                                     <th class="px-3 py-3">{{ __('App Access') }}</th>
-                                    <th class="px-3 py-3"></th>
+                                    <th class="px-3 py-3">{{ __('Actions') }}</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-gray-100">
@@ -348,6 +415,7 @@
                                         $initials = collect(explode(' ', $student->name))->map(fn ($part) => mb_substr($part, 0, 1))->take(2)->implode('');
                                     @endphp
                                     <tr class="border-l-4 {{ $accent['border'] }}">
+                                        <td class="px-3 py-3 text-sm align-top text-gray-500">{{ $students->firstItem() + $loop->index }}</td>
                                         <td class="px-3 py-3 text-xs font-mono align-top text-gray-500">{{ $student->student_id_number }}</td>
                                         <td class="px-3 py-3 text-sm align-top sticky left-0 z-10 bg-white">
                                             <div class="flex items-center gap-2">
@@ -385,27 +453,28 @@
                                             @endif
                                         </td>
                                         <td class="px-3 py-3 text-sm align-top text-right">
-                                            <div class="relative inline-block text-left" x-data="{ open: false }">
-                                                <button type="button" @click="open = !open" class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 text-gray-400 hover:bg-gold-100 hover:text-gold-600 transition">
-                                                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.75c.621 0 1.125-.504 1.125-1.125S12.621 4.5 12 4.5s-1.125.504-1.125 1.125S11.379 6.75 12 6.75Zm0 6c.621 0 1.125-.504 1.125-1.125S12.621 10.5 12 10.5s-1.125.504-1.125 1.125S11.379 12.75 12 12.75Zm0 6c.621 0 1.125-.504 1.125-1.125S12.621 16.5 12 16.5s-1.125.504-1.125 1.125S11.379 18.75 12 18.75Z" /></svg>
-                                                </button>
-                                                <div x-show="open" @click.outside="open = false" x-cloak class="absolute right-0 mt-2 w-40 bg-white rounded-md shadow-lg ring-1 ring-gray-200 py-1 z-10">
-                                                    <a href="{{ route('students.show', $student) }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">{{ __('View') }}</a>
-                                                    <a href="{{ route('students.edit', $student) }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">{{ __('Edit') }}</a>
-                                                    @if (auth()->user()->isAdmin())
-                                                        <form method="post" action="{{ route('students.destroy', $student) }}" onsubmit="return confirm('{{ __('Are you sure you want to remove this student?') }}');">
-                                                            @csrf
-                                                            @method('delete')
-                                                            <button type="submit" class="block w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50">{{ __('Delete') }}</button>
-                                                        </form>
-                                                    @endif
-                                                </div>
+                                            <div class="flex items-center justify-end gap-1">
+                                                <a href="{{ route('students.show', $student) }}" title="{{ __('View') }}" class="flex h-8 w-8 items-center justify-center rounded-lg bg-gray-100 text-gray-500 hover:bg-gray-200 transition">
+                                                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.64 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.64 0-8.573-3.007-9.963-7.178Z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" /></svg>
+                                                </a>
+                                                <a href="{{ route('students.edit', $student) }}" title="{{ __('Edit') }}" class="flex h-8 w-8 items-center justify-center rounded-lg bg-gold-50 text-gold-600 hover:bg-gold-100 transition">
+                                                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125" /></svg>
+                                                </a>
+                                                @if (auth()->user()->isAdmin())
+                                                    <form method="post" action="{{ route('students.destroy', $student) }}" onsubmit="return confirm('{{ __('Are you sure you want to remove this student?') }}');">
+                                                        @csrf
+                                                        @method('delete')
+                                                        <button type="submit" title="{{ __('Delete') }}" class="flex h-8 w-8 items-center justify-center rounded-lg bg-red-50 text-red-500 hover:bg-red-100 transition">
+                                                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" /></svg>
+                                                        </button>
+                                                    </form>
+                                                @endif
                                             </div>
                                         </td>
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="9" class="px-4 py-6 text-center text-sm text-gray-500">
+                                        <td colspan="10" class="px-4 py-6 text-center text-sm text-gray-500">
                                             {{ __('No students registered yet.') }}
                                         </td>
                                     </tr>
@@ -415,7 +484,7 @@
                     </div>
 
                     <div class="mt-4">
-                        {{ $students->links() }}
+                        {{ $students->links('students.partials.pagination') }}
                     </div>
                 </div>
             @endif
