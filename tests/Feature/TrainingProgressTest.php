@@ -32,8 +32,8 @@ class TrainingProgressTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('Beginner Program');
-        $response->assertSee('Total Days');
-        $response->assertSee('Days Remaining');
+        $response->assertSee('Progress');
+        $response->assertSee('Duration');
     }
 
     public function test_the_dashboard_links_to_the_full_training_progress_list(): void
@@ -101,5 +101,71 @@ class TrainingProgressTest extends TestCase
         $response->assertDontSee('Just Started');
         $response->assertDontSee('Already Completed');
         $response->assertSee('View All Enrollments');
+    }
+
+    public function test_it_shows_the_total_students_and_status_tab_counts(): void
+    {
+        $user = User::factory()->create();
+        $course = Course::factory()->create();
+
+        $active = Student::factory()->count(2)->create();
+        foreach ($active as $student) {
+            $student->courses()->attach($course->id, ['enrolled_at' => now(), 'status' => 'active']);
+        }
+
+        $completed = Student::factory()->create();
+        $completed->courses()->attach($course->id, ['enrolled_at' => now(), 'status' => 'completed']);
+
+        $locked = Student::factory()->create();
+        $locked->courses()->attach($course->id, ['enrolled_at' => now(), 'status' => 'locked', 'locked_reason' => 'overdue_balance']);
+
+        $response = $this->actingAs($user)->get('/training-progress');
+
+        $response->assertOk();
+        $response->assertSee('Total Students');
+        $response->assertSee('Active in Training');
+        $response->assertSee('Training Today');
+        $response->assertSee('Training Expired');
+        $response->assertSee('All Students (4)', false);
+        $response->assertSee('Active (2)', false);
+        $response->assertSee('Completed (1)', false);
+        $response->assertSee('Expired (1)', false);
+    }
+
+    public function test_it_filters_the_list_by_status_tab(): void
+    {
+        $user = User::factory()->create();
+        $course = Course::factory()->create();
+
+        $active = Student::factory()->create(['name' => 'Active Student']);
+        $active->courses()->attach($course->id, ['enrolled_at' => now(), 'status' => 'active']);
+
+        $completed = Student::factory()->create(['name' => 'Completed Student']);
+        $completed->courses()->attach($course->id, ['enrolled_at' => now(), 'status' => 'completed']);
+
+        $response = $this->actingAs($user)->get(route('training-progress.index', ['status' => 'completed']));
+
+        $response->assertOk();
+        $response->assertSee('Completed Student');
+        $response->assertDontSee('Active Student');
+    }
+
+    public function test_it_filters_the_list_by_programme(): void
+    {
+        $user = User::factory()->create();
+        $courseA = Course::factory()->create(['name' => 'Programme A']);
+        $courseB = Course::factory()->create(['name' => 'Programme B']);
+
+        $studentA = Student::factory()->create(['name' => 'Student A']);
+        $studentA->courses()->attach($courseA->id, ['enrolled_at' => now(), 'status' => 'active']);
+
+        $studentB = Student::factory()->create(['name' => 'Student B']);
+        $studentB->courses()->attach($courseB->id, ['enrolled_at' => now(), 'status' => 'active']);
+
+        $response = $this->actingAs($user)->get(route('training-progress.index', ['course_id' => $courseA->id]));
+
+        $response->assertOk();
+        $response->assertSee('Student A');
+        $response->assertDontSee('Student B');
     }
 }

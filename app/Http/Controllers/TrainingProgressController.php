@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Attendance;
+use App\Models\Course;
 use App\Models\Enrollment;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -49,11 +51,38 @@ class TrainingProgressController extends Controller
                 ->with('statusFilter', 'approaching_completion');
         }
 
-        $enrollments = Enrollment::with(['student', 'course'])
-            ->latest('enrolled_at')
-            ->paginate(20)
-            ->appends($request->query());
+        // Totals for the Training Overview hero row - independent of
+        // whichever status tab/programme filter is currently applied, so
+        // they always reflect the whole training population.
+        $totalStudents = Enrollment::distinct('student_id')->count('student_id');
+        $statusCounts = [
+            'active' => Enrollment::where('status', 'active')->count(),
+            'completed' => Enrollment::where('status', 'completed')->count(),
+            'locked' => Enrollment::where('status', 'locked')->count(),
+        ];
+        $trainingToday = Attendance::where('status', 'present')
+            ->whereDate('date', today())
+            ->distinct('student_id')
+            ->count('student_id');
 
-        return view('training-progress.index', compact('enrollments'));
+        $status = $request->query('status');
+        $selectedStatus = in_array($status, ['active', 'completed', 'locked'], true) ? $status : null;
+
+        $query = Enrollment::with(['student', 'course'])->latest('enrolled_at');
+
+        if ($selectedStatus) {
+            $query->where('status', $selectedStatus);
+        }
+
+        if ($request->filled('course_id')) {
+            $query->where('course_id', $request->integer('course_id'));
+        }
+
+        $enrollments = $query->paginate(20)->appends($request->query());
+        $courses = Course::orderBy('name')->get(['id', 'name']);
+
+        return view('training-progress.index', compact(
+            'enrollments', 'totalStudents', 'statusCounts', 'trainingToday', 'courses'
+        ))->with('statusFilter', $selectedStatus);
     }
 }
