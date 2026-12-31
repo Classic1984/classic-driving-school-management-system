@@ -32,9 +32,9 @@
                 // cards, the At a Glance group panels, and the dark-navy
                 // status panels further down (Today's Attendance,
                 // Outstanding Payments, New Students, Training Statistics,
-                // Total Payments, Service Processing) all read from this,
-                // so a given color key (e.g. 'purple') always means the
-                // same tile bg/ring/chip/text/edge combination.
+                // Service Processing) all read from this, so a given color
+                // key (e.g. 'purple') always means the same tile
+                // bg/ring/chip/text/edge combination.
                 $tileColorClasses = [
                     'blue' => ['bg' => 'bg-blue-50', 'ring' => 'ring-blue-100', 'chip' => 'bg-blue-100 text-blue-700', 'text' => 'text-blue-600', 'edge' => 'border-blue-500'],
                     'green' => ['bg' => 'bg-green-50', 'ring' => 'ring-green-100', 'chip' => 'bg-green-100 text-green-700', 'text' => 'text-green-600', 'edge' => 'border-green-500'],
@@ -201,6 +201,12 @@
                         'sub' => __('Due').': '.number_format($kpis['certificates_due']).' · '.__("Learner's Permit").': '.number_format(max(0, $learnersPermitStats['charged'] - $learnersPermitStats['completed'])),
                         'href' => route('certificates.index'),
                     ],
+                    [
+                        'title' => 'Approaching Completion', 'value' => number_format($approachingCompletionEnrollments->count()), 'color' => 'orange', 'solid' => 'orange',
+                        'icon' => 'M3 3v1.5M3 21v-6m0 0 2.77-.693a9 9 0 0 1 6.208.682l.108.054a9 9 0 0 0 6.086.71l3.114-.732a48.524 48.524 0 0 1-.005-10.499l-3.11.732a9 9 0 0 1-6.085-.711l-.108-.054a9 9 0 0 0-6.208-.682L3 4.5M3 15V4.5',
+                        'sub' => $approachingCompletionEnrollments->isNotEmpty() ? trans_choice('{1} student nearing the training-day limit|[2,*] :count students nearing the training-day limit', $approachingCompletionEnrollments->count(), ['count' => $approachingCompletionEnrollments->count()]) : __('No students nearing the training-day limit'),
+                        'href' => route('training-progress.index', ['status' => 'approaching_completion']),
+                    ],
                 ]];
                 // Director-only, same restriction as the Approval Centre
                 // link itself and the matching rows elsewhere on this page -
@@ -226,16 +232,21 @@
                     'purple' => ['bg' => 'bg-purple-700', 'text' => 'text-white', 'subtext' => 'text-purple-100', 'chip' => 'bg-white/15 text-white'],
                     'teal' => ['bg' => 'bg-teal-700', 'text' => 'text-white', 'subtext' => 'text-teal-100', 'chip' => 'bg-white/15 text-white'],
                     'red' => ['bg' => 'bg-red-700', 'text' => 'text-white', 'subtext' => 'text-red-100', 'chip' => 'bg-white/15 text-white'],
+                    'orange' => ['bg' => 'bg-orange-700', 'text' => 'text-white', 'subtext' => 'text-orange-100', 'chip' => 'bg-white/15 text-white'],
                 ];
             @endphp
 
             <div class="grid grid-cols-1 sm:grid-cols-2 {{ match (true) {
-                // 8 (a director's full set) divides evenly into two rows of
-                // 4. 7 doesn't divide evenly into any column count up to 6
-                // (fitting it to 6, as the >= 6 case below would, leaves a
-                // near-empty trailing row), so 4 columns there too gives the
-                // tidiest available split (4-then-3) if that count is ever
-                // reached again.
+                // 9 (a director's full set, now that Approaching Completion
+                // joined this row) divides evenly into three rows of 3 -
+                // tidier than the near-empty trailing row 6 or 4 columns
+                // would leave. 8 (everyone else's full set) divides evenly
+                // into two rows of 4. 7 doesn't divide evenly into any
+                // column count up to 6 (fitting it to 6, as the >= 6 case
+                // below would, leaves a near-empty trailing row), so 4
+                // columns there too gives the tidiest available split
+                // (4-then-3) if that count is ever reached again.
+                count($heroCards) === 9 => 'lg:grid-cols-3',
                 count($heroCards) === 8 => 'lg:grid-cols-4',
                 count($heroCards) === 7 => 'lg:grid-cols-4',
                 count($heroCards) >= 6 => 'lg:grid-cols-6',
@@ -305,12 +316,12 @@
                         'decoIcon' => '<path stroke-linecap="round" d="M4 20c4-10 8-14 16-16" /><path stroke-linecap="round" stroke-dasharray="2 2" d="M6 18c3.5-8 7-11.5 13-13.5" />',
                     ],
                     [
-                        'label' => 'Finance', 'sub' => 'Pending Payments', 'value' => '₦'.number_format($kpis['pending_payments'], 2), 'href' => null,
+                        'label' => 'Finance', 'sub' => 'Pending Payments', 'value' => '₦'.number_format($kpis['pending_payments'], 2), 'href' => auth()->user()->isDirector() ? route('payment-reports.index') : null,
                         'chipIcon' => '<ellipse cx="12" cy="17.3" rx="7" ry="2.3" /><path d="M5 17.3V15M19 17.3V15" /><ellipse cx="12" cy="13" rx="7" ry="2.3" /><path d="M5 13V9.5M19 13V9.5" /><ellipse cx="12" cy="7.2" rx="7" ry="2.3" />',
                         'decoIcon' => '<path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18 9 11.25l4.306 4.306a11.95 11.95 0 0 1 5.814-5.518l2.74-1.22m0 0-5.94-2.281m5.94 2.28-2.28 5.941" />',
                     ],
                     [
-                        'label' => 'Certificates & Services', 'sub' => 'Certificates Due', 'value' => number_format($kpis['certificates_due']), 'href' => null,
+                        'label' => 'Certificates & Services', 'sub' => 'Certificates Due', 'value' => number_format($kpis['certificates_due']), 'href' => route('certificates.index'),
                         'chipIcon' => '<circle cx="12" cy="8.5" r="4.25" /><path stroke-linecap="round" stroke-linejoin="round" d="M9.5 12.2 8 21l4-2.2L16 21l-1.5-8.8" /><path stroke-linecap="round" stroke-linejoin="round" d="m10.2 8.4 1.1 1.1 2.3-2.4" />',
                         'decoIcon' => '<path stroke-linecap="round" stroke-linejoin="round" d="M15 9h3.75M15 12h3.75M15 15h3.75M4.5 19.5h15a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25v10.5A2.25 2.25 0 0 0 4.5 19.5Zm6.75-10.5a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Zm-4.5 4.5a4.5 4.5 0 0 1 4.5 0" />',
                     ],
@@ -907,208 +918,6 @@
                 </div>
             </div>
 
-            <div class="flex items-center gap-3 border-l-2 border-gold-500 pl-4 mt-8 mb-2">
-                <h2 class="text-sm font-bold uppercase tracking-wider text-gray-500">{{ __('Needs Attention Today') }}</h2>
-            </div>
-
-            @php
-                $operationIcons = [
-                    'pending_approvals' => 'M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z',
-                    'students_trained' => 'M4.26 10.147a60.436 60.436 0 0 0-.491 6.347A48.627 48.627 0 0 1 12 20.904a48.627 48.627 0 0 1 8.232-4.41 60.46 60.46 0 0 0-.491-6.347m-15.482 0a50.57 50.57 0 0 0-2.658-.813A59.905 59.905 0 0 1 12 3.493a59.902 59.902 0 0 1 10.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.697 50.697 0 0 1 12 13.489a50.702 50.702 0 0 1 7.74-3.342M6.75 15a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm0 0v-3.675A55.378 55.378 0 0 1 12 8.443m-7.007 11.55A5.981 5.981 0 0 0 6.75 15.75v-1.5',
-                    'instructors_active' => 'M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 22.5c-2.676 0-5.216-.584-7.499-1.632Z',
-                    'payments_received_today' => 'M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-9-10.5h16.5a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H3.75a1.5 1.5 0 0 1-1.5-1.5v-9a1.5 1.5 0 0 1 1.5-1.5Z',
-                    'payments_pending_count' => 'M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-9-10.5h16.5a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H3.75a1.5 1.5 0 0 1-1.5-1.5v-9a1.5 1.5 0 0 1 1.5-1.5Z',
-                    'approaching_completion' => 'M3 3v1.5M3 21v-6m0 0 2.77-.693a9 9 0 0 1 6.208.682l.108.054a9 9 0 0 0 6.086.71l3.114-.732a48.524 48.524 0 0 1-.005-10.499l-3.11.732a9 9 0 0 1-6.085-.711l-.108-.054a9 9 0 0 0-6.208-.682L3 4.5M3 15V4.5',
-                    'locked_students' => 'M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z',
-                ];
-
-                // Light-card palette (bg tint / left-edge border / ring / icon
-                // chip / value text) matching the Service Processing cards
-                // further down the page - this section used to be a dark
-                // navy panel with light text, now it's styled the same way
-                // as the rest of the dashboard's status cards.
-                $operationColors = [
-                    'indigo' => ['bg' => 'bg-indigo-50', 'edge' => 'border-indigo-500', 'ring' => 'ring-indigo-100', 'icon' => 'bg-indigo-100 text-indigo-700', 'value' => 'text-indigo-700'],
-                    'blue' => ['bg' => 'bg-blue-50', 'edge' => 'border-blue-500', 'ring' => 'ring-blue-100', 'icon' => 'bg-blue-100 text-blue-700', 'value' => 'text-blue-700'],
-                    'green' => ['bg' => 'bg-green-50', 'edge' => 'border-green-500', 'ring' => 'ring-green-100', 'icon' => 'bg-green-100 text-green-700', 'value' => 'text-green-700'],
-                    'orange' => ['bg' => 'bg-orange-50', 'edge' => 'border-orange-500', 'ring' => 'ring-orange-100', 'icon' => 'bg-orange-100 text-orange-700', 'value' => 'text-orange-700'],
-                    'sky' => ['bg' => 'bg-sky-50', 'edge' => 'border-sky-500', 'ring' => 'ring-sky-100', 'icon' => 'bg-sky-100 text-sky-700', 'value' => 'text-sky-700'],
-                    'purple' => ['bg' => 'bg-purple-50', 'edge' => 'border-purple-500', 'ring' => 'ring-purple-100', 'icon' => 'bg-purple-100 text-purple-700', 'value' => 'text-purple-700'],
-                    'red' => ['bg' => 'bg-red-50', 'edge' => 'border-red-500', 'ring' => 'ring-red-100', 'icon' => 'bg-red-100 text-red-700', 'value' => 'text-red-700', 'dot' => 'bg-red-500'],
-                    'amber' => ['bg' => 'bg-gold-50', 'edge' => 'border-gold-400', 'ring' => 'ring-gold-200', 'icon' => 'bg-gold-100 text-gold-700', 'value' => 'text-gold-700', 'dot' => 'bg-gold-500'],
-                    'emerald' => ['bg' => 'bg-emerald-50', 'edge' => 'border-emerald-500', 'ring' => 'ring-emerald-100', 'icon' => 'bg-emerald-100 text-emerald-700', 'value' => 'text-emerald-700'],
-                ];
-
-                $operationRows = collect([
-                    [
-                        'key' => 'pending_approvals', 'show' => auth()->user()->isDirector(),
-                        'label' => 'Approval(s) Pending', 'description' => 'Applications awaiting approval',
-                        'value' => number_format($todaysOperations['pending_approvals']),
-                        'state' => $todaysOperations['pending_approvals'] > 0 ? 'alert' : 'ok', 'color' => 'indigo',
-                        'href' => route('approvals.index'),
-                    ],
-                    [
-                        'key' => 'students_trained', 'show' => true,
-                        'label' => 'Student(s) Trained Today', 'description' => 'Students who completed training',
-                        'value' => number_format($todaysOperations['students_trained']),
-                        'state' => 'ok', 'color' => 'blue',
-                        'href' => route('training-report.index', ['period' => 'today']),
-                    ],
-                    [
-                        'key' => 'instructors_active', 'show' => true,
-                        'label' => 'Instructor(s) Active Today', 'description' => 'Instructors who are actively training',
-                        'value' => number_format($todaysOperations['instructors_active']),
-                        'state' => 'ok', 'color' => 'orange',
-                        'href' => route('instructor-activity-report.index', ['period' => 'today']),
-                    ],
-                    [
-                        'key' => 'payments_pending_count', 'show' => auth()->user()->isDirector(),
-                        'label' => 'Payment(s) Pending', 'description' => 'Enrollments with an outstanding balance',
-                        'value' => number_format($todaysOperations['payments_pending_count']),
-                        'state' => $todaysOperations['payments_pending_count'] > 0 ? 'alert' : 'ok', 'color' => 'red',
-                        'href' => '#outstanding-payments',
-                    ],
-                    [
-                        'key' => 'approaching_completion', 'show' => true,
-                        'label' => 'Approaching Completion', 'description' => 'Students nearing their training-day limit',
-                        'value' => number_format($todaysOperations['approaching_completion']),
-                        'state' => $todaysOperations['approaching_completion'] > 0 ? 'warn' : 'ok', 'color' => 'amber',
-                        'modal' => $approachingCompletionEnrollments->isNotEmpty() ? 'approaching-completion-modal' : null,
-                    ],
-                    [
-                        'key' => 'locked_students', 'show' => true,
-                        'label' => 'Student(s) Locked', 'description' => 'Students currently locked out',
-                        'value' => number_format($todaysOperations['locked_students']),
-                        'state' => $todaysOperations['locked_students'] > 0 ? 'alert' : 'ok', 'color' => 'purple',
-                        'href' => '#locked-students',
-                    ],
-                    [
-                        'key' => 'payments_received_today', 'show' => true, 'highlight' => true,
-                        'label' => 'Revenue Today', 'description' => 'Total revenue generated today',
-                        'value' => '₦'.number_format($todaysOperations['payments_received_today'], 2),
-                        'state' => 'ok', 'color' => 'emerald',
-                        'modal' => 'todays-payments-modal',
-                    ],
-                ])->filter(fn (array $row) => $row['show'])->values();
-
-                // The bento layout below gives Revenue Today a large hero cell
-                // for a Director, and puts the two attention-needing metrics
-                // in medium cards - a secretary still sees Revenue Today (it's
-                // just today's figure, not a week/month/all-time total), but
-                // as a small supporting tile rather than the hero, since the
-                // pending-payments count it'd otherwise pair with stays
-                // Director-only.
-                $heroKey = auth()->user()->isDirector() ? 'payments_received_today' : 'students_trained';
-                $heroRow = $operationRows->firstWhere('key', $heroKey);
-                $midKeys = auth()->user()->isDirector()
-                    ? ['payments_pending_count', 'approaching_completion']
-                    : ['approaching_completion', 'locked_students'];
-                $midRows = $operationRows->whereIn('key', $midKeys)->values();
-                $smallRows = $operationRows->reject(
-                    fn (array $row) => $row['key'] === $heroKey || in_array($row['key'], $midKeys, true)
-                )->values();
-
-                $operationAccent = fn (array $row) => $operationColors[$row['state'] === 'alert' ? 'red' : ($row['state'] === 'warn' ? 'amber' : $row['color'])];
-                $operationTag = fn (array $row) => ! empty($row['modal']) ? 'button' : (array_key_exists('modal', $row) ? 'div' : 'a');
-            @endphp
-
-            <div class="bg-white shadow-sm ring-1 ring-gray-200 rounded-xl p-6 sm:p-8 mb-6">
-                <div class="flex flex-wrap items-start justify-between gap-4 border-b border-line pb-5">
-                    <div class="flex items-center gap-3 border-l-2 border-gold-500 pl-4">
-                        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gold-500 text-black">
-                            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5 13.5 3l-1.5 7.5h8.25L10.5 21l1.5-7.5H3.75Z" /></svg>
-                        </span>
-                        <div>
-                            <h3 class="text-2xl font-bold text-navy-900">{{ __("Today's Operations") }}</h3>
-                            <p class="text-sm font-medium text-gray-500">{{ __('Real-time overview of key activities') }}</p>
-                        </div>
-                    </div>
-                    <div
-                        x-data="{
-                            now: new Date(),
-                            months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
-                            get dateLabel() {
-                                return this.months[this.now.getMonth()] + ' ' + this.now.getDate() + ', ' + this.now.getFullYear();
-                            },
-                            get timeLabel() {
-                                let hours = this.now.getHours();
-                                const minutes = String(this.now.getMinutes()).padStart(2, '0');
-                                const suffix = hours >= 12 ? 'PM' : 'AM';
-                                hours = hours % 12 || 12;
-                                return String(hours).padStart(2, '0') + ':' + minutes + ' ' + suffix;
-                            },
-                        }"
-                        x-init="setInterval(() => now = new Date(), 1000)"
-                        class="flex items-center gap-2 pt-1 text-xs font-semibold uppercase tracking-wider text-gray-500"
-                    >
-                        <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-gold-500 animate-pulse"></span>
-                        <span x-text="dateLabel">{{ now()->format('l, M j, Y') }}</span>
-                        <span class="text-gray-300">&middot;</span>
-                        <span x-text="timeLabel">{{ now()->format('h:i A') }}</span>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 lg:grid-rows-2 gap-3 mt-6">
-                    @php $heroAccent = $operationColors['emerald']; $heroTag = $operationTag($heroRow); @endphp
-                    <{{ $heroTag }}
-                        @if ($heroTag === 'a') href="{{ $heroRow['href'] }}" @endif
-                        @if ($heroTag === 'button') type="button" x-data x-on:click="$dispatch('open-modal', '{{ $heroRow['modal'] }}')" @endif
-                        class="group relative flex flex-col justify-between overflow-hidden rounded-xl {{ $heroAccent['bg'] }} border-l-4 {{ $heroAccent['edge'] }} p-5 text-left ring-1 {{ $heroAccent['ring'] }} transition hover:shadow-md sm:col-span-2 lg:row-span-2"
-                    >
-                        {{-- Emitted before the label row so the amount precedes the label in the
-                             page source (screen readers / text search read amount-then-label),
-                             then repositioned visually above/below via flex `order`. --}}
-                        <p class="order-2 mt-3 text-3xl font-extrabold whitespace-nowrap {{ $heroAccent['value'] }}"><x-naira-value :value="$heroRow['value']" /></p>
-
-                        <div class="order-1 flex items-center gap-2.5">
-                            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg {{ $heroAccent['icon'] }}">
-                                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $operationIcons[$heroRow['key']] }}" /></svg>
-                            </span>
-                            <p class="text-xs font-semibold uppercase tracking-wider text-gray-600">{{ __($heroRow['label']) }}</p>
-                        </div>
-
-                        <p class="order-3 mt-2 text-xs font-medium text-gray-500">{{ __($heroRow['description']) }}</p>
-                    </{{ $heroTag }}>
-
-                    @foreach ($midRows as $row)
-                        @php $accent = $operationAccent($row); $tag = $operationTag($row); @endphp
-                        <{{ $tag }}
-                            @if ($tag === 'a') href="{{ $row['href'] }}" @endif
-                            @if ($tag === 'button') type="button" x-data x-on:click="$dispatch('open-modal', '{{ $row['modal'] }}')" @endif
-                            class="flex items-center gap-3 rounded-xl {{ $accent['bg'] }} border-l-4 {{ $accent['edge'] }} p-4 text-left ring-1 {{ $accent['ring'] }} transition hover:shadow-md sm:col-span-2"
-                        >
-                            <span class="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-lg {{ $accent['icon'] }}">
-                                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $operationIcons[$row['key']] }}" /></svg>
-                                @if ($row['state'] !== 'ok')
-                                    <span class="absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full {{ $accent['dot'] }} ring-2 ring-white animate-pulse"></span>
-                                @endif
-                            </span>
-                            <div class="flex min-w-0 flex-col">
-                                <p class="order-2 text-xl font-bold whitespace-nowrap {{ $accent['value'] }}">{{ $row['value'] }}</p>
-                                <p class="order-1 truncate text-xs font-semibold uppercase tracking-wider text-gray-600">{{ __($row['label']) }}</p>
-                            </div>
-                        </{{ $tag }}>
-                    @endforeach
-                </div>
-
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-3">
-                    @foreach ($smallRows as $row)
-                        @php $accent = $operationAccent($row); $tag = $operationTag($row); @endphp
-                        <{{ $tag }}
-                            @if ($tag === 'a') href="{{ $row['href'] }}" @endif
-                            @if ($tag === 'button') type="button" x-data x-on:click="$dispatch('open-modal', '{{ $row['modal'] }}')" @endif
-                            class="flex flex-col text-left rounded-lg {{ $accent['bg'] }} border-l-4 {{ $accent['edge'] }} p-3 ring-1 {{ $accent['ring'] }} transition hover:shadow-md"
-                        >
-                            <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-md {{ $accent['icon'] }}">
-                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $operationIcons[$row['key']] }}" /></svg>
-                            </span>
-                            <p class="mt-2 text-lg font-bold whitespace-nowrap {{ $accent['value'] }}">{{ $row['value'] }}</p>
-                            <p class="mt-0.5 text-[11px] font-semibold uppercase tracking-wide leading-tight text-gray-600">{{ __($row['label']) }}</p>
-                        </{{ $tag }}>
-                    @endforeach
-                </div>
-            </div>
-
             @php
                 $usersIconPath = 'M18 18.72a9.094 9.094 0 0 0 3.741-.479 3 3 0 0 0-4.682-2.72m.94 3.198.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0 1 12 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 0 1 6 18.719m12 0a5.971 5.971 0 0 0-.941-3.197m0 0A5.995 5.995 0 0 0 12 12.75a5.995 5.995 0 0 0-5.058 2.772m0 0a3 3 0 0 0-4.681 2.72 8.986 8.986 0 0 0 3.74.477m.94-3.197a5.971 5.971 0 0 0-.94 3.197M15 6.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm6 3a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Zm-13.5 0a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Z';
             @endphp
@@ -1378,30 +1187,6 @@
                     </div>
                 </div>
             </x-modal>
-
-            @if ($approachingCompletionEnrollments->isNotEmpty())
-                <x-modal name="approaching-completion-modal">
-                    <div class="p-6">
-                        <h3 class="text-lg font-bold text-gray-800 mb-4">⏳ {{ __('Approaching Completion') }}</h3>
-                        <div class="max-h-96 overflow-y-auto divide-y divide-gray-100">
-                            @foreach ($approachingCompletionEnrollments as $enrollment)
-                                <div class="py-2.5 flex items-center justify-between gap-4 text-sm">
-                                    <div>
-                                        <a href="{{ route('students.show', $enrollment->student_id) }}" class="text-gold-600 hover:underline font-medium">{{ $enrollment->student->name }}</a>
-                                        <span class="text-gray-500"> — {{ $enrollment->course->name }}</span>
-                                    </div>
-                                    <div class="whitespace-nowrap text-gray-500">
-                                        {{ trans_choice('{1} :count training day remaining|[2,*] :count training days remaining', $enrollment->remainingDays, ['count' => $enrollment->remainingDays]) }}
-                                    </div>
-                                </div>
-                            @endforeach
-                        </div>
-                        <div class="mt-4 text-right">
-                            <x-secondary-button x-on:click="$dispatch('close-modal', 'approaching-completion-modal')">{{ __('Close') }}</x-secondary-button>
-                        </div>
-                    </div>
-                </x-modal>
-            @endif
 
             @if ($atRiskEnrollments->isNotEmpty())
                 @php
@@ -1740,103 +1525,6 @@
                     </div>
                 </div>
             @endforeach
-
-            @if ($paymentTotals)
-                @php
-                    $paymentColorKeys = ['week' => 'amber', 'month' => 'green', 'all_time' => 'violet'];
-                    $paymentPeriodIcon = [
-                        'week' => $periodIllustration['month'],
-                        'month' => $periodIllustration['month'],
-                        'all_time' => 'M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z',
-                    ];
-                @endphp
-
-                <div class="bg-white shadow-sm ring-1 ring-gray-200 rounded-xl p-6 sm:p-8 mt-8">
-                    <div class="flex items-center gap-3 border-l-2 border-gold-500 pl-4">
-                        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gold-500 text-black">
-                            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-9-10.5h16.5a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H3.75a1.5 1.5 0 0 1-1.5-1.5v-9a1.5 1.5 0 0 1 1.5-1.5Z" /></svg>
-                        </span>
-                        <div>
-                            <h3 class="text-2xl font-bold text-navy-900">{{ __('Total Payments') }}</h3>
-                            <p class="text-sm font-medium text-gray-500">{{ __('Overview of all payments received') }}</p>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6">
-                        @foreach (['week' => 'This Week', 'month' => 'This Month', 'all_time' => 'All Time'] as $period => $periodLabel)
-                            @php $accent = $tileColor($paymentColorKeys[$period]); @endphp
-                            <a href="{{ route('payments.index', ['period' => $period]) }}" class="flex flex-col text-left {{ $accent['bg'] }} border-l-4 {{ $accent['edge'] }} rounded-lg p-4 ring-1 {{ $accent['ring'] }} transition hover:shadow-md">
-                                <div class="flex items-center gap-2.5">
-                                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg {{ $accent['chip'] }}">
-                                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $paymentPeriodIcon[$period] }}" /></svg>
-                                    </span>
-                                    <div>
-                                        <p class="text-xs font-semibold uppercase tracking-wider text-gray-600">{{ __($periodLabel) }}</p>
-                                        @if (isset($paymentPeriodRanges[$period]))
-                                            <p class="text-[11px] font-medium text-gray-400">{{ $paymentPeriodRanges[$period] }}</p>
-                                        @endif
-                                    </div>
-                                </div>
-
-                                <p class="text-2xl font-bold mt-3 whitespace-nowrap {{ $accent['text'] }}">₦{{ number_format($paymentTotals[$period], 2) }}</p>
-
-                                <p class="mt-1 text-xs font-medium text-gray-500">{{ __('Total payments received') }}</p>
-                            </a>
-                        @endforeach
-                    </div>
-
-                    <div class="mt-6 rounded-xl bg-gray-50 ring-1 ring-gray-200 p-5">
-                        <div class="flex flex-col sm:flex-row items-stretch gap-4 sm:gap-0 divide-y sm:divide-y-0 sm:divide-x divide-gray-200">
-                            <a href="{{ route('payment-reports.index') }}" class="flex items-center gap-3 sm:pr-6 hover:opacity-80 transition">
-                                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gold-100 text-gold-700">
-                                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18 9 11.25l4.306 4.306a11.95 11.95 0 0 1 5.814-5.518l2.74-1.22m0 0-5.94-2.281m5.94 2.28-2.28 5.941" /></svg>
-                                </span>
-                                <div>
-                                    <p class="text-sm font-bold uppercase tracking-wide text-gold-700">{{ __('Payments Summary') }}</p>
-                                    <p class="text-sm font-medium text-gray-600">{{ __('All amounts are in Nigerian Naira (₦) — view the full financial reports') }}</p>
-                                </div>
-                            </a>
-                            <button type="button" x-data x-on:click="$dispatch('open-modal', 'payment-security-modal')" class="flex items-center gap-3 pt-4 sm:pt-0 sm:pl-6 text-left hover:opacity-80 transition">
-                                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-navy-50 text-navy-800">
-                                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z" /></svg>
-                                </span>
-                                <div>
-                                    <p class="text-sm font-bold text-navy-900">{{ __('Secure & Verified') }}</p>
-                                    <p class="text-sm font-medium text-gray-600">{{ __('All transactions are secure and verified') }}</p>
-                                </div>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <x-modal name="payment-security-modal">
-                    <div class="p-6">
-                        <h3 class="text-lg font-bold text-gray-800 mb-4">🛡️ {{ __('Secure & Verified') }}</h3>
-                        <p class="text-sm text-gray-600 mb-4">{{ __('What keeps every payment on this dashboard accurate and accountable:') }}</p>
-                        <ul class="space-y-3 text-sm text-gray-700">
-                            <li class="flex gap-2">
-                                <span class="text-green-600">✓</span>
-                                <span>{{ __('Every payment is stamped with the staff member who recorded it and a unique receipt number.') }}</span>
-                            </li>
-                            <li class="flex gap-2">
-                                <span class="text-green-600">✓</span>
-                                <span>{{ __('A payment can only be reversed by a director or admin, and requires a reason on record.') }}</span>
-                            </li>
-                            <li class="flex gap-2">
-                                <span class="text-green-600">✓</span>
-                                <span>{{ __('Any correction to how a payment is split across charges is logged in a permanent audit trail.') }}</span>
-                            </li>
-                            <li class="flex gap-2">
-                                <span class="text-green-600">✓</span>
-                                <span>{{ __('Every action - registrations, payments, discounts - is recorded in the system Activity Log.') }}</span>
-                            </li>
-                        </ul>
-                        <div class="mt-4 text-right">
-                            <x-secondary-button x-on:click="$dispatch('close-modal', 'payment-security-modal')">{{ __('Close') }}</x-secondary-button>
-                        </div>
-                    </div>
-                </x-modal>
-            @endif
 
             @if ($serviceProcessing->isNotEmpty())
                 @php

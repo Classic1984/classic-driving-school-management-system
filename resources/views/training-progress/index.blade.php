@@ -43,6 +43,15 @@
                     </div>
                 </div>
 
+                @if (($statusFilter ?? null) === 'approaching_completion')
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-gold-50 px-6 sm:px-8 py-3">
+                        <p class="text-sm font-semibold text-gold-800">
+                            {{ __('Showing only students nearing their training-day limit (:days day(s) or fewer remaining).', ['days' => \App\Models\Enrollment::TRAINING_DAYS_REMAINING_THRESHOLD]) }}
+                        </p>
+                        <a href="{{ route('training-progress.index') }}" class="text-sm font-semibold text-gold-700 hover:text-gold-800">{{ __('View All Enrollments') }} →</a>
+                    </div>
+                @endif
+
                 <div class="p-6 sm:p-8">
                     <div class="overflow-x-auto">
                         <div class="w-full min-w-[1400px]">

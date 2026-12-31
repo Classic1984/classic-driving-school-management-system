@@ -66,4 +66,40 @@ class TrainingProgressTest extends TestCase
         $response->assertOk();
         $response->assertSee('Overdue Balance');
     }
+
+    public function test_the_approaching_completion_filter_only_shows_active_enrollments_near_the_training_day_limit(): void
+    {
+        $user = User::factory()->create();
+
+        $nearlyDone = Student::factory()->create(['name' => 'Nearly Done']);
+        $course = Course::factory()->create(['duration_weeks' => 1]);
+        $nearlyDone->courses()->attach($course->id, ['enrolled_at' => now(), 'status' => 'active', 'fee' => 1000]);
+        for ($day = 1; $day <= 3; $day++) {
+            \App\Models\Attendance::factory()->create([
+                'student_id' => $nearlyDone->id,
+                'course_id' => $course->id,
+                'date' => now()->subDays($day)->toDateString(),
+                'status' => 'present',
+                'duration' => 1,
+            ]);
+        }
+
+        // Plenty of training days left - must not appear in the filtered list.
+        $justStarted = Student::factory()->create(['name' => 'Just Started']);
+        $justStarted->courses()->attach(Course::factory()->create(['duration_weeks' => 4])->id, [
+            'enrolled_at' => now(), 'status' => 'active', 'fee' => 1000,
+        ]);
+
+        // Completed - no longer "active", must not appear either.
+        $completed = Student::factory()->create(['name' => 'Already Completed']);
+        $completed->courses()->attach($course->id, ['enrolled_at' => now(), 'status' => 'completed', 'fee' => 1000]);
+
+        $response = $this->actingAs($user)->get(route('training-progress.index', ['status' => 'approaching_completion']));
+
+        $response->assertOk();
+        $response->assertSee('Nearly Done');
+        $response->assertDontSee('Just Started');
+        $response->assertDontSee('Already Completed');
+        $response->assertSee('View All Enrollments');
+    }
 }
