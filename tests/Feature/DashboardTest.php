@@ -564,7 +564,7 @@ class DashboardTest extends TestCase
         $response->assertSee('name="search"', false);
     }
 
-    public function test_dashboard_lists_students_with_outstanding_balances(): void
+    public function test_dashboard_computes_upcoming_payments_for_students_with_outstanding_balances(): void
     {
         $user = User::factory()->create();
         $student = Student::factory()->create(['name' => 'Chidinma Eze']);
@@ -578,12 +578,14 @@ class DashboardTest extends TestCase
         $response = $this->actingAs($user)->get('/dashboard');
 
         $response->assertOk();
-        $response->assertSee('Outstanding Payments');
-        $response->assertSee('Chidinma Eze');
-        $response->assertSee('1,000.00');
+        $response->assertViewHas('upcomingPayments', function ($upcomingPayments) use ($student) {
+            $match = $upcomingPayments->firstWhere('student_id', $student->id);
+
+            return $match !== null && (float) $match->balance() === 1000.0;
+        });
     }
 
-    public function test_dashboard_lists_completed_enrollments_with_an_outstanding_balance(): void
+    public function test_dashboard_computes_upcoming_payments_for_completed_enrollments_with_an_outstanding_balance(): void
     {
         // Training completion no longer implies payment is cleared, so a
         // completed-but-unpaid enrollment must still surface here.
@@ -599,12 +601,14 @@ class DashboardTest extends TestCase
         $response = $this->actingAs($user)->get('/dashboard');
 
         $response->assertOk();
-        $response->assertSee('Outstanding Payments');
-        $response->assertSee('Completed But Owing');
-        $response->assertSee('500.00');
+        $response->assertViewHas('upcomingPayments', function ($upcomingPayments) use ($student) {
+            $match = $upcomingPayments->firstWhere('student_id', $student->id);
+
+            return $match !== null && (float) $match->balance() === 500.0;
+        });
     }
 
-    public function test_dashboard_does_not_list_fully_paid_enrollments_as_outstanding(): void
+    public function test_dashboard_does_not_count_fully_paid_enrollments_as_upcoming_payments(): void
     {
         $user = User::factory()->create();
         $student = Student::factory()->create(['name' => 'Fully Paid Student']);
@@ -624,16 +628,16 @@ class DashboardTest extends TestCase
         $response = $this->actingAs($user)->get('/dashboard');
 
         $response->assertOk();
-        $response->assertDontSee('Outstanding Payments');
+        $response->assertViewHas('upcomingPayments', fn ($upcomingPayments) => $upcomingPayments->isEmpty());
     }
 
-    public function test_dashboard_shows_outstanding_payments_as_upcoming_and_locked_count_boxes(): void
+    public function test_dashboard_computes_upcoming_and_locked_enrollment_counts(): void
     {
         // Once an enrollment actually goes overdue the system locks it on
         // its own (Enrollment::applyLockingRules()), so there's no
         // separate "overdue" state to show here - just still-active
         // students who owe money (Upcoming) and the ones already locked
-        // over it (Locked), combined in one widget instead of two.
+        // over it (Locked).
         $user = User::factory()->create();
         $upcoming = Student::factory()->create(['name' => 'Upcoming Payer']);
         $upcomingCourse = Course::factory()->create(['fee' => 2000]);
@@ -655,11 +659,14 @@ class DashboardTest extends TestCase
         $response = $this->actingAs($user)->get('/dashboard');
 
         $response->assertOk();
-        $response->assertSee('Outstanding Payments');
-        $response->assertSeeInOrder(['Upcoming', '1']);
-        $response->assertSeeInOrder(['Locked', '1']);
-        $response->assertSee('Upcoming Payer');
-        $response->assertSee('Locked Payer');
+        $response->assertViewHas(
+            'upcomingPayments',
+            fn ($upcomingPayments) => $upcomingPayments->count() === 1 && $upcomingPayments->first()->student_id === $upcoming->id
+        );
+        $response->assertViewHas(
+            'lockedEnrollments',
+            fn ($lockedEnrollments) => $lockedEnrollments->count() === 1 && $lockedEnrollments->first()->student_id === $locked->id
+        );
     }
 
     public function test_dashboard_does_not_double_count_a_locked_enrollment_as_upcoming(): void
@@ -677,8 +684,8 @@ class DashboardTest extends TestCase
         $response = $this->actingAs($user)->get('/dashboard');
 
         $response->assertOk();
-        $response->assertSeeInOrder(['Locked', '1']);
-        $response->assertDontSee('Upcoming');
+        $response->assertViewHas('lockedEnrollments', fn ($lockedEnrollments) => $lockedEnrollments->count() === 1);
+        $response->assertViewHas('upcomingPayments', fn ($upcomingPayments) => $upcomingPayments->isEmpty());
     }
 
     public function test_dashboard_shows_student_training_progress(): void
@@ -726,7 +733,6 @@ class DashboardTest extends TestCase
         $response = $this->actingAs($user)->get('/dashboard');
 
         $response->assertOk();
-        $response->assertSee('Click to view names');
         $response->assertSee('Ngozi Chukwu');
         $response->assertSee('Weekday Program');
     }
@@ -855,12 +861,12 @@ class DashboardTest extends TestCase
 
         $response->assertOk();
         // The school is closed Sundays, so even an otherwise-expected
-        // weekday student isn't counted as absent - but the widget itself
-        // still shows, same as any other day.
-        $response->assertSeeInOrder(["Today's Attendance", 'Present', '0', 'Absent', '0']);
+        // weekday student isn't counted as absent - but the Training &
+        // Operations breakdown rows still show, same as any other day.
+        $response->assertSeeInOrder(['Present Today', '0', 'Absent Today', '0']);
     }
 
-    public function test_dashboard_always_shows_the_attendance_widget_even_with_nothing_to_show(): void
+    public function test_dashboard_always_shows_present_and_absent_today_even_with_nothing_to_show(): void
     {
         $this->travelTo(Carbon::parse('next Monday')->setTime(10, 0));
 
@@ -869,10 +875,10 @@ class DashboardTest extends TestCase
         $response = $this->actingAs($user)->get('/dashboard');
 
         $response->assertOk();
-        // Staff shouldn't have to wonder whether the dashboard broke - the
-        // widget is always there, it just shows 0/0 when there's genuinely
+        // Staff shouldn't have to wonder whether the dashboard broke - these
+        // rows are always there, they just show 0/0 when there's genuinely
         // nothing to report.
-        $response->assertSeeInOrder(["Today's Attendance", 'Present', '0', 'Absent', '0']);
+        $response->assertSeeInOrder(['Present Today', '0', 'Absent Today', '0']);
     }
 
     public function test_dashboard_shows_completed_training_status(): void
@@ -910,7 +916,7 @@ class DashboardTest extends TestCase
         $response->assertSee('Expired');
     }
 
-    public function test_dashboard_lists_locked_students_with_their_lock_reason(): void
+    public function test_dashboard_computes_locked_enrollments_with_their_lock_reason(): void
     {
         $user = User::factory()->create();
         $overdueStudent = Student::factory()->create(['name' => 'Overdue Student']);
@@ -933,24 +939,14 @@ class DashboardTest extends TestCase
         $response = $this->actingAs($user)->get('/dashboard');
 
         $response->assertOk();
-        $response->assertSee('Locked Students');
-        $response->assertSee('Overdue Student');
-        $response->assertSee('Overdue Balance');
-        $response->assertSee('15,000.00');
-        $response->assertSee('Expired Student');
-        $response->assertSee('Training Period Expired');
-        $response->assertSeeInOrder(['Locked', '2']);
-    }
+        $response->assertViewHas('lockedEnrollments', function ($lockedEnrollments) use ($overdueStudent, $expiredStudent) {
+            $overdueMatch = $lockedEnrollments->firstWhere('student_id', $overdueStudent->id);
+            $expiredMatch = $lockedEnrollments->firstWhere('student_id', $expiredStudent->id);
 
-    public function test_dashboard_does_not_show_the_locked_students_section_when_nobody_is_locked(): void
-    {
-        $user = User::factory()->create();
-        Student::factory()->create();
-
-        $response = $this->actingAs($user)->get('/dashboard');
-
-        $response->assertOk();
-        $response->assertDontSee('Locked Students');
+            return $lockedEnrollments->count() === 2
+                && $overdueMatch !== null && $overdueMatch->locked_reason === 'overdue_balance' && (float) $overdueMatch->balance() === 15000.0
+                && $expiredMatch !== null && $expiredMatch->locked_reason === 'training_period_expired';
+        });
     }
 
     public function test_dashboard_only_shows_the_reactivate_link_to_directors_for_expired_training_period_locks(): void
@@ -998,10 +994,13 @@ class DashboardTest extends TestCase
         $response = $this->actingAs($user)->get('/dashboard');
 
         $response->assertOk();
-        $response->assertSee('Service Processing');
-        $response->assertSee('Jane Roe');
-        $response->assertSee("Driver's License Processing");
-        $response->assertSee('50%');
+        $response->assertViewHas('serviceProcessing', function ($serviceProcessing) use ($student) {
+            $match = $serviceProcessing->firstWhere('student_id', $student->id);
+
+            return $match !== null
+                && $match->service->name === "Driver's License Processing"
+                && $match->processingProgressPercent() === 50;
+        });
     }
 
     public function test_dashboard_does_not_crash_on_a_processing_service_with_no_started_at(): void
@@ -1022,7 +1021,7 @@ class DashboardTest extends TestCase
         $response = $this->actingAs($user)->get('/dashboard');
 
         $response->assertOk();
-        $response->assertSee('No Start Date');
+        $response->assertViewHas('serviceProcessing', fn ($serviceProcessing) => $serviceProcessing->firstWhere('student_id', $student->id) !== null);
     }
 
     public function test_dashboard_flags_overdue_service_processing(): void
@@ -1040,7 +1039,11 @@ class DashboardTest extends TestCase
         $response = $this->actingAs($user)->get('/dashboard');
 
         $response->assertOk();
-        $response->assertSee('Overdue');
+        $response->assertViewHas('serviceProcessing', function ($serviceProcessing) use ($student) {
+            $match = $serviceProcessing->firstWhere('student_id', $student->id);
+
+            return $match !== null && $match->isOverdueProcessing();
+        });
     }
 
     public function test_dashboard_does_not_show_a_service_with_no_tracked_turnaround(): void
@@ -1058,7 +1061,7 @@ class DashboardTest extends TestCase
         $response = $this->actingAs($user)->get('/dashboard');
 
         $response->assertOk();
-        $response->assertDontSee('Service Processing');
+        $response->assertViewHas('serviceProcessing', fn ($serviceProcessing) => $serviceProcessing->isEmpty());
     }
 
     public function test_dashboard_does_not_show_completed_or_not_started_service_processing(): void
@@ -1082,7 +1085,7 @@ class DashboardTest extends TestCase
         $response = $this->actingAs($user)->get('/dashboard');
 
         $response->assertOk();
-        $response->assertDontSee('Service Processing');
+        $response->assertViewHas('serviceProcessing', fn ($serviceProcessing) => $serviceProcessing->isEmpty());
     }
 
     protected function attendDays(Student $student, Course $course, int $days): void
@@ -1724,7 +1727,7 @@ class DashboardTest extends TestCase
         $response = $this->actingAs($user)->get('/dashboard');
 
         $response->assertOk();
-        $response->assertSee('Service Processing');
+        $response->assertViewHas('serviceProcessing', fn ($serviceProcessing) => $serviceProcessing->firstWhere('student_id', $student->id) !== null);
         $response->assertDontSee("Driver's License Requests");
     }
 
