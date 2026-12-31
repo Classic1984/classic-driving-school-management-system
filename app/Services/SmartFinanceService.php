@@ -56,13 +56,66 @@ class SmartFinanceService
      * the same way a return would - it's an internal reassignment, not
      * new income or a new outflow.
      *
+     * Always the true all-time running total, regardless of what period
+     * the Allocation Accounts list is being viewed under (see
+     * periodActivity()) - this is what an expense's amount is actually
+     * checked against, so it must never be scoped to a shorter window.
+     *
      * @return array<string, array{allocated: float, spent: float, available: float}>
      */
     public static function balances(): array
     {
+        $activity = self::activityTotals(null);
+
+        $balances = [];
+
+        foreach (array_keys(Expense::ACCOUNTS) as $account) {
+            $balances[$account] = [
+                'allocated' => $activity[$account]['allocated'],
+                'spent' => $activity[$account]['spent'],
+                'available' => round($activity[$account]['allocated'] - $activity[$account]['spent'], 2),
+            ];
+        }
+
+        return $balances;
+    }
+
+    /**
+     * Same allocated/spent figures as balances(), but scoped to the given
+     * period ('week', 'month', 'year', or 'all') instead of all-time - for
+     * the Allocation Accounts period filter. Carries no 'available' key:
+     * the headline available balance is always the all-time one from
+     * balances(), never a period-scoped figure.
+     *
+     * @return array<string, array{allocated: float, spent: float}>
+     */
+    public static function periodActivity(string $period): array
+    {
+        return self::activityTotals(self::periodRange($period));
+    }
+
+    /**
+     * @return array{0: Carbon, 1: Carbon}|null Null means all-time (no filter).
+     */
+    protected static function periodRange(string $period): ?array
+    {
+        return match ($period) {
+            'week' => [now()->startOfWeek(), now()->endOfDay()],
+            'month' => [now()->startOfMonth(), now()->endOfDay()],
+            'year' => [now()->startOfYear(), now()->endOfDay()],
+            default => null,
+        };
+    }
+
+    /**
+     * @param  array{0: Carbon, 1: Carbon}|null  $range
+     * @return array<string, array{allocated: float, spent: float}>
+     */
+    protected static function activityTotals(?array $range): array
+    {
         $allocated = array_fill_keys(array_keys(Expense::ACCOUNTS), 0.0);
 
-        foreach (self::eligibleIncome() as $income) {
+        foreach (self::eligibleIncome($range) as $income) {
             foreach (self::allocationForAmount($income['amount'], $income['date']) as $account => $amount) {
                 $allocated[$account] += $amount;
             }
@@ -72,29 +125,31 @@ class SmartFinanceService
 
         Expense::paid()
             ->whereNotNull('account')
+            ->when($range, fn ($query) => $query->whereBetween('expense_date', $range))
             ->get(['account', 'amount', 'category'])
             ->each(function (Expense $expense) use (&$spent) {
                 $signedAmount = $expense->isIncome() ? -(float) $expense->amount : (float) $expense->amount;
                 $spent[$expense->account] = ($spent[$expense->account] ?? 0.0) + $signedAmount;
             });
 
-        SmartAccountTransfer::all(['from_account', 'to_account', 'amount'])
+        SmartAccountTransfer::query()
+            ->when($range, fn ($query) => $query->whereBetween('created_at', $range))
+            ->get(['from_account', 'to_account', 'amount'])
             ->each(function (SmartAccountTransfer $transfer) use (&$spent) {
                 $spent[$transfer->from_account] = ($spent[$transfer->from_account] ?? 0.0) + (float) $transfer->amount;
                 $spent[$transfer->to_account] = ($spent[$transfer->to_account] ?? 0.0) - (float) $transfer->amount;
             });
 
-        $balances = [];
+        $totals = [];
 
         foreach (array_keys(Expense::ACCOUNTS) as $account) {
-            $balances[$account] = [
+            $totals[$account] = [
                 'allocated' => round($allocated[$account], 2),
                 'spent' => round($spent[$account], 2),
-                'available' => round($allocated[$account] - $spent[$account], 2),
             ];
         }
 
-        return $balances;
+        return $totals;
     }
 
     /**
@@ -199,15 +254,18 @@ class SmartFinanceService
      * Every paid student Payment and every CorporatePayment - the two
      * income streams Smart Finance allocates across the four accounts.
      *
+     * @param  array{0: Carbon, 1: Carbon}|null  $range
      * @return Collection<int, array{amount: float, date: Carbon}>
      */
-    protected static function eligibleIncome(): Collection
+    protected static function eligibleIncome(?array $range = null): Collection
     {
         $payments = Payment::where('status', 'paid')
+            ->when($range, fn ($query) => $query->whereBetween('payment_date', $range))
             ->get(['amount', 'payment_date'])
             ->map(fn (Payment $payment) => ['amount' => (float) $payment->amount, 'date' => $payment->payment_date]);
 
         $corporatePayments = CorporatePayment::query()
+            ->when($range, fn ($query) => $query->whereBetween('payment_date', $range))
             ->get(['amount', 'payment_date'])
             ->map(fn (CorporatePayment $payment) => ['amount' => (float) $payment->amount, 'date' => $payment->payment_date]);
 

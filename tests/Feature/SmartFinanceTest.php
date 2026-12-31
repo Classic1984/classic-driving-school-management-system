@@ -199,6 +199,45 @@ class SmartFinanceTest extends TestCase
         $this->assertSame(0.0, $balances['operating']['spent']);
     }
 
+    // --- Period filter ----------------------------------------------------
+
+    public function test_period_activity_only_counts_allocations_and_spending_within_the_period(): void
+    {
+        $this->setAllocation(['effective_from' => now()->subYear()->toDateString()]);
+        Payment::factory()->create(['amount' => 100000, 'payment_date' => now()->subMonths(2)->toDateString(), 'status' => 'paid']);
+        Payment::factory()->create(['amount' => 50000, 'payment_date' => now()->toDateString(), 'status' => 'paid']);
+        Expense::factory()->create(['category' => 'fuel', 'account' => 'operating', 'amount' => 5000, 'status' => 'paid', 'expense_date' => now()->subMonths(2)->toDateString()]);
+
+        $monthActivity = SmartFinanceService::periodActivity('month');
+
+        // Only this month's ₦50,000 payment is allocated - the ₦100,000
+        // payment and the ₦5,000 expense from two months ago drop out.
+        $this->assertSame(20000.0, $monthActivity['operating']['allocated']);
+        $this->assertSame(0.0, $monthActivity['operating']['spent']);
+    }
+
+    public function test_period_activity_does_not_affect_the_headline_available_balance(): void
+    {
+        $this->setAllocation(['effective_from' => now()->subYear()->toDateString()]);
+        Payment::factory()->create(['amount' => 100000, 'payment_date' => now()->subMonths(2)->toDateString(), 'status' => 'paid']);
+
+        // The all-time running balance stays the same no matter which
+        // period the Allocation Accounts list is being viewed under.
+        $balances = SmartFinanceService::balances();
+
+        $this->assertSame(40000.0, $balances['operating']['available']);
+    }
+
+    public function test_the_dashboard_defaults_to_this_month_and_accepts_a_period_query_param(): void
+    {
+        $this->setAllocation();
+        $director = User::factory()->director()->create();
+
+        $this->actingAs($director)->get(route('smart-finance.index'))->assertOk()->assertSee('This Month');
+        $this->actingAs($director)->get(route('smart-finance.index', ['period' => 'year']))->assertOk()->assertSee('This Year');
+        $this->actingAs($director)->get(route('smart-finance.index', ['period' => 'not-a-real-period']))->assertOk()->assertSee('This Month');
+    }
+
     // --- Enforcement ----------------------------------------------------
 
     public function test_without_any_allocation_configured_expenses_are_never_blocked(): void
