@@ -465,21 +465,24 @@
                             $hiddenRowCount = max(0, count($group['rows']) - $visibleRowCount);
                         @endphp
                         <div class="rounded-xl bg-white ring-1 ring-gray-200 shadow-sm overflow-hidden" x-data="{ expanded: false }">
-                            <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 bg-navy px-5 py-4">
-                                <div class="flex items-center gap-2.5">
-                                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gold-500/15 text-gold-400 ring-1 ring-gold-400/30">
+                            <div class="flex flex-wrap items-start justify-between gap-x-3 gap-y-1 bg-navy px-5 py-4">
+                                <div class="flex min-w-0 items-start gap-2.5">
+                                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gold-500/15 text-gold-400 ring-1 ring-gold-400/30">
                                         <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $group['icon'] }}" /></svg>
                                     </span>
-                                    <h3 class="text-sm font-bold uppercase tracking-widest text-white">{{ __($group['title']) }}</h3>
+                                    <div class="min-w-0">
+                                        <h3 class="text-sm font-bold uppercase tracking-widest text-white">{{ __($group['title']) }}</h3>
+                                        @if (! empty($panelExtraAction[$group['title']]))
+                                            <a href="{{ $panelExtraAction[$group['title']]['href'] }}" class="mt-0.5 block text-xs font-semibold text-gold-300 hover:text-gold-200">{{ __($panelExtraAction[$group['title']]['label']) }}</a>
+                                        @endif
+                                    </div>
                                 </div>
-                                <div class="flex items-center gap-3 shrink-0">
-                                    @if (! empty($panelExtraAction[$group['title']]))
-                                        <a href="{{ $panelExtraAction[$group['title']]['href'] }}" class="text-sm font-semibold text-gold-400 hover:text-gold-300">{{ __($panelExtraAction[$group['title']]['label']) }}</a>
-                                    @endif
-                                    @if ($panelViewAll[$group['title']] ?? null)
-                                        <a href="{{ $panelViewAll[$group['title']] }}" class="text-sm font-semibold text-gray-400 hover:text-gold-300">{{ __('View All') }}</a>
-                                    @endif
-                                </div>
+                                @if ($panelViewAll[$group['title']] ?? null)
+                                    <a href="{{ $panelViewAll[$group['title']] }}" class="inline-flex shrink-0 items-center gap-0.5 text-sm font-semibold text-gold-400 hover:text-gold-300">
+                                        {{ __('View All') }}
+                                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" /></svg>
+                                    </a>
+                                @endif
                             </div>
 
                             <div class="p-5">
