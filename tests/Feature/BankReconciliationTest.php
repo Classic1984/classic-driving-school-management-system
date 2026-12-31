@@ -128,6 +128,28 @@ class BankReconciliationTest extends TestCase
         $this->assertSame('ignored', $line->fresh()->status);
     }
 
+    public function test_a_director_can_delete_a_line(): void
+    {
+        $director = User::factory()->director()->create();
+        $reconciliation = BankReconciliation::create(['period_start' => '2026-11-01', 'period_end' => '2026-11-30', 'status' => 'in_progress', 'created_by' => $director->id]);
+        $line = $reconciliation->lines()->create(['line_date' => '2026-11-12', 'description' => 'Added by mistake', 'amount' => -500]);
+
+        $this->actingAs($director)->delete(route('bank-reconciliation.lines.destroy', [$reconciliation, $line]));
+
+        $this->assertModelMissing($line);
+    }
+
+    public function test_a_line_cannot_be_deleted_once_the_reconciliation_is_completed(): void
+    {
+        $director = User::factory()->director()->create();
+        $reconciliation = BankReconciliation::create(['period_start' => '2026-11-01', 'period_end' => '2026-11-30', 'status' => 'completed', 'created_by' => $director->id]);
+        $line = $reconciliation->lines()->create(['line_date' => '2026-11-12', 'description' => 'Bank fee', 'amount' => -500]);
+
+        $this->actingAs($director)->delete(route('bank-reconciliation.lines.destroy', [$reconciliation, $line]))->assertNotFound();
+
+        $this->assertModelExists($line);
+    }
+
     public function test_uploading_a_csv_creates_and_matches_lines(): void
     {
         $director = User::factory()->director()->create();

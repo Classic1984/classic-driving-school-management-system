@@ -21,6 +21,9 @@
         $checkCircleIconPath = 'm4.5 12.75 6 6 9-13.5';
         $swapIconPath = 'M7.5 21 3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5';
         $xmarkIconPath = 'M6 18 18 6M6 6l12 12';
+        $eyeIconPath = 'M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z';
+        $eyePupilIconPath = 'M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z';
+        $trashIconPath = 'm14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0';
 
         $totalLines = $bankReconciliation->lines->count();
         $matchedCount = $bankReconciliation->lines->where('status', 'matched')->count();
@@ -33,6 +36,7 @@
             'line-matched' => __('Line matched.'),
             'line-unmatched' => __('Line unmatched.'),
             'line-ignored' => __('Line marked as ignored.'),
+            'line-deleted' => __('Line deleted.'),
             'reconciliation-completed' => __('Reconciliation completed.'),
         ];
     @endphp
@@ -78,8 +82,13 @@
                 </div>
             </div>
 
-            <div class="rounded-xl bg-navy text-white overflow-hidden">
-                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5 px-6 py-5">
+            <div class="relative overflow-hidden rounded-xl bg-navy text-white">
+                <svg class="pointer-events-none absolute right-0 top-0 h-full w-56 text-gold-400/10 hidden sm:block" fill="none" viewBox="0 0 160 110" preserveAspectRatio="xMidYMid meet">
+                    <path stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M20 95h120M26 95V48M44 95V48M62 95V48M80 95V48M98 95V48M116 95V48M134 95V48M14 48 80 15l66 33M30 48h100" />
+                    <text x="80" y="76" text-anchor="middle" font-size="19" font-weight="800" fill="currentColor" font-family="Georgia, serif" letter-spacing="2">BANK</text>
+                </svg>
+
+                <div class="relative flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5 px-6 py-5">
                     <div class="flex items-center gap-4">
                         <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/10 text-gold-400">
                             <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $calendarIconPath }}" /></svg>
@@ -100,44 +109,28 @@
                             @endif
                         </div>
                     </div>
-
-                    @php
-                        $statTiles = [
-                            ['label' => 'Bank Lines', 'value' => $totalLines, 'icon' => 'bg-blue-400/20 text-blue-300', 'path' => $swapIconPath],
-                            ['label' => 'Matched', 'value' => $matchedCount, 'icon' => 'bg-green-400/20 text-green-300', 'path' => $checkCircleIconPath],
-                            ['label' => 'Unmatched', 'value' => $unmatchedCount, 'icon' => 'bg-amber-400/20 text-amber-300', 'path' => $arrowPathIconPath],
-                            ['label' => 'Ignored', 'value' => $ignoredCount, 'icon' => 'bg-red-400/20 text-red-300', 'path' => $xmarkIconPath],
-                        ];
-                    @endphp
-
-                    <div class="hidden sm:flex items-center divide-x divide-white/10">
-                        @foreach ($statTiles as $tile)
-                            <div class="flex items-center gap-3 px-5 first:pl-0 last:pr-0">
-                                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg {{ $tile['icon'] }}">
-                                    <svg class="h-4.5 w-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $tile['path'] }}" /></svg>
-                                </span>
-                                <div>
-                                    <p class="text-lg font-extrabold leading-none">{{ $tile['value'] }}</p>
-                                    <p class="mt-1 text-xs text-navy-200 whitespace-nowrap">{{ __($tile['label']) }}</p>
-                                </div>
-                            </div>
-                        @endforeach
-                    </div>
-
-                    <div class="sm:hidden grid grid-cols-2 gap-3">
-                        @foreach ($statTiles as $tile)
-                            <div class="flex items-center gap-2.5 rounded-lg bg-white/5 px-3 py-2.5">
-                                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg {{ $tile['icon'] }}">
-                                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $tile['path'] }}" /></svg>
-                                </span>
-                                <div>
-                                    <p class="text-base font-extrabold leading-none">{{ $tile['value'] }}</p>
-                                    <p class="mt-1 text-xs text-navy-200 whitespace-nowrap">{{ __($tile['label']) }}</p>
-                                </div>
-                            </div>
-                        @endforeach
-                    </div>
                 </div>
+            </div>
+
+            @php
+                $statTiles = [
+                    ['label' => 'Bank Lines', 'value' => $totalLines, 'bg' => 'bg-navy', 'text' => 'text-white', 'subtext' => 'text-gray-400', 'icon' => 'bg-gold-500/15 text-gold-400', 'path' => $swapIconPath],
+                    ['label' => 'Matched', 'value' => $matchedCount, 'bg' => 'bg-green-50 ring-1 ring-green-100', 'text' => 'text-green-700', 'subtext' => 'text-green-700/70', 'icon' => 'bg-green-100 text-green-600', 'path' => $checkCircleIconPath],
+                    ['label' => 'Unmatched', 'value' => $unmatchedCount, 'bg' => 'bg-amber-50 ring-1 ring-amber-100', 'text' => 'text-amber-700', 'subtext' => 'text-amber-700/70', 'icon' => 'bg-amber-100 text-amber-600', 'path' => $arrowPathIconPath],
+                    ['label' => 'Ignored', 'value' => $ignoredCount, 'bg' => 'bg-red-50 ring-1 ring-red-100', 'text' => 'text-red-700', 'subtext' => 'text-red-700/70', 'icon' => 'bg-red-100 text-red-600', 'path' => $xmarkIconPath],
+                ];
+            @endphp
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                @foreach ($statTiles as $tile)
+                    <div class="rounded-xl {{ $tile['bg'] }} p-5">
+                        <span class="flex h-10 w-10 items-center justify-center rounded-xl {{ $tile['icon'] }}">
+                            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $tile['path'] }}" /></svg>
+                        </span>
+                        <p class="mt-3 text-2xl font-extrabold {{ $tile['text'] }}">{{ $tile['value'] }}</p>
+                        <p class="text-xs {{ $tile['subtext'] }}">{{ __($tile['label']) }}</p>
+                    </div>
+                @endforeach
             </div>
 
             @if ($bankReconciliation->status === 'in_progress')
@@ -170,12 +163,15 @@
                         </div>
 
                         <div>
-                            <p class="text-xs text-gray-500 mb-2">{{ __('Add one line by hand.') }}</p>
+                            <p class="text-xs font-semibold text-gray-700 mb-2">{{ __('Add one line manually:') }}</p>
                             <form method="POST" action="{{ route('bank-reconciliation.lines.store', $bankReconciliation) }}" class="flex flex-wrap items-end gap-2">
                                 @csrf
                                 <input type="date" name="line_date" required class="rounded-lg ring-1 ring-gray-300 border-0 text-sm focus:border-gold-500 focus:ring-gold-500">
                                 <input type="text" name="description" placeholder="{{ __('Description') }}" required class="flex-1 min-w-[140px] rounded-lg ring-1 ring-gray-300 border-0 text-sm focus:border-gold-500 focus:ring-gold-500">
-                                <input type="number" step="0.01" name="amount" placeholder="{{ __('Amount') }}" required class="w-28 rounded-lg ring-1 ring-gray-300 border-0 text-sm focus:border-gold-500 focus:ring-gold-500">
+                                <div class="relative">
+                                    <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-400">₦</span>
+                                    <input type="number" step="0.01" name="amount" placeholder="{{ __('Amount') }}" required class="w-28 rounded-lg ring-1 ring-gray-300 border-0 pl-6 text-sm focus:border-gold-500 focus:ring-gold-500">
+                                </div>
                                 <button type="submit" class="inline-flex items-center gap-1.5 rounded-lg bg-gold-500 hover:bg-gold-600 px-4 py-2 text-sm font-bold text-navy transition">
                                     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v6m3-3H9" /></svg>
                                     {{ __('Add Line') }}
@@ -238,22 +234,29 @@
                                         {{ $line->status }}
                                     </span>
                                     @if ($bankReconciliation->status === 'in_progress')
-                                        @if ($line->status === 'matched')
-                                            <form method="POST" action="{{ route('bank-reconciliation.lines.unmatch', [$bankReconciliation, $line]) }}" class="inline">
+                                        <div class="flex items-center gap-3">
+                                            @if ($line->status === 'matched')
+                                                <form method="POST" action="{{ route('bank-reconciliation.lines.unmatch', [$bankReconciliation, $line]) }}" class="inline">
+                                                    @csrf
+                                                    <button type="submit" class="text-xs font-semibold text-gray-500 hover:text-gray-700">{{ __('Unmatch') }}</button>
+                                                </form>
+                                            @elseif ($line->status === 'ignored')
+                                                <form method="POST" action="{{ route('bank-reconciliation.lines.unmatch', [$bankReconciliation, $line]) }}" class="inline">
+                                                    @csrf
+                                                    <button type="submit" class="text-xs font-semibold text-gray-500 hover:text-gray-700">{{ __('Reconsider') }}</button>
+                                                </form>
+                                            @else
+                                                <form method="POST" action="{{ route('bank-reconciliation.lines.ignore', [$bankReconciliation, $line]) }}" class="inline">
+                                                    @csrf
+                                                    <button type="submit" class="text-xs font-semibold text-gray-500 hover:text-gray-700">{{ __('Ignore') }}</button>
+                                                </form>
+                                            @endif
+                                            <form method="POST" action="{{ route('bank-reconciliation.lines.destroy', [$bankReconciliation, $line]) }}" onsubmit="return confirm('{{ __('Delete this line? This cannot be undone.') }}')" class="inline">
                                                 @csrf
-                                                <button type="submit" class="text-xs font-semibold text-gray-500 hover:text-gray-700">{{ __('Unmatch') }}</button>
+                                                @method('DELETE')
+                                                <button type="submit" class="text-xs font-semibold text-red-500 hover:text-red-700">{{ __('Delete') }}</button>
                                             </form>
-                                        @elseif ($line->status === 'ignored')
-                                            <form method="POST" action="{{ route('bank-reconciliation.lines.unmatch', [$bankReconciliation, $line]) }}" class="inline">
-                                                @csrf
-                                                <button type="submit" class="text-xs font-semibold text-gray-500 hover:text-gray-700">{{ __('Reconsider') }}</button>
-                                            </form>
-                                        @else
-                                            <form method="POST" action="{{ route('bank-reconciliation.lines.ignore', [$bankReconciliation, $line]) }}" class="inline">
-                                                @csrf
-                                                <button type="submit" class="text-xs font-semibold text-gray-500 hover:text-gray-700">{{ __('Ignore') }}</button>
-                                            </form>
-                                        @endif
+                                        </div>
                                     @endif
                                 </div>
                                 @if ($bankReconciliation->status === 'in_progress' && $line->status === 'unmatched')
@@ -350,6 +353,10 @@
                                                                 {{ __('Unmatch') }}
                                                             </button>
                                                         </form>
+                                                        <a href="{{ $line->matched_type === 'payment' ? route('payments.show', $line->matched_id) : route('expenses.show', $line->matched_id) }}" class="inline-flex items-center gap-1 rounded-lg ring-1 ring-gray-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 transition">
+                                                            <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $eyeIconPath }}" /><path stroke-linecap="round" stroke-linejoin="round" d="{{ $eyePupilIconPath }}" /></svg>
+                                                            {{ __('View') }}
+                                                        </a>
                                                     @else
                                                         <form method="POST" action="{{ route('bank-reconciliation.lines.unmatch', [$bankReconciliation, $line]) }}" class="inline">
                                                             @csrf
@@ -360,7 +367,7 @@
                                                         </form>
                                                     @endif
                                                 @endif
-                                                @if ($line->status === 'matched')
+                                                @if ($bankReconciliation->status === 'in_progress')
                                                     <div class="relative inline-block" x-data="{ open: false, top: 0, left: 0 }">
                                                         <button
                                                             type="button"
@@ -383,7 +390,14 @@
                                                                 :style="`position: absolute; top: ${top}px; left: ${left}px;`"
                                                                 class="w-44 bg-white rounded-md shadow-lg ring-1 ring-gray-200 py-1 z-50 text-left"
                                                             >
-                                                                <a href="{{ $line->matched_type === 'payment' ? route('payments.show', $line->matched_id) : route('expenses.show', $line->matched_id) }}" @click="open = false" class="block px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50">{{ __('View Matched Record') }}</a>
+                                                                <form method="POST" action="{{ route('bank-reconciliation.lines.destroy', [$bankReconciliation, $line]) }}" onsubmit="return confirm('{{ __('Delete this line? This cannot be undone.') }}')">
+                                                                    @csrf
+                                                                    @method('DELETE')
+                                                                    <button type="submit" class="flex w-full items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50">
+                                                                        <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $trashIconPath }}" /></svg>
+                                                                        {{ __('Delete Line') }}
+                                                                    </button>
+                                                                </form>
                                                             </div>
                                                         </template>
                                                     </div>
@@ -419,11 +433,14 @@
                                 <p class="shrink-0 font-semibold {{ $movement['amount'] >= 0 ? 'text-green-700' : 'text-red-700' }}">₦{{ number_format($movement['amount'], 2) }}</p>
                             </div>
                         @empty
-                            <div class="flex flex-col items-center py-6 text-center">
-                                <span class="flex h-12 w-12 items-center justify-center rounded-full bg-gray-100 text-gray-400">
+                            <div class="flex flex-col items-center rounded-xl bg-green-50 py-8 text-center">
+                                <span class="flex h-12 w-12 items-center justify-center rounded-full bg-green-100 text-green-600">
                                     <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $booksIconPath }}" /></svg>
                                 </span>
-                                <p class="mt-3 text-sm text-gray-500">{{ __('Everything recorded in the books for this period is matched.') }}</p>
+                                <p class="mt-3 flex items-center gap-1.5 text-sm font-medium text-green-800">
+                                    <svg class="h-4 w-4 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $checkCircleIconPath }}" /></svg>
+                                    {{ __('Everything recorded in the books for this period is matched.') }}
+                                </p>
                             </div>
                         @endforelse
                     </div>
@@ -448,11 +465,16 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="4" class="px-4 py-8 text-center text-sm text-gray-500">
-                                            <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-gray-100 text-gray-400">
-                                                <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $booksIconPath }}" /></svg>
-                                            </span>
-                                            <span class="mt-3 block">{{ __('Everything recorded in the books for this period is matched.') }}</span>
+                                        <td colspan="4" class="px-4 py-8 text-center text-sm">
+                                            <div class="mx-auto flex max-w-xs flex-col items-center rounded-xl bg-green-50 py-6">
+                                                <span class="flex h-12 w-12 items-center justify-center rounded-full bg-green-100 text-green-600">
+                                                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $booksIconPath }}" /></svg>
+                                                </span>
+                                                <p class="mt-3 flex items-center gap-1.5 font-medium text-green-800">
+                                                    <svg class="h-4 w-4 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $checkCircleIconPath }}" /></svg>
+                                                    {{ __('Everything recorded in the books for this period is matched.') }}
+                                                </p>
+                                            </div>
                                         </td>
                                     </tr>
                                 @endforelse

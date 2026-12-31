@@ -255,6 +255,7 @@ Route::middleware(['auth', 'not-instructor', 'not-student'])->group(function () 
         Route::post('bank-reconciliation/{bankReconciliation}/lines/{bankStatementLine}/match', [BankReconciliationController::class, 'matchLine'])->name('bank-reconciliation.lines.match');
         Route::post('bank-reconciliation/{bankReconciliation}/lines/{bankStatementLine}/unmatch', [BankReconciliationController::class, 'unmatchLine'])->name('bank-reconciliation.lines.unmatch');
         Route::post('bank-reconciliation/{bankReconciliation}/lines/{bankStatementLine}/ignore', [BankReconciliationController::class, 'ignoreLine'])->name('bank-reconciliation.lines.ignore');
+        Route::delete('bank-reconciliation/{bankReconciliation}/lines/{bankStatementLine}', [BankReconciliationController::class, 'destroyLine'])->name('bank-reconciliation.lines.destroy');
         Route::post('bank-reconciliation/{bankReconciliation}/complete', [BankReconciliationController::class, 'complete'])->name('bank-reconciliation.complete');
         // A full per-student financial statement, the one money document
         // (fees, discounts, balance, payment history) a Director can hand

@@ -254,6 +254,21 @@ class BankReconciliationController extends Controller
     }
 
     /**
+     * Remove a bank statement line entirely - for a line added or
+     * imported by mistake, regardless of its current match status. Unlike
+     * unmatch/ignore, this doesn't leave a row behind.
+     */
+    public function destroyLine(BankReconciliation $bankReconciliation, BankStatementLine $bankStatementLine): RedirectResponse
+    {
+        abort_unless($bankReconciliation->status === 'in_progress', 404);
+        abort_unless($bankStatementLine->bank_reconciliation_id === $bankReconciliation->id, 404);
+
+        $bankStatementLine->delete();
+
+        return back()->with('status', 'line-deleted');
+    }
+
+    /**
      * Close out a reconciliation. This is a record-keeping action only -
      * it doesn't touch any Payment or Expense, it just documents that the
      * Director reviewed this period's bank statement against the books.
