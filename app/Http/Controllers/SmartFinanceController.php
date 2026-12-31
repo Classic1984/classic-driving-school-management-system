@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Expense;
 use App\Models\SmartAllocationSetting;
 use App\Services\SmartFinanceService;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
@@ -16,9 +17,20 @@ use Illuminate\View\View;
  */
 class SmartFinanceController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
+        $period = $request->query('period', 'month');
+
+        if (! in_array($period, ['week', 'month', 'year', 'all'], true)) {
+            $period = 'month';
+        }
+
+        // The headline "available" balance is always the true all-time
+        // running total (what an expense is actually checked against) -
+        // only the Allocated/Spent figures shown per account are scoped
+        // to the selected period.
         $balances = SmartFinanceService::balances();
+        $periodActivity = SmartFinanceService::periodActivity($period);
         $currentSetting = SmartAllocationSetting::current();
 
         $totals = [
@@ -27,7 +39,7 @@ class SmartFinanceController extends Controller
             'available' => array_sum(array_column($balances, 'available')),
         ];
 
-        return view('smart-finance.index', compact('balances', 'currentSetting', 'totals'));
+        return view('smart-finance.index', compact('balances', 'periodActivity', 'period', 'currentSetting', 'totals'));
     }
 
     public function show(string $account): View
