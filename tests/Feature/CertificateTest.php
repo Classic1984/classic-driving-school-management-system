@@ -52,6 +52,27 @@ class CertificateTest extends TestCase
         $response->assertSee($certificate->certificate_number);
     }
 
+    public function test_the_index_page_shows_overview_stats_for_total_this_month_students_and_courses(): void
+    {
+        $user = User::factory()->create();
+        $courseOne = Course::factory()->create();
+        $courseTwo = Course::factory()->create();
+        $studentOne = Student::factory()->create();
+        $studentTwo = Student::factory()->create();
+
+        Certificate::factory()->create(['student_id' => $studentOne->id, 'course_id' => $courseOne->id, 'issue_date' => now()]);
+        Certificate::factory()->create(['student_id' => $studentTwo->id, 'course_id' => $courseOne->id, 'issue_date' => now()]);
+        Certificate::factory()->create(['student_id' => $studentOne->id, 'course_id' => $courseTwo->id, 'issue_date' => now()->subYear()]);
+
+        $response = $this->actingAs($user)->get('/certificates');
+
+        $response->assertOk();
+        $response->assertSeeTextInOrder(['3', 'Total Certificates']);
+        $response->assertSeeTextInOrder(['2', 'This Month']);
+        $response->assertSeeTextInOrder(['2', 'Students Certified']);
+        $response->assertSeeTextInOrder(['2', 'Courses Covered']);
+    }
+
     public function test_authenticated_user_can_view_create_form(): void
     {
         $user = User::factory()->create();

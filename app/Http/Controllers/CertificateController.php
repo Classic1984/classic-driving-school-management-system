@@ -27,7 +27,12 @@ class CertificateController extends Controller
     {
         $certificates = Certificate::with(['student', 'course', 'instructor'])->latest('issue_date')->paginate(10);
 
-        return view('certificates.index', compact('certificates'));
+        $totalCertificates = Certificate::count();
+        $certificatesThisMonth = Certificate::whereMonth('issue_date', now()->month)->whereYear('issue_date', now()->year)->count();
+        $studentsCertified = Certificate::distinct('student_id')->count('student_id');
+        $coursesCovered = Certificate::distinct('course_id')->count('course_id');
+
+        return view('certificates.index', compact('certificates', 'totalCertificates', 'certificatesThisMonth', 'studentsCertified', 'coursesCovered'));
     }
 
     /**
