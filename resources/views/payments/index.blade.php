@@ -94,7 +94,55 @@
             <div class="bg-white shadow-sm ring-1 ring-gray-200 rounded-xl p-6">
                 <h3 class="text-lg font-bold text-gray-900 mb-4">{{ __('Payment Records') }}</h3>
 
-                <div class="overflow-x-auto">
+                <div class="sm:hidden space-y-3">
+                    @forelse ($payments as $payment)
+                        @php
+                            $accent = $statusAccent[$payment->status] ?? ['color' => 'gray', 'border' => 'border-gray-300'];
+                            $initials = collect(explode(' ', $payment->student->name))->map(fn ($part) => mb_substr($part, 0, 1))->take(2)->implode('');
+                            $paidToday = $payment->payment_date->isToday();
+                        @endphp
+                        <div class="rounded-xl ring-1 ring-gray-200 border-l-4 {{ $accent['border'] }} p-4 {{ $paidToday ? 'bg-gold-50/70' : '' }}">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-navy text-gold-400 text-xs font-bold">{{ $initials }}</span>
+                                    <span class="font-semibold text-gray-800 truncate">{{ $payment->student->name }}</span>
+                                </div>
+                                <x-badge :color="$accent['color']" class="capitalize shrink-0">{{ $payment->status }}</x-badge>
+                            </div>
+                            <div class="mt-2 flex items-center gap-2 text-sm text-gray-700">
+                                {{ $payment->payment_date->format('l, M j, Y') }}
+                                @if ($paidToday)
+                                    <span class="inline-flex items-center rounded-full bg-gold-500 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-navy">{{ __('Today') }}</span>
+                                @endif
+                            </div>
+                            <p class="mt-1 text-xs font-mono text-gray-500">{{ $payment->receipt_number }}</p>
+                            <p class="mt-1 text-sm text-gray-600">{{ $payment->description() }}</p>
+                            <p class="mt-1 text-sm font-semibold text-gray-800">₦{{ number_format($payment->amount, 2) }}</p>
+                            <p class="mt-1 text-xs text-gray-500 capitalize">{{ str_replace('_', ' ', $payment->payment_method) }} &middot; {{ __('Recorded By') }}: {{ $payment->recordedBy?->name ?? '—' }}</p>
+                            <div class="mt-2 flex items-center gap-3 border-t border-gray-100 pt-2">
+                                <a href="{{ route('payments.show', $payment) }}" class="text-sm text-gold-600 hover:underline">{{ __('View') }}</a>
+                                <a href="{{ route('payments.receipt', $payment) }}" class="text-sm text-gold-600 hover:underline">{{ __('Receipt') }}</a>
+                                @if (auth()->user()->isDirector())
+                                    <a href="{{ route('payments.edit', $payment) }}" class="text-sm text-gold-600 hover:underline">{{ __('Edit') }}</a>
+                                @endif
+                                @if (auth()->user()->isAdmin())
+                                    @if ($payment->status === 'paid' && ! $payment->reversal)
+                                        <a href="{{ route('payments.reverse.create', $payment) }}" class="text-sm text-red-600 hover:underline">{{ __('Reverse') }}</a>
+                                    @endif
+                                    <form method="post" action="{{ route('payments.destroy', $payment) }}" onsubmit="return confirm('{{ __('Are you sure you want to remove this payment record?') }}');">
+                                        @csrf
+                                        @method('delete')
+                                        <button type="submit" class="text-sm text-red-600 hover:underline">{{ __('Delete') }}</button>
+                                    </form>
+                                @endif
+                            </div>
+                        </div>
+                    @empty
+                        <p class="text-center text-sm text-gray-500">{{ __('No payments recorded yet.') }}</p>
+                    @endforelse
+                </div>
+
+                <div class="hidden sm:block overflow-x-auto">
                     <table class="min-w-full">
                         <thead>
                             <tr class="bg-gold-50/60 rounded-xl text-left text-xs font-semibold uppercase tracking-wider text-gold-800">

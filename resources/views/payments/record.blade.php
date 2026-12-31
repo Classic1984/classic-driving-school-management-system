@@ -86,7 +86,45 @@
 
                             <x-input-error class="mb-2" :messages="$errors->get('allocations')" />
 
-                            <div class="overflow-hidden rounded-xl ring-1 ring-line">
+                            <div class="sm:hidden space-y-3">
+                                @foreach ($charges as $index => $charge)
+                                    <div class="rounded-xl ring-1 ring-line p-4">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <span class="text-sm font-semibold text-gray-900">
+                                                {{ $charge['label'] }}
+                                                @if ($charge['type'] === 'new_service')
+                                                    <x-badge color="gray" class="ms-1">{{ __('Not Yet Billed') }}</x-badge>
+                                                @endif
+                                            </span>
+                                            <input type="checkbox" :checked="Number(rows[{{ $index }}].amount) > 0" @change="toggle({{ $index }}, $event.target.checked)" class="rounded border-gray-300 text-gold-600 shadow-sm focus:ring-gold-500" aria-label="{{ __('Pay :charge in full', ['charge' => $charge['label']]) }}">
+                                        </div>
+                                        <dl class="mt-2 grid grid-cols-3 gap-2 text-sm">
+                                            <div><dt class="text-xs text-gray-500">{{ __('Full Price') }}</dt><dd class="text-gray-700">{{ number_format($charge['price'], 2) }}</dd></div>
+                                            <div><dt class="text-xs text-gray-500">{{ __('Paid') }}</dt><dd class="text-gray-700">{{ number_format($charge['paid'], 2) }}</dd></div>
+                                            <div><dt class="text-xs text-gray-500">{{ __('Balance') }}</dt><dd class="text-gray-700">{{ number_format($charge['balance'], 2) }}</dd></div>
+                                        </dl>
+                                        <div class="mt-2">
+                                            <x-input-label :value="__('Amount to Pay')" class="text-xs" />
+                                            <input type="hidden" name="allocations[{{ $index }}][type]" value="{{ $charge['type'] }}">
+                                            <input type="hidden" name="allocations[{{ $index }}][id]" value="{{ $charge['id'] }}">
+                                            <input
+                                                type="number"
+                                                name="allocations[{{ $index }}][amount]"
+                                                step="0.01"
+                                                min="0"
+                                                max="{{ $charge['balance'] }}"
+                                                placeholder="0.00"
+                                                x-model="rows[{{ $index }}].amount"
+                                                class="mt-1 block w-full border-line focus:border-gold-500 focus:ring-gold-500 rounded-lg shadow-sm"
+                                            >
+                                            <x-input-error class="mt-1" :messages="$errors->get('allocations.'.$index.'.amount')" />
+                                            <x-input-error class="mt-1" :messages="$errors->get('allocations.'.$index.'.id')" />
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+
+                            <div class="hidden sm:block overflow-hidden rounded-xl ring-1 ring-line">
                                 <div class="overflow-x-auto">
                                 <table class="min-w-full divide-y divide-line">
                                     <thead>
