@@ -620,6 +620,10 @@
                     return '₦'.number_format($value, 0);
                 };
 
+                // Thin decorative wave for the foot of the Revenue/Registration
+                // Trend cards - same motif as the sidebar nav's gold wave.
+                $trendsGoldWave = '<svg class="h-3 w-full shrink-0 text-gold-500" viewBox="0 0 400 16" preserveAspectRatio="none" fill="none" aria-hidden="true"><path d="M0 8c50 9 150-9 200 0s150 9 200 0" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" /></svg>';
+
                 $trendUpIconPath = 'M2.25 18 9 11.25l4.306 4.306a11.95 11.95 0 0 1 5.814-5.518l2.74-1.22m0 0-5.94-2.281m5.94 2.28-2.28 5.941';
                 $banknotesIconPath = 'M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-9-10.5h16.5a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H3.75a1.5 1.5 0 0 1-1.5-1.5v-9a1.5 1.5 0 0 1 1.5-1.5Z';
                 $usersGroupIconPath = 'M18 18.72a9.094 9.094 0 0 0 3.741-.479 3 3 0 0 0-4.682-2.72m.94 3.198.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0 1 12 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 0 1 6 18.719m12 0a5.971 5.971 0 0 0-.941-3.197m0 0A5.995 5.995 0 0 0 12 12.75a5.995 5.995 0 0 0-5.058 2.772m0 0a3 3 0 0 0-4.681 2.72 8.986 8.986 0 0 0 3.74.477m.94-3.197a5.971 5.971 0 0 0-.94 3.197M15 6.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm6 3a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Zm-13.5 0a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Z';
@@ -652,146 +656,166 @@
                 <span class="h-px flex-1 bg-gray-100"></span>
             </div>
 
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-4">
                 @if ($revenueTrend)
-                    <div class="rounded-xl bg-white ring-1 ring-line overflow-hidden">
-                        <div class="flex items-center justify-between gap-3 bg-gradient-to-r from-navy-900 via-navy-800 to-navy px-5 py-4">
-                            <a href="{{ route('payment-reports.index') }}" class="flex items-center gap-3 min-w-0 group">
-                                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gold-500 text-navy-900">
-                                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $trendUpIconPath }}" /></svg>
-                                </span>
-                                <h3 class="text-base font-bold text-white truncate group-hover:underline">{{ __('Revenue Trend') }}</h3>
-                            </a>
-                            <span class="shrink-0 inline-flex items-center rounded-full ring-1 ring-gold-400/50 px-3 py-1.5 text-xs font-semibold text-gold-300 whitespace-nowrap">{{ __('Last 6 Months') }}</span>
-                        </div>
-
-                        <div class="p-6">
-                            <div class="flex items-center gap-2 mb-5 text-sm text-gray-600">
-                                <svg class="h-4 w-4 shrink-0 text-gold-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $banknotesIconPath }}" /></svg>
-                                {{ __('Training income collected') }}
-                            </div>
-
-                            <svg viewBox="0 0 400 180" class="w-full" style="max-height: 220px;">
-                                <line x1="30" y1="20" x2="400" y2="20" stroke="#E7EAF0" stroke-width="1" />
-                                <line x1="30" y1="80" x2="400" y2="80" stroke="#E7EAF0" stroke-width="1" />
-                                <line x1="30" y1="140" x2="400" y2="140" stroke="#E7EAF0" stroke-width="1" />
-                                <text x="26" y="24" font-size="10" fill="#9CA3AF" text-anchor="end">{{ $compactNaira($revenueChartMax) }}</text>
-                                <text x="26" y="84" font-size="10" fill="#9CA3AF" text-anchor="end">{{ $compactNaira($revenueChartMax / 2) }}</text>
-                                <text x="26" y="144" font-size="10" fill="#9CA3AF" text-anchor="end">₦0</text>
-                                @foreach ($revenueBars as $i => $bar)
-                                    @php $badgeY = max(2, $bar['y'] - 20); @endphp
-                                    <a href="{{ route('payments.index', ['month' => $bar['month']]) }}" class="cursor-pointer">
-                                        <rect x="{{ $bar['x'] - 15 }}" y="0" width="66" height="170" fill="transparent" />
-                                        <rect x="{{ $bar['x'] - 5 }}" y="{{ $badgeY }}" width="46" height="16" rx="8" fill="#ffffff" stroke="#E7EAF0" stroke-width="1" />
-                                        <text x="{{ $bar['x'] + 18 }}" y="{{ $badgeY + 11 }}" font-size="9.5" font-weight="700" fill="#0B1E3D" text-anchor="middle">{{ $compactNaira($bar['value']) }}</text>
-                                        <rect x="{{ $bar['x'] }}" y="{{ $bar['y'] }}" width="36" height="{{ $bar['h'] }}" rx="6" fill="{{ $i === $revenueBars->count() - 1 ? '#C9A66B' : '#0B1E3D' }}" />
-                                        <text x="{{ $bar['x'] + 18 }}" y="156" font-size="11" fill="#7E93B7" text-anchor="middle">{{ $bar['label'] }}</text>
+                    <div>
+                        <div class="rounded-2xl bg-navy ring-1 ring-gold-500/40 overflow-hidden shadow-sm">
+                            <div class="p-6">
+                                <div class="flex items-center justify-between gap-3 mb-5">
+                                    <a href="{{ route('payment-reports.index') }}" class="flex items-center gap-3 min-w-0 group">
+                                        <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gold-500 text-navy-900">
+                                            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $trendUpIconPath }}" /></svg>
+                                        </span>
+                                        <div class="min-w-0">
+                                            <h3 class="text-lg font-extrabold text-white truncate group-hover:underline">{{ __('Revenue') }} <span class="text-gold-400">{{ __('Trend') }}</span></h3>
+                                            <p class="text-sm text-navy-200 truncate">{{ __('Training income collected') }}</p>
+                                        </div>
                                     </a>
-                                @endforeach
-                            </svg>
+                                    <span class="shrink-0 inline-flex items-center rounded-full ring-1 ring-gold-400/50 bg-navy-800/60 px-3 py-1.5 text-xs font-semibold text-gold-300 whitespace-nowrap">{{ __('Last 6 Months') }}</span>
+                                </div>
 
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-5">
-                                <a href="{{ route('payments.index', ['period' => 'month']) }}" class="rounded-xl bg-blue-50 p-4 flex items-center gap-3 hover:bg-blue-100 transition">
-                                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-navy text-gold-400">
-                                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $banknotesIconPath }}" /></svg>
-                                    </span>
-                                    <div class="min-w-0">
-                                        <p class="text-[11px] uppercase tracking-wide text-gray-500">{{ __('This Month') }}</p>
-                                        <p class="text-base font-extrabold text-navy-900 truncate">₦{{ number_format(collect($revenueTrend)->last()['value'], 2) }}</p>
-                                        @if ($revenueMomChange !== null)
-                                            <p class="text-xs font-semibold {{ $revenueMomChange >= 0 ? 'text-green-600' : 'text-red-600' }}">
-                                                {{ $revenueMomChange >= 0 ? '↑' : '↓' }} {{ number_format(abs($revenueMomChange), 1) }}% {{ __('vs. Last Month') }}
-                                            </p>
-                                        @endif
-                                    </div>
-                                </a>
-                                <a href="{{ route('payments.index', ['period' => 'last_6_months']) }}" class="rounded-xl bg-gold-50 p-4 flex items-center gap-3 hover:bg-gold-100 transition">
-                                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-navy text-gold-400">
-                                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $chartBarIconPath }}" /></svg>
-                                    </span>
-                                    <div class="min-w-0">
-                                        <p class="text-[11px] uppercase tracking-wide text-gray-500">{{ __('6-Month Total') }}</p>
-                                        <p class="text-base font-extrabold text-navy-900 truncate">₦{{ number_format(collect($revenueTrend)->sum('value'), 2) }}</p>
-                                        @if ($revenuePeriodChange !== null)
-                                            <p class="text-xs font-semibold {{ $revenuePeriodChange >= 0 ? 'text-green-600' : 'text-red-600' }}">
-                                                {{ $revenuePeriodChange >= 0 ? '↑' : '↓' }} {{ number_format(abs($revenuePeriodChange), 1) }}% {{ __('vs. Previous Period') }}
-                                            </p>
-                                        @endif
-                                    </div>
-                                </a>
+                                <svg viewBox="0 0 400 180" class="w-full" style="max-height: 220px;">
+                                    <defs>
+                                        <linearGradient id="revenueBarGradient" x1="0" y1="0" x2="0" y2="1">
+                                            <stop offset="0%" stop-color="#E9BB52" />
+                                            <stop offset="100%" stop-color="#D4941B" />
+                                        </linearGradient>
+                                    </defs>
+                                    <line x1="30" y1="20" x2="400" y2="20" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="1" />
+                                    <line x1="30" y1="80" x2="400" y2="80" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="1" />
+                                    <line x1="30" y1="140" x2="400" y2="140" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="1" />
+                                    <text x="26" y="24" font-size="10" fill="#9CBBEC" text-anchor="end">{{ $compactNaira($revenueChartMax) }}</text>
+                                    <text x="26" y="84" font-size="10" fill="#9CBBEC" text-anchor="end">{{ $compactNaira($revenueChartMax / 2) }}</text>
+                                    <text x="26" y="144" font-size="10" fill="#9CBBEC" text-anchor="end">₦0</text>
+                                    @foreach ($revenueBars as $i => $bar)
+                                        @php
+                                            $isCurrent = $i === $revenueBars->count() - 1;
+                                            $badgeY = max(2, $bar['y'] - 20);
+                                        @endphp
+                                        <a href="{{ route('payments.index', ['month' => $bar['month']]) }}" class="cursor-pointer">
+                                            <rect x="{{ $bar['x'] - 15 }}" y="0" width="66" height="170" fill="transparent" />
+                                            <rect x="{{ $bar['x'] - 5 }}" y="{{ $badgeY }}" width="46" height="16" rx="8" fill="{{ $isCurrent ? '#D4941B' : '#0A1A47' }}" stroke="{{ $isCurrent ? '#F3D488' : '#2348A0' }}" stroke-width="1" />
+                                            <text x="{{ $bar['x'] + 18 }}" y="{{ $badgeY + 11 }}" font-size="9.5" font-weight="700" fill="{{ $isCurrent ? '#060F2E' : '#FFFFFF' }}" text-anchor="middle">{{ $compactNaira($bar['value']) }}</text>
+                                            <rect x="{{ $bar['x'] }}" y="{{ $bar['y'] }}" width="36" height="{{ $bar['h'] }}" rx="6" fill="url(#revenueBarGradient)" />
+                                            <text x="{{ $bar['x'] + 18 }}" y="156" font-size="11" fill="#9CBBEC" text-anchor="middle">{{ $bar['label'] }}</text>
+                                        </a>
+                                    @endforeach
+                                </svg>
                             </div>
-                        </div>
-                    </div>
-                @endif
-
-                <div class="rounded-xl bg-white ring-1 ring-line overflow-hidden @if (! $revenueTrend) lg:col-span-2 @endif">
-                    <div class="flex items-center justify-between gap-3 bg-gradient-to-r from-navy-900 via-navy-800 to-navy px-5 py-4">
-                        <a href="{{ route('student-registration-report.index') }}" class="flex items-center gap-3 min-w-0 group">
-                            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gold-500 text-navy-900">
-                                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $usersGroupIconPath }}" /></svg>
-                            </span>
-                            <h3 class="text-base font-bold text-white truncate group-hover:underline">{{ __('Registration Trend') }}</h3>
-                        </a>
-                        <span class="shrink-0 inline-flex items-center rounded-full ring-1 ring-gold-400/50 px-3 py-1.5 text-xs font-semibold text-gold-300 whitespace-nowrap">{{ __('Last 6 Months') }}</span>
-                    </div>
-
-                    <div class="p-6">
-                        <div class="flex items-center gap-2 mb-5 text-sm text-gray-600">
-                            <svg class="h-4 w-4 shrink-0 text-gold-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $usersGroupIconPath }}" /></svg>
-                            {{ __('New students enrolled') }}
+                            {!! $trendsGoldWave !!}
                         </div>
 
-                        <svg viewBox="0 0 400 180" class="w-full" style="max-height: 220px;">
-                            <line x1="20" y1="20" x2="400" y2="20" stroke="#E7EAF0" stroke-width="1" />
-                            <line x1="20" y1="80" x2="400" y2="80" stroke="#E7EAF0" stroke-width="1" />
-                            <line x1="20" y1="140" x2="400" y2="140" stroke="#E7EAF0" stroke-width="1" />
-                            <text x="16" y="24" font-size="10" fill="#9CA3AF" text-anchor="end">{{ number_format($registrationChartMax) }}</text>
-                            <text x="16" y="84" font-size="10" fill="#9CA3AF" text-anchor="end">{{ number_format((int) round($registrationChartMax / 2)) }}</text>
-                            <text x="16" y="144" font-size="10" fill="#9CA3AF" text-anchor="end">0</text>
-                            <polygon points="{{ $registrationPolygon }}" fill="#ECD6A3" opacity="0.5" />
-                            <polyline points="{{ $registrationPolyline }}" fill="none" stroke="#A8762F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
-                            @foreach ($registrationPoints as $i => $point)
-                                @php $badgeY = max(2, $point['y'] - 22); @endphp
-                                <a href="{{ route('student-registration-report.index', ['month' => $point['month']]) }}" class="cursor-pointer">
-                                    <rect x="{{ $point['x'] - 33 }}" y="0" width="66" height="170" fill="transparent" />
-                                    <rect x="{{ $point['x'] - 13 }}" y="{{ $badgeY }}" width="26" height="16" rx="8" fill="#0B1E3D" />
-                                    <text x="{{ $point['x'] }}" y="{{ $badgeY + 11 }}" font-size="9.5" font-weight="700" fill="#ffffff" text-anchor="middle">{{ $point['value'] }}</text>
-                                    <circle cx="{{ $point['x'] }}" cy="{{ $point['y'] }}" r="{{ $i === $registrationPoints->count() - 1 ? 5.5 : 4.5 }}" fill="{{ $i === $registrationPoints->count() - 1 ? '#0B1E3D' : '#A8762F' }}" @if ($i === $registrationPoints->count() - 1) stroke="#fff" stroke-width="2" @endif />
-                                    <text x="{{ $point['x'] }}" y="156" font-size="11" fill="#7E93B7" text-anchor="middle">{{ $point['label'] }}</text>
-                                </a>
-                            @endforeach
-                        </svg>
-
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-5">
-                            <a href="{{ route('student-registration-report.index', ['period' => 'month']) }}" class="rounded-xl bg-blue-50 p-4 flex items-center gap-3 hover:bg-blue-100 transition">
-                                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-navy text-gold-400">
-                                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $usersGroupIconPath }}" /></svg>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
+                            <a href="{{ route('payments.index', ['period' => 'month']) }}" class="rounded-xl bg-navy ring-1 ring-gold-500/30 p-4 flex items-center gap-3 hover:bg-navy-800 transition">
+                                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gold-500 text-navy-900">
+                                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $banknotesIconPath }}" /></svg>
                                 </span>
                                 <div class="min-w-0">
-                                    <p class="text-[11px] uppercase tracking-wide text-gray-500">{{ __('This Month') }}</p>
-                                    <p class="text-base font-extrabold text-navy-900 truncate">{{ trans_choice(':count student|:count students', collect($registrationTrend)->last()['value'], ['count' => number_format(collect($registrationTrend)->last()['value'])]) }}</p>
-                                    @if ($registrationMomChange !== null)
-                                        <p class="text-xs font-semibold {{ $registrationMomChange >= 0 ? 'text-green-600' : 'text-red-600' }}">
-                                            {{ $registrationMomChange >= 0 ? '↑' : '↓' }} {{ number_format(abs($registrationMomChange), 1) }}% {{ __('vs. Last Month') }}
+                                    <p class="text-[11px] font-bold uppercase tracking-wide text-gold-400">{{ __('This Month') }}</p>
+                                    <p class="text-base font-extrabold text-white truncate">₦{{ number_format(collect($revenueTrend)->last()['value'], 2) }}</p>
+                                    @if ($revenueMomChange !== null)
+                                        <p class="text-xs font-semibold {{ $revenueMomChange >= 0 ? 'text-green-400' : 'text-red-400' }}">
+                                            {{ $revenueMomChange >= 0 ? '↑' : '↓' }} {{ number_format(abs($revenueMomChange), 1) }}% {{ __('vs. Last Month') }}
                                         </p>
                                     @endif
                                 </div>
                             </a>
-                            <a href="{{ route('student-registration-report.index', ['period' => 'last_6_months']) }}" class="rounded-xl bg-gold-50 p-4 flex items-center gap-3 hover:bg-gold-100 transition">
+                            <a href="{{ route('payments.index', ['period' => 'last_6_months']) }}" class="rounded-xl bg-gradient-to-br from-gold-400 to-gold-600 p-4 flex items-center gap-3 hover:brightness-105 transition">
                                 <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-navy text-gold-400">
                                     <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $chartBarIconPath }}" /></svg>
                                 </span>
                                 <div class="min-w-0">
-                                    <p class="text-[11px] uppercase tracking-wide text-gray-500">{{ __('Avg / Month') }}</p>
-                                    <p class="text-base font-extrabold text-navy-900 truncate">{{ trans_choice(':count student|:count students', (int) round(collect($registrationTrend)->avg('value')), ['count' => number_format((int) round(collect($registrationTrend)->avg('value')))]) }}</p>
-                                    @if ($registrationPeriodChange !== null)
-                                        <p class="text-xs font-semibold {{ $registrationPeriodChange >= 0 ? 'text-green-600' : 'text-red-600' }}">
-                                            {{ $registrationPeriodChange >= 0 ? '↑' : '↓' }} {{ number_format(abs($registrationPeriodChange), 1) }}% {{ __('vs. Previous Period') }}
+                                    <p class="text-[11px] font-bold uppercase tracking-wide text-navy-800">{{ __('6-Month Total') }}</p>
+                                    <p class="text-base font-extrabold text-navy-900 truncate">₦{{ number_format(collect($revenueTrend)->sum('value'), 2) }}</p>
+                                    @if ($revenuePeriodChange !== null)
+                                        <p class="text-xs font-semibold {{ $revenuePeriodChange >= 0 ? 'text-green-800' : 'text-red-800' }}">
+                                            {{ $revenuePeriodChange >= 0 ? '↑' : '↓' }} {{ number_format(abs($revenuePeriodChange), 1) }}% {{ __('vs. Previous Period') }}
                                         </p>
                                     @endif
                                 </div>
                             </a>
                         </div>
+                    </div>
+                @endif
+
+                <div class="@if (! $revenueTrend) lg:col-span-2 @endif">
+                    <div class="rounded-2xl bg-navy ring-1 ring-gold-500/40 overflow-hidden shadow-sm">
+                        <div class="p-6">
+                            <div class="flex items-center justify-between gap-3 mb-5">
+                                <a href="{{ route('student-registration-report.index') }}" class="flex items-center gap-3 min-w-0 group">
+                                    <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gold-500 text-navy-900">
+                                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $usersGroupIconPath }}" /></svg>
+                                    </span>
+                                    <div class="min-w-0">
+                                        <h3 class="text-lg font-extrabold text-white truncate group-hover:underline">{{ __('Registration') }} <span class="text-gold-400">{{ __('Trend') }}</span></h3>
+                                        <p class="text-sm text-navy-200 truncate">{{ __('New students enrolled') }}</p>
+                                    </div>
+                                </a>
+                                <span class="shrink-0 inline-flex items-center rounded-full ring-1 ring-gold-400/50 bg-navy-800/60 px-3 py-1.5 text-xs font-semibold text-gold-300 whitespace-nowrap">{{ __('Last 6 Months') }}</span>
+                            </div>
+
+                            <svg viewBox="0 0 400 180" class="w-full" style="max-height: 220px;">
+                                <defs>
+                                    <linearGradient id="registrationAreaGradient" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0%" stop-color="#DFA52E" stop-opacity="0.45" />
+                                        <stop offset="100%" stop-color="#DFA52E" stop-opacity="0" />
+                                    </linearGradient>
+                                </defs>
+                                <line x1="20" y1="20" x2="400" y2="20" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="1" />
+                                <line x1="20" y1="80" x2="400" y2="80" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="1" />
+                                <line x1="20" y1="140" x2="400" y2="140" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="1" />
+                                <text x="16" y="24" font-size="10" fill="#9CBBEC" text-anchor="end">{{ number_format($registrationChartMax) }}</text>
+                                <text x="16" y="84" font-size="10" fill="#9CBBEC" text-anchor="end">{{ number_format((int) round($registrationChartMax / 2)) }}</text>
+                                <text x="16" y="144" font-size="10" fill="#9CBBEC" text-anchor="end">0</text>
+                                <polygon points="{{ $registrationPolygon }}" fill="url(#registrationAreaGradient)" />
+                                <polyline points="{{ $registrationPolyline }}" fill="none" stroke="#DFA52E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                                @foreach ($registrationPoints as $i => $point)
+                                    @php
+                                        $isCurrent = $i === $registrationPoints->count() - 1;
+                                        $badgeY = max(2, $point['y'] - 22);
+                                    @endphp
+                                    <a href="{{ route('student-registration-report.index', ['month' => $point['month']]) }}" class="cursor-pointer">
+                                        <rect x="{{ $point['x'] - 33 }}" y="0" width="66" height="170" fill="transparent" />
+                                        <rect x="{{ $point['x'] - 13 }}" y="{{ $badgeY }}" width="26" height="16" rx="8" fill="{{ $isCurrent ? '#D4941B' : '#0A1A47' }}" stroke="{{ $isCurrent ? '#F3D488' : '#2348A0' }}" stroke-width="1" />
+                                        <text x="{{ $point['x'] }}" y="{{ $badgeY + 11 }}" font-size="9.5" font-weight="700" fill="{{ $isCurrent ? '#060F2E' : '#FFFFFF' }}" text-anchor="middle">{{ $point['value'] }}</text>
+                                        <circle cx="{{ $point['x'] }}" cy="{{ $point['y'] }}" r="{{ $isCurrent ? 5.5 : 4.5 }}" fill="{{ $isCurrent ? '#D4941B' : '#0A1A47' }}" stroke="{{ $isCurrent ? '#FFFFFF' : '#DFA52E' }}" stroke-width="2" />
+                                        <text x="{{ $point['x'] }}" y="156" font-size="11" fill="#9CBBEC" text-anchor="middle">{{ $point['label'] }}</text>
+                                    </a>
+                                @endforeach
+                            </svg>
+                        </div>
+                        {!! $trendsGoldWave !!}
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
+                        <a href="{{ route('student-registration-report.index', ['period' => 'month']) }}" class="rounded-xl bg-navy ring-1 ring-gold-500/30 p-4 flex items-center gap-3 hover:bg-navy-800 transition">
+                            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gold-500 text-navy-900">
+                                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $usersGroupIconPath }}" /></svg>
+                            </span>
+                            <div class="min-w-0">
+                                <p class="text-[11px] font-bold uppercase tracking-wide text-gold-400">{{ __('This Month') }}</p>
+                                <p class="text-base font-extrabold text-white truncate">{{ trans_choice(':count student|:count students', collect($registrationTrend)->last()['value'], ['count' => number_format(collect($registrationTrend)->last()['value'])]) }}</p>
+                                @if ($registrationMomChange !== null)
+                                    <p class="text-xs font-semibold {{ $registrationMomChange >= 0 ? 'text-green-400' : 'text-red-400' }}">
+                                        {{ $registrationMomChange >= 0 ? '↑' : '↓' }} {{ number_format(abs($registrationMomChange), 1) }}% {{ __('vs. Last Month') }}
+                                    </p>
+                                @endif
+                            </div>
+                        </a>
+                        <a href="{{ route('student-registration-report.index', ['period' => 'last_6_months']) }}" class="rounded-xl bg-gradient-to-br from-gold-400 to-gold-600 p-4 flex items-center gap-3 hover:brightness-105 transition">
+                            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-navy text-gold-400">
+                                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $chartBarIconPath }}" /></svg>
+                            </span>
+                            <div class="min-w-0">
+                                <p class="text-[11px] font-bold uppercase tracking-wide text-navy-800">{{ __('Avg / Month') }}</p>
+                                <p class="text-base font-extrabold text-navy-900 truncate">{{ trans_choice(':count student|:count students', (int) round(collect($registrationTrend)->avg('value')), ['count' => number_format((int) round(collect($registrationTrend)->avg('value')))]) }}</p>
+                                @if ($registrationPeriodChange !== null)
+                                    <p class="text-xs font-semibold {{ $registrationPeriodChange >= 0 ? 'text-green-800' : 'text-red-800' }}">
+                                        {{ $registrationPeriodChange >= 0 ? '↑' : '↓' }} {{ number_format(abs($registrationPeriodChange), 1) }}% {{ __('vs. Previous Period') }}
+                                    </p>
+                                @endif
+                            </div>
+                        </a>
                     </div>
                 </div>
             </div>
