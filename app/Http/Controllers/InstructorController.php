@@ -7,6 +7,7 @@ use App\Http\Requests\UpdateInstructorRequest;
 use App\Models\ActivityLog;
 use App\Models\Instructor;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\View\View;
 
@@ -15,11 +16,26 @@ class InstructorController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(): View
+    public function index(Request $request): View
     {
-        $instructors = Instructor::with('user')->latest()->paginate(10);
+        $search = trim((string) $request->string('search'));
 
-        return view('instructors.index', compact('instructors'));
+        $instructors = Instructor::with('user')
+            ->when($search !== '', fn ($query) => $query->where(function ($query) use ($search) {
+                $query->where('name', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%")
+                    ->orWhere('phone', 'like', "%{$search}%");
+            }))
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        $totalInstructors = Instructor::count();
+        $activeInstructors = Instructor::where('status', 'active')->count();
+        $inactiveInstructors = Instructor::where('status', 'inactive')->count();
+        $appAccessInstructors = Instructor::whereNotNull('user_id')->count();
+
+        return view('instructors.index', compact('instructors', 'search', 'totalInstructors', 'activeInstructors', 'inactiveInstructors', 'appAccessInstructors'));
     }
 
     /**
