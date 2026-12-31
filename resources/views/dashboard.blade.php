@@ -417,10 +417,16 @@
                                 // see the $kpiCards comment near the top of
                                 // this file).
                                 ['label' => 'Training Today', 'value' => number_format($todaysOperations['training_sessions']), 'href' => route('training-report.index', ['period' => 'today']), 'color' => 'gray', 'icon' => 'M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5'],
+                                // In Progress/Completed/Not Started restate the exact
+                                // same $trainingProgressStats figures the (now-removed)
+                                // standalone Student Training Progress panel used to
+                                // show, surfaced here instead so the count isn't lost.
+                                ['label' => 'In Progress', 'value' => number_format($trainingProgressStats['in_progress']), 'modal' => 'in-progress-modal', 'color' => 'blue', 'icon' => 'M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z'],
+                                ['label' => 'Completed Training', 'value' => number_format($kpis['completed_training']), 'modal' => 'completed_training-modal', 'color' => 'green', 'icon' => 'M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z'],
+                                ['label' => 'Not Started', 'value' => number_format($trainingProgressStats['not_started']), 'modal' => 'not-started-modal', 'color' => 'purple', 'icon' => 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM9.75 9v6M14.25 9v6'],
                                 ['label' => 'Active Vehicles', 'value' => number_format($kpis['active_vehicles']), 'modal' => 'active_vehicles-modal', 'color' => 'gray', 'icon' => 'M8.25 18.75a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 0 1-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 0 0-3.213-9.193 2.056 2.056 0 0 0-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 0 0-10.026 0 1.106 1.106 0 0 0-.987 1.106v7.635m12-6.677v6.677m0 0h-12'],
                                 ['label' => 'Vehicle(s) In Use Today', 'value' => number_format($todaysOperations['vehicles_in_use']), 'href' => route('vehicles.index'), 'color' => 'gray', 'icon' => 'M8.25 18.75a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 0 1-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 0 0-3.213-9.193 2.056 2.056 0 0 0-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 0 0-10.026 0 1.106 1.106 0 0 0-.987 1.106v7.635m12-6.677v6.677m0 0h-12'],
                                 ['label' => 'Active Instructors', 'value' => number_format($stats['instructors']), 'href' => route('instructors.index'), 'color' => 'gray', 'icon' => 'M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 22.5c-2.676 0-5.216-.584-7.499-1.632Z'],
-                                ['label' => 'Completed Training', 'value' => number_format($kpis['completed_training']), 'modal' => 'completed_training-modal', 'color' => 'green', 'icon' => 'M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z'],
                                 // "Present Today" and "Absent Today" read straight off
                                 // the live Today's Attendance roster (same modals the
                                 // standalone Today's Attendance panel used to open),
@@ -1296,6 +1302,51 @@
                 </div>
             </x-modal>
 
+            <x-modal name="in-progress-modal">
+                <div class="p-6">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">{{ __('Students In Progress') }}</h3>
+                    @if ($trainingProgressGroups['in_progress']->isEmpty())
+                        <p class="text-sm text-gray-500">{{ __('Nothing here right now.') }}</p>
+                    @else
+                        <div class="max-h-96 overflow-y-auto divide-y divide-gray-100">
+                            @foreach ($trainingProgressGroups['in_progress'] as $enrollment)
+                                <div class="py-2.5 flex items-center justify-between gap-4 text-sm">
+                                    <div class="min-w-0">
+                                        <a href="{{ route('students.show', $enrollment->student_id) }}" class="text-gold-600 hover:underline font-medium">{{ $enrollment->student->name }}</a>
+                                        <span class="text-gray-500"> — {{ $enrollment->course->name }}</span>
+                                    </div>
+                                    <span class="text-xs font-semibold text-gray-700 whitespace-nowrap">{{ $enrollment->trainingCompletionPercentage() }}%</span>
+                                </div>
+                            @endforeach
+                        </div>
+                    @endif
+                    <div class="mt-4 text-right">
+                        <x-secondary-button x-on:click="$dispatch('close-modal', 'in-progress-modal')">{{ __('Close') }}</x-secondary-button>
+                    </div>
+                </div>
+            </x-modal>
+
+            <x-modal name="not-started-modal">
+                <div class="p-6">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">{{ __('Not Started Training') }}</h3>
+                    @if ($trainingProgressGroups['not_started']->isEmpty())
+                        <p class="text-sm text-gray-500">{{ __('Nothing here right now.') }}</p>
+                    @else
+                        <div class="max-h-96 overflow-y-auto divide-y divide-gray-100">
+                            @foreach ($trainingProgressGroups['not_started'] as $enrollment)
+                                <div class="py-2.5 text-sm">
+                                    <a href="{{ route('students.show', $enrollment->student_id) }}" class="text-gold-600 hover:underline font-medium">{{ $enrollment->student->name }}</a>
+                                    <span class="text-gray-500"> — {{ $enrollment->course->name }}</span>
+                                </div>
+                            @endforeach
+                        </div>
+                    @endif
+                    <div class="mt-4 text-right">
+                        <x-secondary-button x-on:click="$dispatch('close-modal', 'not-started-modal')">{{ __('Close') }}</x-secondary-button>
+                    </div>
+                </div>
+            </x-modal>
+
             <div class="flex items-center gap-3 border-l-2 border-gold-500 pl-4 mt-8 mb-2">
                 <h2 class="text-sm font-bold uppercase tracking-wider text-gray-500">{{ __('Detailed Breakdown') }}</h2>
             </div>
@@ -1342,221 +1393,14 @@
 
             @if ($trainingProgress->isNotEmpty())
                 @php
-                    $trainingStatusCards = [
-                        ['key' => 'total-students', 'value' => $trainingProgressStats['total_students'], 'label' => 'Total Students', 'description' => 'All enrolled students', 'color' => 'rose', 'icon' => ['M18 18.72a9.094 9.094 0 0 0 3.741-.479 3 3 0 0 0-4.682-2.72m.94 3.198.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0 1 12 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 0 1 6 18.719m12 0a5.971 5.971 0 0 0-.941-3.197m0 0A5.995 5.995 0 0 0 12 12.75a5.995 5.995 0 0 0-5.058 2.772m0 0a3 3 0 0 0-4.681 2.72 8.986 8.986 0 0 0 3.74.477m.94-3.197a5.971 5.971 0 0 0-.94 3.197M15 6.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm6 3a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Zm-13.5 0a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Z']],
-                        ['key' => 'in-progress', 'value' => $trainingProgressStats['in_progress'], 'label' => 'In Progress', 'description' => 'Currently training', 'color' => 'blue', 'icon' => ['M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z']],
-                        ['key' => 'completed', 'value' => $trainingProgressStats['completed'], 'label' => 'Completed', 'description' => 'Training completed', 'color' => 'green', 'icon' => ['M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z']],
-                        ['key' => 'not-started', 'value' => $trainingProgressStats['not_started'], 'label' => 'Not Started', 'description' => 'Yet to begin training', 'color' => 'purple', 'icon' => ['M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z', 'M9.75 9v6M14.25 9v6']],
-                        ['key' => 'expired', 'value' => $trainingProgressStats['expired'], 'label' => 'Expired', 'description' => 'Enrollment locked or expired', 'color' => 'red', 'icon' => ['M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z']],
-                    ];
-                    $trainingMixCards = [
-                        ['key' => 'non-experience', 'value' => $trainingProgressStats['non_experience'], 'label' => 'Non-Experience', 'description' => '(Auto & Manual)', 'color' => 'teal', 'icon' => ['M15 9h3.75M15 12h3.75M15 15h3.75M4.5 19.5h15a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25v10.5A2.25 2.25 0 0 0 4.5 19.5Zm6.75-10.5a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Zm-4.5 4.5a4.5 4.5 0 0 1 4.5 0']],
-                        ['key' => 'auto-programs', 'value' => $trainingProgressStats['auto_programs'], 'label' => 'Auto Programs', 'description' => 'Students in Auto', 'color' => 'orange', 'icon' => [$vehicleIconPath]],
-                        ['key' => 'manual-programs', 'value' => $trainingProgressStats['manual_programs'], 'label' => 'Manual Programs', 'description' => 'Students in Manual', 'color' => 'pink', 'icon' => ['M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 0 1 1.37.49l1.296 2.247a1.125 1.125 0 0 1-.26 1.431l-1.003.827c-.293.24-.438.613-.43.991a6.932 6.932 0 0 1 0 .255c-.008.38.137.751.43.992l1.004.827c.424.35.534.955.26 1.43l-1.298 2.247a1.125 1.125 0 0 1-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.47 6.47 0 0 1-.22.128c-.331.183-.581.495-.644.869l-.213 1.281c-.09.543-.56.94-1.11.94h-2.594c-.55 0-1.019-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 0 1-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 0 1-1.369-.49l-1.297-2.247a1.125 1.125 0 0 1 .26-1.431l1.004-.827c.292-.24.437-.613.43-.991a6.932 6.932 0 0 1 0-.255c.007-.38-.138-.751-.43-.992l-1.004-.827a1.125 1.125 0 0 1-.26-1.43l1.297-2.247a1.125 1.125 0 0 1 1.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.086.22-.128.332-.183.582-.495.644-.869l.213-1.28Z', 'M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z']],
-                        ['key' => 'both-programs', 'value' => $trainingProgressStats['both_programs'], 'label' => 'Both Programs', 'description' => 'Students in Auto & Manual', 'color' => 'indigo', 'icon' => ['M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6ZM13.5 15.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25A2.25 2.25 0 0 1 13.5 18v-2.25Z']],
-                    ];
+                    // Used by the Training Overview table below to color each
+                    // student row's status chip (Active/Completed/Expired).
                     $statusAccents = [
                         'Active' => ['bar' => 'bg-gold-500', 'chip' => 'bg-green-50 text-green-700', 'dot' => 'bg-green-500'],
                         'Completed' => ['bar' => 'bg-green-500', 'chip' => 'bg-green-50 text-green-700', 'dot' => 'bg-green-500'],
                         'Expired' => ['bar' => 'bg-red-500', 'chip' => 'bg-red-50 text-red-700', 'dot' => 'bg-red-500'],
                     ];
-
-                    // Every tile above dispatches an open-modal event named
-                    // after its key; this map supplies each modal's title and
-                    // the exact records the tile's count was computed from -
-                    // never a re-filtered approximation of a different list.
-                    $trainingModalGroups = [
-                        'total-students' => ['title' => 'All Enrolled Students', 'items' => $trainingProgressGroups['total_students']],
-                        'in-progress' => ['title' => 'Students In Progress', 'items' => $trainingProgressGroups['in_progress']],
-                        'completed' => ['title' => 'Completed Training', 'items' => $trainingProgressGroups['completed']],
-                        'not-started' => ['title' => 'Not Started Training', 'items' => $trainingProgressGroups['not_started']],
-                        'expired' => ['title' => 'Expired / Locked Enrollments', 'items' => $trainingProgressGroups['expired']],
-                        'overall-progress' => ['title' => 'Overall Progress Breakdown', 'items' => $trainingProgressGroups['overall_progress']],
-                        'non-experience' => ['title' => 'Non-Experience Students', 'items' => $trainingProgressGroups['non_experience']],
-                        'auto-programs' => ['title' => 'Auto Program Students', 'items' => $trainingProgressGroups['auto_programs']],
-                        'manual-programs' => ['title' => 'Manual Program Students', 'items' => $trainingProgressGroups['manual_programs']],
-                        'both-programs' => ['title' => 'Auto & Manual Program Students', 'items' => $trainingProgressGroups['both_programs']],
-                        'highest-progress' => ['title' => 'Highest Progress', 'items' => $trainingProgressGroups['highest_progress']],
-                        'average-progress' => ['title' => 'Average Progress Breakdown', 'items' => $trainingProgressGroups['average_progress']],
-                        'lowest-progress' => ['title' => 'Lowest Progress', 'items' => $trainingProgressGroups['lowest_progress']],
-                    ];
-
-                    // Overall Progress is a ratio against a limit (0-100%), so it
-                    // renders as a radial meter rather than a flat stat tile.
-                    $meterRadius = 23;
-                    $meterCircumference = 2 * M_PI * $meterRadius;
-                    $overallProgressPercent = max(0, min(100, (float) $trainingProgressStats['overall_progress']));
-                    $meterOffset = $meterCircumference * (1 - $overallProgressPercent / 100);
                 @endphp
-                <div class="bg-white shadow-sm ring-1 ring-gray-200 rounded-xl p-6 sm:p-8 mt-6">
-                    <div class="flex flex-wrap items-start justify-between gap-4 mb-6">
-                        <div class="flex items-center gap-3 border-l-2 border-gold-500 pl-4">
-                            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gold-500 text-black">
-                                <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $academicCapPath }}" /></svg>
-                            </span>
-                            <div>
-                                <h3 class="text-2xl font-bold text-navy-900">{{ __('Student Training Progress') }}</h3>
-                                <p class="text-sm font-medium text-gray-500">{{ __('Monitor and track student training in real-time') }}</p>
-                            </div>
-                        </div>
-                        <span class="inline-flex items-center gap-2 rounded-full bg-gold-50 ring-1 ring-gold-200 px-4 py-2 text-sm font-semibold text-navy-900">
-                            <svg class="h-4 w-4 text-gold-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $calendarIconPath }}" /></svg>
-                            {{ __('This Month') }}
-                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" /></svg>
-                        </span>
-                    </div>
-
-                    <p class="text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">{{ __('Training Status') }}</p>
-                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 mb-5">
-                        @foreach ($trainingStatusCards as $card)
-                            @php $accent = $tileColor($card['color']); @endphp
-                            <button
-                                type="button"
-                                x-data
-                                x-on:click="$dispatch('open-modal', '{{ $card['key'] }}-modal')"
-                                class="flex flex-col text-left {{ $accent['bg'] }} border-l-4 {{ $accent['edge'] }} rounded-lg p-4 ring-1 {{ $accent['ring'] }} transition hover:shadow-md"
-                            >
-                                <div class="flex items-center gap-2.5">
-                                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg {{ $accent['chip'] }}">
-                                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-                                            @foreach ($card['icon'] as $d)
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="{{ $d }}" />
-                                            @endforeach
-                                        </svg>
-                                    </span>
-                                    <p class="text-xs font-semibold uppercase tracking-wider text-gray-600">{{ __($card['label']) }}</p>
-                                </div>
-
-                                <p class="text-2xl font-bold mt-3 {{ $accent['text'] }}">{{ $card['value'] }}</p>
-
-                                <p class="mt-1 text-xs font-medium text-gray-500">{{ __($card['description']) }}</p>
-                            </button>
-                        @endforeach
-                    </div>
-
-                    <p class="text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">{{ __('Program Mix') }}</p>
-                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-                        @php $progressAccent = $tileColor('amber'); @endphp
-                        <button
-                            type="button"
-                            x-data
-                            x-on:click="$dispatch('open-modal', 'overall-progress-modal')"
-                            class="flex items-center gap-3 text-left {{ $progressAccent['bg'] }} border-l-4 {{ $progressAccent['edge'] }} rounded-lg p-4 ring-1 {{ $progressAccent['ring'] }} transition hover:shadow-md"
-                        >
-                            <svg class="h-14 w-14 shrink-0" viewBox="0 0 56 56">
-                                <circle cx="28" cy="28" r="{{ $meterRadius }}" fill="none" stroke="#F5E9CF" stroke-width="6" />
-                                <circle cx="28" cy="28" r="{{ $meterRadius }}" fill="none" stroke="#A8762F" stroke-width="6" stroke-linecap="round" stroke-dasharray="{{ round($meterCircumference, 2) }}" stroke-dashoffset="{{ round($meterOffset, 2) }}" transform="rotate(-90 28 28)" />
-                                <text x="28" y="32" text-anchor="middle" font-size="13" font-weight="800" fill="#0B1E3D">{{ $trainingProgressStats['overall_progress'] }}%</text>
-                            </svg>
-                            <div class="min-w-0">
-                                <p class="text-xs font-semibold uppercase tracking-wider text-gray-600">{{ __('Overall Progress') }}</p>
-                                <p class="mt-1 text-xs font-medium text-gray-500">{{ __('Avg. active progress') }}</p>
-                            </div>
-                        </button>
-                        @foreach ($trainingMixCards as $card)
-                            @php $accent = $tileColor($card['color']); @endphp
-                            <button
-                                type="button"
-                                x-data
-                                x-on:click="$dispatch('open-modal', '{{ $card['key'] }}-modal')"
-                                class="flex flex-col text-left {{ $accent['bg'] }} border-l-4 {{ $accent['edge'] }} rounded-lg p-4 ring-1 {{ $accent['ring'] }} transition hover:shadow-md"
-                            >
-                                <div class="flex items-center gap-2.5">
-                                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg {{ $accent['chip'] }}">
-                                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-                                            @foreach ($card['icon'] as $d)
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="{{ $d }}" />
-                                            @endforeach
-                                        </svg>
-                                    </span>
-                                    <p class="text-xs font-semibold uppercase tracking-wider text-gray-600">{{ __($card['label']) }}</p>
-                                </div>
-
-                                <p class="text-2xl font-bold mt-3 {{ $accent['text'] }}">{{ $card['value'] }}</p>
-
-                                <p class="mt-1 text-xs font-medium text-gray-500">{{ __($card['description']) }}</p>
-                            </button>
-                        @endforeach
-                    </div>
-
-                    <div class="mt-6 flex flex-wrap items-center justify-between gap-6 rounded-xl bg-gray-50 ring-1 ring-gray-200 px-6 py-5">
-                        <div class="flex items-center gap-3">
-                            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-gold-100 text-gold-700">
-                                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z" /></svg>
-                            </span>
-                            <div>
-                                <h4 class="text-base font-bold text-navy-900">{{ __('Progress Summary') }}</h4>
-                                <p class="text-xs font-medium text-gray-500">{{ __('Real-time overview of student training') }}</p>
-                            </div>
-                        </div>
-                        <div class="flex flex-wrap items-center gap-8">
-                            <button type="button" x-data x-on:click="$dispatch('open-modal', 'highest-progress-modal')" class="flex items-center gap-2 text-left transition hover:opacity-80">
-                                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-green-100 text-green-700">
-                                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18L9 11.25l4.306 4.306a11.95 11.95 0 0 1 5.814-5.518l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941" /></svg>
-                                </span>
-                                <div>
-                                    <p class="text-lg font-extrabold text-green-700 leading-none">{{ $trainingProgressStats['highest_progress'] }}%</p>
-                                    <p class="text-xs font-medium text-gray-500 whitespace-nowrap">{{ __('Highest Progress') }}</p>
-                                </div>
-                            </button>
-                            <button type="button" x-data x-on:click="$dispatch('open-modal', 'average-progress-modal')" class="flex items-center gap-2 text-left transition hover:opacity-80">
-                                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gold-100 text-gold-700">
-                                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18L9 11.25l4.306 4.306a11.95 11.95 0 0 1 5.814-5.518l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941" /></svg>
-                                </span>
-                                <div>
-                                    <p class="text-lg font-extrabold text-gold-700 leading-none">{{ $trainingProgressStats['average_progress'] }}%</p>
-                                    <p class="text-xs font-medium text-gray-500 whitespace-nowrap">{{ __('Average Progress') }}</p>
-                                </div>
-                            </button>
-                            <button type="button" x-data x-on:click="$dispatch('open-modal', 'lowest-progress-modal')" class="flex items-center gap-2 text-left transition hover:opacity-80">
-                                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-rose-100 text-rose-700">
-                                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6L9 12.75l4.306-4.306a11.95 11.95 0 0 1 5.814 5.518l2.74 1.22m0 0v-5.94m0 5.94h-5.94" /></svg>
-                                </span>
-                                <div>
-                                    <p class="text-lg font-extrabold text-rose-700 leading-none">{{ $trainingProgressStats['lowest_progress'] }}%</p>
-                                    <p class="text-xs font-medium text-gray-500 whitespace-nowrap">{{ __('Lowest Progress') }}</p>
-                                </div>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                @foreach ($trainingModalGroups as $modalKey => $group)
-                    <x-modal name="{{ $modalKey }}-modal">
-                        <div class="p-6">
-                            <h3 class="text-lg font-bold text-gray-800 mb-4">{{ __($group['title']) }}</h3>
-                            @if ($group['items']->isEmpty())
-                                <p class="text-sm text-gray-500">{{ __('No students in this group right now.') }}</p>
-                            @else
-                                <div class="max-h-96 overflow-y-auto divide-y divide-gray-100">
-                                    @foreach ($group['items'] as $enrollment)
-                                        @php
-                                            $modalRowLabel = $enrollment->trainingStatusLabel();
-                                            $modalRowPercent = $enrollment->trainingCompletionPercentage();
-                                            $modalRowAccent = $statusAccents[$modalRowLabel] ?? $statusAccents['Active'];
-                                        @endphp
-                                        <div class="py-2.5 flex items-center justify-between gap-4 text-sm">
-                                            <div class="min-w-0">
-                                                <a href="{{ route('students.show', $enrollment->student_id) }}" class="text-gold-600 hover:underline font-medium">{{ $enrollment->student->name }}</a>
-                                                <span class="text-gray-500"> — {{ $enrollment->course->name }}</span>
-                                            </div>
-                                            <div class="flex items-center gap-2 whitespace-nowrap">
-                                                <span class="text-xs font-semibold text-gray-700">{{ $modalRowPercent }}%</span>
-                                                <span class="inline-flex items-center gap-1.5 rounded-full {{ $modalRowAccent['chip'] }} px-2.5 py-1 text-xs font-semibold">
-                                                    <span class="h-1.5 w-1.5 rounded-full {{ $modalRowAccent['dot'] }}"></span>
-                                                    {{ __($modalRowLabel) }}
-                                                </span>
-                                            </div>
-                                        </div>
-                                    @endforeach
-                                </div>
-                            @endif
-                            <div class="mt-4 text-right">
-                                <x-secondary-button x-on:click="$dispatch('close-modal', '{{ $modalKey }}-modal')">{{ __('Close') }}</x-secondary-button>
-                            </div>
-                        </div>
-                    </x-modal>
-                @endforeach
 
                 @php
                     $rowPalette = [
