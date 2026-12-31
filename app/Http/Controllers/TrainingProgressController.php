@@ -26,6 +26,21 @@ class TrainingProgressController extends Controller
      */
     public function index(Request $request): View
     {
+        // Totals for the hero row - independent of whichever
+        // status tab/programme filter or the approaching_completion branch
+        // below is currently applied, so they always reflect the whole
+        // training population.
+        $totalStudents = Enrollment::distinct('student_id')->count('student_id');
+        $statusCounts = [
+            'active' => Enrollment::where('status', 'active')->count(),
+            'completed' => Enrollment::where('status', 'completed')->count(),
+            'locked' => Enrollment::where('status', 'locked')->count(),
+        ];
+        $trainingToday = Attendance::where('status', 'present')
+            ->whereDate('date', today())
+            ->distinct('student_id')
+            ->count('student_id');
+
         if ($request->query('status') === 'approaching_completion') {
             $enrollments = Enrollment::where('status', 'active')
                 ->with(['student', 'course'])
@@ -47,23 +62,10 @@ class TrainingProgressController extends Controller
                 ['path' => $request->url(), 'query' => $request->query()]
             );
 
-            return view('training-progress.index', compact('enrollments'))
-                ->with('statusFilter', 'approaching_completion');
+            return view('training-progress.index', compact(
+                'enrollments', 'totalStudents', 'statusCounts', 'trainingToday'
+            ))->with('statusFilter', 'approaching_completion');
         }
-
-        // Totals for the Training Overview hero row - independent of
-        // whichever status tab/programme filter is currently applied, so
-        // they always reflect the whole training population.
-        $totalStudents = Enrollment::distinct('student_id')->count('student_id');
-        $statusCounts = [
-            'active' => Enrollment::where('status', 'active')->count(),
-            'completed' => Enrollment::where('status', 'completed')->count(),
-            'locked' => Enrollment::where('status', 'locked')->count(),
-        ];
-        $trainingToday = Attendance::where('status', 'present')
-            ->whereDate('date', today())
-            ->distinct('student_id')
-            ->count('student_id');
 
         $status = $request->query('status');
         $selectedStatus = in_array($status, ['active', 'completed', 'locked'], true) ? $status : null;

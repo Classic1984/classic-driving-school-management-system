@@ -21,6 +21,11 @@
         $eyeIconPaths = ['M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.64 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.64 0-8.573-3.007-9.963-7.178Z', 'M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z'];
         $dotsIconPath = 'M12 6.75h.007v.007H12V6.75Zm0 5.25h.007v.007H12V12Zm0 5.25h.007v.007H12v-.007Z';
         $noSymbolIconPath = 'M18.364 18.364A9 9 0 0 0 5.636 5.636m12.728 12.728A9 9 0 0 1 5.636 5.636m12.728 12.728L5.636 5.636';
+        $checkCircleIconPath = 'M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z';
+
+        $programBadgeColors = [
+            'bg-blue-50 text-blue-700', 'bg-purple-50 text-purple-700', 'bg-gold-50 text-gold-700', 'bg-green-50 text-green-700', 'bg-rose-50 text-rose-700',
+        ];
 
         $statusAccents = [
             'Active' => ['bar' => 'bg-gold-500', 'badge' => 'amber', 'border' => 'border-gold-400'],
@@ -52,45 +57,51 @@
 
             @if (($statusFilter ?? null) === 'approaching_completion')
                 @php
-                    $gridCols = 'grid-cols-[40px_1.8fr_110px_1.5fr_140px_90px_90px_110px_140px_100px_130px]';
+                    $gridCols = 'grid-cols-[40px_1.8fr_1.4fr_140px_90px_90px_120px_140px_110px_110px]';
+                    $approachingHeroCards = [
+                        ['title' => 'Total Enrolments', 'value' => $totalStudents ?? 0, 'bg' => 'bg-navy', 'text' => 'text-white', 'chip' => 'bg-gold-500/20 text-gold-400', 'icon' => $peopleIconPath],
+                        ['title' => 'Active Training', 'value' => $statusCounts['active'] ?? 0, 'bg' => 'bg-green-700', 'text' => 'text-white', 'chip' => 'bg-white/15 text-white', 'icon' => $academicCapIconPath],
+                        ['title' => 'Completed', 'value' => $statusCounts['completed'] ?? 0, 'bg' => 'bg-gold-500', 'text' => 'text-navy', 'chip' => 'bg-navy/10 text-navy', 'icon' => $checkCircleIconPath],
+                        ['title' => 'Near Completion', 'value' => $enrollments->total(), 'bg' => 'bg-red-700', 'text' => 'text-white', 'chip' => 'bg-white/15 text-white', 'icon' => $clockIconPath],
+                    ];
                 @endphp
 
-                <div class="bg-white shadow-sm ring-1 ring-gray-200 rounded-xl overflow-hidden">
-                    <div class="relative overflow-hidden bg-navy p-6 sm:p-8">
-                        <svg class="pointer-events-none absolute -right-8 -top-8 h-48 w-48 text-gold-500/10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="0.75"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $academicCapIconPath }}" /></svg>
-
-                        <div class="relative flex flex-wrap items-center justify-between gap-4">
-                            <div class="flex items-center gap-4">
-                                <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gold-500/15 text-gold-400 ring-1 ring-gold-400/30">
-                                    <svg class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $academicCapIconPath }}" /></svg>
-                                </span>
-                                <div>
-                                    <h3 class="text-xl font-bold text-white">{{ __('Student Training Progress') }}</h3>
-                                    <p class="text-sm text-gray-400">{{ __('Every active enrollment and how far along it is') }}</p>
-                                </div>
-                            </div>
-                            <span class="inline-flex items-center gap-2 rounded-full bg-gold-500 px-4 py-2 text-sm font-bold text-navy">
-                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $academicCapIconPath }}" /></svg>
-                                {{ $enrollments->total() }} {{ __('Enrollments') }}
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                    @foreach ($approachingHeroCards as $card)
+                        <div class="relative overflow-hidden rounded-xl {{ $card['bg'] }} p-5 shadow-sm">
+                            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg {{ $card['chip'] }}">
+                                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $card['icon'] }}" /></svg>
                             </span>
+                            <p class="mt-4 text-sm font-medium {{ $card['text'] }}">{{ __($card['title']) }}</p>
+                            <p class="text-2xl font-extrabold tabular-nums {{ $card['text'] }}">{{ number_format($card['value']) }}</p>
                         </div>
-                    </div>
+                    @endforeach
+                </div>
 
-                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-gold-50 px-6 sm:px-8 py-3">
-                        <p class="text-sm font-semibold text-gold-800">
-                            {{ __('Showing only students nearing their training-day limit (:days day(s) or fewer remaining).', ['days' => \App\Models\Enrollment::TRAINING_DAYS_REMAINING_THRESHOLD]) }}
-                        </p>
-                        <a href="{{ route('training-progress.index') }}" class="text-sm font-semibold text-gold-700 hover:text-gold-800">{{ __('View All Enrollments') }} →</a>
+                <div class="bg-white shadow-sm ring-1 ring-gray-200 rounded-xl overflow-hidden">
+                    <div class="flex flex-wrap items-center justify-between gap-3 bg-gold-50 px-6 sm:px-8 py-4">
+                        <div class="flex items-center gap-3">
+                            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gold-500/15 text-gold-600">
+                                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $academicCapIconPath }}" /></svg>
+                            </span>
+                            <div>
+                                <h3 class="text-base font-bold text-gray-900">{{ __('Student Training Progress') }}</h3>
+                                <p class="text-sm text-gray-600">{{ __('Showing only students nearing their training-day limit (:days day(s) or fewer remaining).', ['days' => \App\Models\Enrollment::TRAINING_DAYS_REMAINING_THRESHOLD]) }}</p>
+                            </div>
+                        </div>
+                        <a href="{{ route('training-progress.index') }}" class="inline-flex shrink-0 items-center gap-2 rounded-lg bg-gold-500 hover:bg-gold-600 px-4 py-2.5 text-sm font-bold text-navy transition">
+                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $peopleIconPath }}" /></svg>
+                            {{ __('View All Enrollments') }}
+                        </a>
                     </div>
 
                     <div class="p-6 sm:p-8">
                         <div class="overflow-x-auto">
-                            <div class="w-full min-w-[1400px]">
+                            <div class="w-full min-w-[1300px]">
                                 <div class="grid {{ $gridCols }} gap-4 rounded-t-lg bg-navy px-4 py-3 text-[11px] font-bold uppercase tracking-wide text-gold-400">
                                     <span>#</span>
                                     <span class="sticky left-0 z-10 bg-navy">{{ __('Student') }}</span>
-                                    <span>{{ __('Student ID') }}</span>
-                                    <span>{{ __('Program') }}</span>
+                                    <span>{{ __('Programme') }}</span>
                                     <span>{{ __('Start Date') }}</span>
                                     <span>{{ __('Total Days') }}</span>
                                     <span>{{ __('Days Used') }}</span>
@@ -105,31 +116,55 @@
                                         @php
                                             $trainingProgressInitials = collect(explode(' ', $enrollment->student->name))->map(fn ($part) => mb_substr($part, 0, 1))->take(2)->implode('');
                                             $rowAccentBorder = $statusAccents[$enrollment->trainingStatusLabel()]['border'] ?? 'border-gold-400';
+                                            $avatarColor = $rowPalette[$loop->index % count($rowPalette)];
+                                            $programBadgeColor = $programBadgeColors[$loop->index % count($programBadgeColors)];
                                             $rowNumber = $enrollments->firstItem() + $loop->index;
                                             $label = $enrollment->trainingStatusLabel();
+                                            $percent = $enrollment->trainingCompletionPercentage();
                                         @endphp
                                         <div class="grid {{ $gridCols }} gap-4 items-center rounded-lg border-l-4 {{ $rowAccentBorder }} bg-gray-50/70 px-4 py-4">
                                             <div class="text-sm font-semibold text-gray-400">{{ $rowNumber }}</div>
                                             <div class="min-w-0 sticky left-0 z-10 bg-gray-50">
                                                 <a href="{{ route('students.show', $enrollment->student_id) }}" class="group flex items-center gap-2.5">
-                                                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white bg-gold-400">{{ $trainingProgressInitials }}</span>
-                                                    <span class="truncate font-semibold text-gray-900 group-hover:text-gold-600">{{ $enrollment->student->name }}</span>
+                                                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white {{ $avatarColor }}">{{ $trainingProgressInitials }}</span>
+                                                    <span class="min-w-0">
+                                                        <span class="block truncate font-semibold text-gray-900 group-hover:text-gold-600">{{ $enrollment->student->name }}</span>
+                                                        <span class="block text-xs font-mono text-gray-500">{{ $enrollment->student->student_id_number }}</span>
+                                                    </span>
                                                 </a>
                                             </div>
-                                            <div class="text-sm font-mono text-gray-600">{{ $enrollment->student->student_id_number }}</div>
-                                            <div class="min-w-0 text-sm text-gray-600">{{ $enrollment->course->name }} ({{ $enrollment->course->duration_weeks }} {{ __('Weeks') }} / {{ $enrollment->course->totalTrainingDays() }} {{ __('Days') }})</div>
+                                            <div class="min-w-0">
+                                                <span class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-bold {{ $programBadgeColor }}">
+                                                    <svg class="h-3.5 w-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $vehicleIconPath }}" /></svg>
+                                                    {{ $enrollment->course->name }} ({{ $enrollment->course->duration_weeks }} {{ __('Weeks') }})
+                                                </span>
+                                            </div>
                                             <div class="text-sm text-gray-600">{{ optional($enrollment->enrolled_at)->format('l, M j, Y') ?? '—' }}</div>
                                             <div class="text-sm text-gray-600">{{ $enrollment->course->totalTrainingDays() }}</div>
                                             <div class="text-sm text-gray-600">{{ $enrollment->attendedDays() }}</div>
-                                            <div class="text-sm text-gray-600">{{ $enrollment->remainingTrainingDays() }}</div>
-                                            <div class="text-sm text-gray-600">{{ optional($enrollment->expectedCompletionDate())->format('l, M j, Y') ?? '—' }}</div>
-                                            <div class="text-sm font-bold text-gray-900">{{ $enrollment->trainingCompletionPercentage() }}%</div>
                                             <div>
-                                                <x-badge :color="match ($label) {
-                                                    'Completed' => 'blue',
-                                                    'Expired' => 'red',
-                                                    default => 'green',
-                                                }">{{ __($label) }}</x-badge>
+                                                <span class="inline-flex items-center justify-center rounded-full px-2.5 py-1 text-xs font-bold {{ $enrollment->remainingDays <= 1 ? 'bg-red-100 text-red-700' : 'bg-gold-100 text-gold-700' }}">{{ $enrollment->remainingDays }}</span>
+                                            </div>
+                                            <div class="text-sm text-gray-600">{{ optional($enrollment->expectedCompletionDate())->format('l, M j, Y') ?? '—' }}</div>
+                                            <div>
+                                                <p class="text-sm font-bold text-gray-900">{{ $percent }}%</p>
+                                                <div class="mt-1 h-1.5 w-20 overflow-hidden rounded-full bg-gray-200">
+                                                    <div class="h-full rounded-full bg-green-500" style="width: {{ $percent }}%"></div>
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <span class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold {{ match ($label) {
+                                                    'Completed' => 'bg-blue-50 text-blue-700',
+                                                    'Expired' => 'bg-red-50 text-red-700',
+                                                    default => 'bg-green-50 text-green-700',
+                                                } }}">
+                                                    <span class="h-1.5 w-1.5 rounded-full {{ match ($label) {
+                                                        'Completed' => 'bg-blue-500',
+                                                        'Expired' => 'bg-red-500',
+                                                        default => 'bg-green-500',
+                                                    } }}"></span>
+                                                    {{ __($label) }}
+                                                </span>
                                                 @if ($enrollment->status === 'locked')
                                                     <span class="block text-xs text-gray-500 mt-0.5">{{ $enrollment->lockedReasonLabel() }}</span>
                                                 @endif
