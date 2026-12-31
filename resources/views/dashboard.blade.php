@@ -1,34 +1,9 @@
 <x-app-layout>
     <x-slot name="header">
-        <div>
-            <div class="-mt-6 mb-5 sm:-mx-6 lg:-mx-8 print:hidden" aria-hidden="true">
-                <svg viewBox="0 0 1440 90" preserveAspectRatio="none" class="block w-full h-12 sm:h-14">
-                    <path fill="#0B1E3D" d="M0,0 L1440,0 L1440,45 C1200,80 960,20 720,50 C480,80 240,15 0,55 Z" />
-                    <path fill="#C9A66B" d="M0,53 C240,13 480,78 720,48 C960,18 1200,78 1440,43 L1440,55 C1200,90 960,30 720,58 C480,86 240,21 0,61 Z" />
-                </svg>
-            </div>
-            <div class="flex flex-wrap items-center justify-between gap-4">
-                <div class="border-l-2 border-gold-500 pl-3">
-                    <h2 class="font-extrabold text-2xl leading-tight">
-                        <span class="text-gold-600">Classic</span> <span class="text-navy-900">Driving School</span> <span class="text-navy-400">&amp; Son Nigeria Limited</span>
-                    </h2>
-                    <p class="text-sm font-semibold">
-                        <span class="text-green-600">{{ __('Safety.') }}</span>
-                        <span class="text-blue-600">{{ __('Skill.') }}</span>
-                        <span class="text-gold-600">{{ __('Confidence.') }}</span>
-                    </p>
-                </div>
-                <div class="flex items-center gap-3 rounded-2xl bg-gradient-to-r from-gold-300 to-gold-500 px-5 py-3 shadow-sm">
-                    <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-navy text-gold-300 shadow-inner">
-                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z" /></svg>
-                    </span>
-                    <div>
-                        <p class="text-base font-extrabold text-navy-900 leading-none">{{ __('CDSMS') }}</p>
-                        <p class="mt-1 text-xs font-semibold text-navy-800/80">{{ __('Executive Edition') }}</p>
-                    </div>
-                </div>
-            </div>
-        </div>
+        <h2 class="font-extrabold text-xl sm:text-2xl leading-tight text-white truncate">
+            {{ __('Classic Driving School') }} <span class="text-navy-300 font-semibold">&amp; {{ __('Son Nigeria Limited') }}</span>
+        </h2>
+        <p class="text-sm font-semibold text-gold-300">{{ __('Safety. Skill. Confidence.') }}</p>
     </x-slot>
 
     <div class="py-8">
@@ -39,10 +14,6 @@
                     now()->hour < 12 => __('Good Morning'),
                     now()->hour < 17 => __('Good Afternoon'),
                     default => __('Good Evening'),
-                };
-                $greetingIcon = match (true) {
-                    now()->hour < 17 => 'M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z',
-                    default => 'M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z',
                 };
                 $firstName = \Illuminate\Support\Str::of(auth()->user()->name)->before(' ');
 
@@ -133,26 +104,38 @@
                 <p class="text-sm font-medium text-gold-600 mb-4">⚠️ {{ __(session('serviceStatusMessage', 'No change - that status was already set.')) }}</p>
             @endif
 
-            <div class="bg-white shadow-sm ring-1 ring-gray-200 rounded-xl p-6 sm:p-8 mb-6">
-                <div class="flex items-center gap-3">
-                    <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gold-100 text-gold-700">
-                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $greetingIcon }}" /></svg>
-                    </span>
-                    <div>
-                        <h1 class="text-2xl font-bold text-navy-900">{{ $greeting }}, <span class="text-gold-700">{{ $firstName }}</span> 👋</h1>
-                        <p class="mt-1 flex items-center gap-1.5 text-sm text-gray-500">
-                            <svg class="h-4 w-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" /></svg>
+            <div class="relative overflow-hidden rounded-xl bg-navy mb-6">
+                <svg class="pointer-events-none absolute inset-x-0 bottom-0 h-4 w-full text-gold-500/70" viewBox="0 0 400 12" preserveAspectRatio="none"><path fill="currentColor" d="M0 6c50 6 100 6 150 0s100-6 150 0 100 6 100 6V12H0Z" /></svg>
+
+                <div class="relative flex flex-col lg:flex-row lg:items-center gap-6 px-6 sm:px-8 py-7">
+                    <div class="flex-1 min-w-0">
+                        <h1 class="flex flex-wrap items-center gap-2 text-2xl font-bold text-white">
+                            {{ $greeting }}, <span class="uppercase text-gold-400">{{ $firstName }}</span> 👋
+                        </h1>
+                        <p class="mt-1 flex items-center gap-1.5 text-sm text-navy-200">
+                            <svg class="h-4 w-4 text-navy-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" /></svg>
                             {{ now()->format('l, M j, Y') }}
                         </p>
                     </div>
+
+                    <div class="flex-1 min-w-0 border-t border-white/10 pt-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6">
+                        <p class="text-base sm:text-lg italic font-semibold text-white">&ldquo;{{ __('Safe Drivers. Better Roads. A Brighter Tomorrow.') }}&rdquo;</p>
+                        <p class="mt-1.5 text-xs text-navy-300">{{ __('When you say Classic, you say it all.') }}</p>
+                    </div>
+
+                    <div class="hidden lg:block shrink-0" aria-hidden="true">
+                        <svg width="190" height="76" viewBox="0 0 190 76" fill="none">
+                            <path d="M4 68h182" stroke="#C9A66B" stroke-width="1.5" stroke-dasharray="7 6" opacity="0.5" />
+                            <path d="M22 68c2-6 5-6 7 0M150 68c2-6 5-6 7 0" stroke="#C9A66B" stroke-width="2" stroke-linecap="round" opacity="0.6" />
+                            <g stroke="#C9A66B" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" opacity="0.9">
+                                <path d="M48 52a6 6 0 0 1 5.5-3.6h58a9 9 0 0 1 7.7 4.4l5 8.4a2 2 0 0 0 1.7 1h9a4 4 0 0 1 4 4v3.2a3 3 0 0 1-3 3H57.5m-27 0H41a3 3 0 0 0 3-3v-3.2a4 4 0 0 1 2.3-3.6l9.2-4.4" />
+                                <path d="M58 52v-9a3 3 0 0 1 3-3h28a3 3 0 0 1 3 3v9" />
+                                <circle cx="66" cy="69.5" r="6.5" />
+                                <circle cx="118" cy="69.5" r="6.5" />
+                            </g>
+                        </svg>
+                    </div>
                 </div>
-                <p class="mt-5 text-center text-sm sm:text-base italic text-navy-800">
-                    &ldquo;{{ __('Safe Drivers. Better Roads. A Brighter Tomorrow.') }}&rdquo;
-                </p>
-                <div class="mt-3 flex justify-center" aria-hidden="true">
-                    <svg width="140" height="12" viewBox="0 0 140 12" fill="none"><path d="M2 8 C 30 -2, 50 14, 70 6 C 90 -2, 110 14, 138 6" stroke="#C9A66B" stroke-width="1.5" stroke-linecap="round"/></svg>
-                </div>
-                <p class="mt-2 text-center text-xs text-gray-400">{{ __('When you say Classic, you say it all.') }}</p>
             </div>
 
             @php
@@ -168,7 +151,7 @@
                 // reason a student can be locked out.
                 $lockedForBalanceEnrollments = $lockedEnrollments->where('locked_reason', 'overdue_balance');
                 $heroCards[] = [
-                    'title' => 'Locked Balance', 'value' => '₦'.number_format($lockedForBalanceEnrollments->sum(fn (\App\Models\Enrollment $enrollment) => $enrollment->balance()), 2), 'color' => 'red',
+                    'title' => 'Locked Balance', 'value' => '₦'.number_format($lockedForBalanceEnrollments->sum(fn (\App\Models\Enrollment $enrollment) => $enrollment->balance()), 2), 'color' => 'red', 'solid' => 'navy',
                     'icon' => 'M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z',
                     'sub' => $lockedForBalanceEnrollments->isNotEmpty() ? trans_choice('{1} student locked out for balance|[2,*] :count students locked out for balance', $lockedForBalanceEnrollments->count(), ['count' => $lockedForBalanceEnrollments->count()]) : __('No students locked out for balance'),
                     'modal' => 'locked-balance-modal',
@@ -177,7 +160,7 @@
                 // locked-student count further down can see this tile too.
                 $trainingExpiredEnrollments = $lockedEnrollments->where('locked_reason', 'training_period_expired');
                 $heroCards[] = [
-                    'title' => 'Training Expired', 'value' => number_format($trainingExpiredEnrollments->count()), 'color' => 'orange',
+                    'title' => 'Training Expired', 'value' => number_format($trainingExpiredEnrollments->count()), 'color' => 'orange', 'solid' => 'gold',
                     'icon' => 'M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z',
                     'sub' => $trainingExpiredEnrollments->isNotEmpty() ? trans_choice('{1} student past the training period|[2,*] :count students past the training period', $trainingExpiredEnrollments->count(), ['count' => $trainingExpiredEnrollments->count()]) : __('No students past the training period'),
                     'modal' => 'training-expired-modal',
@@ -189,31 +172,31 @@
                         // mixed into this count - matching how the Students
                         // index itself (what this tile links to) only lists
                         // students actually enrolled in a course.
-                        'title' => 'Total Students', 'value' => number_format($stats['students_in_program']), 'color' => 'purple',
+                        'title' => 'Total Students', 'value' => number_format($stats['students_in_program']), 'color' => 'purple', 'solid' => 'blue',
                         'icon' => 'M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 22.5c-2.676 0-5.216-.584-7.499-1.632Z',
                         'sub' => __('Enrolled in a training program'),
                         'href' => route('students.index'),
                     ],
                     [
-                        'title' => 'Walk-in Students', 'value' => number_format($stats['students_walkin_only']), 'color' => 'teal',
+                        'title' => 'Walk-in Students', 'value' => number_format($stats['students_walkin_only']), 'color' => 'teal', 'solid' => 'green',
                         'icon' => 'M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 0 0 2.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 0 0-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75 2.25 2.25 0 0 0-.1-.664m-5.8 0A2.251 2.251 0 0 1 13.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25Z',
                         'sub' => __('Not enrolled in a program'),
                         'href' => route('students.index', ['enrollment' => 'walkin']),
                     ],
                     [
-                        'title' => 'Training Today', 'value' => number_format($kpis['training_today']), 'color' => 'blue',
+                        'title' => 'Training Today', 'value' => number_format($kpis['training_today']), 'color' => 'blue', 'solid' => 'purple',
                         'icon' => 'M4.26 10.147a60.436 60.436 0 0 0-.491 6.347A48.627 48.627 0 0 1 12 20.904a48.627 48.627 0 0 1 8.232-4.41 60.46 60.46 0 0 0-.491-6.347m-15.482 0a50.57 50.57 0 0 0-2.658-.813A59.905 59.905 0 0 1 12 3.493a59.902 59.902 0 0 1 10.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.697 50.697 0 0 1 12 13.489a50.702 50.702 0 0 1 7.74-3.342M6.75 15a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm0 0v-3.675A55.378 55.378 0 0 1 12 8.443m-7.007 11.55A5.981 5.981 0 0 0 6.75 15.75v-1.5',
                         'sub' => number_format($kpis['training_today']).' '.__('Students').' · '.number_format($todaysOperations['vehicles_in_use']).' '.__('Vehicles'),
                         'href' => route('training-report.index', ['period' => 'today']),
                     ],
                     [
-                        'title' => 'Paid Today', 'value' => '₦'.number_format($stats['payments'], 2), 'color' => 'green',
+                        'title' => 'Paid Today', 'value' => '₦'.number_format($stats['payments'], 2), 'color' => 'green', 'solid' => 'teal',
                         'icon' => 'M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-9-10.5h16.5a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H3.75a1.5 1.5 0 0 1-1.5-1.5v-9a1.5 1.5 0 0 1 1.5-1.5Z',
                         'sub' => __('Pending').': ₦'.number_format($kpis['pending_payments'], 2),
                         'modal' => 'todays-payments-modal',
                     ],
                     [
-                        'title' => 'Certificates Issued', 'value' => number_format($stats['certificates']), 'color' => 'indigo',
+                        'title' => 'Certificates Issued', 'value' => number_format($stats['certificates']), 'color' => 'indigo', 'solid' => 'blue',
                         'icon' => 'M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z',
                         'sub' => __('Due').': '.number_format($kpis['certificates_due']).' · '.__("Learner's Permit").': '.number_format(max(0, $learnersPermitStats['charged'] - $learnersPermitStats['completed'])),
                         'href' => route('certificates.index'),
@@ -224,13 +207,26 @@
                 // a secretary has no route to view or act on these.
                 if (auth()->user()->isDirector()) {
                     $heroCards[] = [
-                        'title' => 'Pending Approvals', 'value' => number_format($todaysOperations['pending_approvals']), 'color' => 'red',
+                        'title' => 'Pending Approvals', 'value' => number_format($todaysOperations['pending_approvals']), 'color' => 'red', 'solid' => 'red',
                         'icon' => 'M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z',
                         'sub' => $todaysOperations['pending_approvals'] > 0 ? trans_choice('{1} request awaiting review|[2,*] :count requests awaiting review', $todaysOperations['pending_approvals'], ['count' => $todaysOperations['pending_approvals']]) : __('No pending approvals'),
                         'href' => route('approvals.index'),
                     ];
                 }
 
+                // Bold, fully-saturated tile backgrounds for the hero row
+                // only - distinct from $tileColorClasses's light/50-shade
+                // palette used everywhere else on this page, since these
+                // are the one spot the mockup shows solid color blocks.
+                $heroSolidClasses = [
+                    'navy' => ['bg' => 'bg-navy', 'text' => 'text-white', 'subtext' => 'text-navy-200', 'chip' => 'bg-gold-500/20 text-gold-400'],
+                    'gold' => ['bg' => 'bg-gold-500', 'text' => 'text-navy', 'subtext' => 'text-navy/70', 'chip' => 'bg-navy/10 text-navy'],
+                    'blue' => ['bg' => 'bg-blue-700', 'text' => 'text-white', 'subtext' => 'text-blue-100', 'chip' => 'bg-white/15 text-white'],
+                    'green' => ['bg' => 'bg-green-700', 'text' => 'text-white', 'subtext' => 'text-green-100', 'chip' => 'bg-white/15 text-white'],
+                    'purple' => ['bg' => 'bg-purple-700', 'text' => 'text-white', 'subtext' => 'text-purple-100', 'chip' => 'bg-white/15 text-white'],
+                    'teal' => ['bg' => 'bg-teal-700', 'text' => 'text-white', 'subtext' => 'text-teal-100', 'chip' => 'bg-white/15 text-white'],
+                    'red' => ['bg' => 'bg-red-700', 'text' => 'text-white', 'subtext' => 'text-red-100', 'chip' => 'bg-white/15 text-white'],
+                ];
             @endphp
 
             <div class="grid grid-cols-1 sm:grid-cols-2 {{ match (true) {
@@ -247,22 +243,85 @@
                 default => 'lg:grid-cols-4',
             } }} gap-4 mb-6">
                 @foreach ($heroCards as $card)
-                    @php $heroTag = ! empty($card['modal']) ? 'button' : 'a'; $heroColor = $tileColor($card['color'] ?? null); @endphp
+                    @php $heroTag = ! empty($card['modal']) ? 'button' : 'a'; $heroColor = $heroSolidClasses[$card['solid'] ?? 'navy']; @endphp
                     <{{ $heroTag }}
                         @if ($heroTag === 'a') href="{{ $card['href'] }}" @else type="button" x-data x-on:click="$dispatch('open-modal', '{{ $card['modal'] }}')" @endif
-                        class="relative overflow-hidden rounded-xl {{ $heroColor['bg'] }} ring-1 {{ $heroColor['ring'] }} p-5 text-left shadow-sm transition hover:shadow-md hover:ring-gold-300"
+                        class="relative overflow-hidden rounded-xl {{ $heroColor['bg'] }} p-5 text-left shadow-sm transition hover:brightness-110"
                     >
-                        <div class="flex items-start justify-between">
-                            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg {{ $heroColor['chip'] }}">
-                                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $card['icon'] }}" /></svg>
-                            </span>
-                            <svg class="h-5 w-5 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" /></svg>
-                        </div>
-                        <p class="mt-4 text-sm font-medium text-gray-500">{{ __($card['title']) }}</p>
-                        <p class="text-2xl font-extrabold tabular-nums text-navy-900 whitespace-nowrap"><x-naira-value :value="$card['value']" /></p>
-                        <p class="mt-2 text-xs text-gray-400">{{ $card['sub'] }}</p>
+                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg {{ $heroColor['chip'] }}">
+                            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $card['icon'] }}" /></svg>
+                        </span>
+                        <p class="mt-4 text-sm font-medium {{ $heroColor['text'] }}">{{ __($card['title']) }}</p>
+                        <p class="text-2xl font-extrabold tabular-nums {{ $heroColor['text'] }} whitespace-nowrap"><x-naira-value :value="$card['value']" /></p>
+                        <p class="mt-2 text-xs {{ $heroColor['subtext'] }}">{{ $card['sub'] }}</p>
                     </{{ $heroTag }}>
                 @endforeach
+            </div>
+
+            @php
+                $quickActions = array_filter([
+                    [
+                        'label' => 'Add Student', 'href' => route('students.create'),
+                        'icon' => 'M18 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0ZM3 19.235v-.11a6.375 6.375 0 0 1 12.75 0v.109A12.318 12.318 0 0 1 9.374 21c-2.331 0-4.512-.645-6.374-1.766Z',
+                    ],
+                    [
+                        'label' => 'Record Payment', 'href' => route('payments.record.create'),
+                        'icon' => 'M12 7.5v9m-4.5-9v9m9-9v9M3.75 6.75h16.5M3.75 6.75A1.5 1.5 0 0 1 5.25 5.25h13.5a1.5 1.5 0 0 1 1.5 1.5m-16.5 0v10.5a1.5 1.5 0 0 0 1.5 1.5h13.5a1.5 1.5 0 0 0 1.5-1.5V6.75',
+                    ],
+                    [
+                        'label' => 'Register Service', 'href' => route('service-management.index'),
+                        'icon' => 'M20.25 14.15v4.25c0 1.094-.787 2.036-1.872 2.18-2.087.277-4.216.42-6.378.42s-4.291-.143-6.378-.42c-1.085-.144-1.872-1.086-1.872-2.18v-4.25m16.5 0a2.18 2.18 0 0 0 .75-1.661V8.706c0-1.081-.768-2.015-1.837-2.175a48.114 48.114 0 0 0-3.413-.387m4.5 8.006c-.194.165-.42.295-.673.38A23.978 23.978 0 0 1 12 15.75c-2.648 0-5.195-.429-7.577-1.22a2.016 2.016 0 0 1-.673-.38m0 0A2.18 2.18 0 0 1 3 12.489V8.706c0-1.081.768-2.015 1.837-2.175a48.111 48.111 0 0 1 3.413-.387m7.5 0V5.25A2.25 2.25 0 0 0 13.5 3h-3a2.25 2.25 0 0 0-2.25 2.25v.894m7.5 0a48.667 48.667 0 0 0-7.5 0',
+                    ],
+                    auth()->user()->canManageCourses() ? [
+                        'label' => 'Schedule Training', 'href' => route('attendances.create'),
+                        'icon' => 'M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5M12 12.75h.008v.008H12v-.008Z',
+                    ] : null,
+                    [
+                        'label' => 'Issue Certificate', 'href' => route('certificates.create'),
+                        'icon' => 'M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z',
+                    ],
+                    auth()->user()->canManageCourses() ? [
+                        'label' => 'Add Vehicle', 'href' => route('vehicles.create'),
+                        'icon' => 'M8.25 18.75a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 0 1-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 0 0-3.213-9.193 2.056 2.056 0 0 0-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 0 0-10.026 0 1.106 1.106 0 0 0-.987 1.106v7.635m12-6.677v6.677m0 0h-12',
+                    ] : null,
+                ]);
+
+                $glanceBarGroups = [
+                    ['label' => 'Students', 'sub' => 'New This Month', 'value' => number_format($newStudentTotals['month']), 'href' => route('student-registration-report.index', ['period' => 'month'])],
+                    ['label' => 'Training & Operations', 'sub' => 'Training Today', 'value' => number_format($todaysOperations['training_sessions']), 'href' => route('training-report.index', ['period' => 'today'])],
+                    ['label' => 'Finance', 'sub' => 'Pending Payments', 'value' => '₦'.number_format($kpis['pending_payments'], 2), 'href' => null],
+                    ['label' => 'Certificates & Services', 'sub' => 'Certificates Due', 'value' => number_format($kpis['certificates_due']), 'href' => null],
+                ];
+            @endphp
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
+                <div class="lg:col-span-2 rounded-xl bg-navy p-5 sm:p-6">
+                    <p class="text-xs font-bold uppercase tracking-widest text-gold-400 mb-4">{{ __('At a Glance') }}</p>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                        @foreach ($glanceBarGroups as $group)
+                            @php $glanceTag = $group['href'] ? 'a' : 'div'; @endphp
+                            <{{ $glanceTag }} @if ($group['href']) href="{{ $group['href'] }}" @endif class="block {{ $group['href'] ? 'hover:text-gold-300' : '' }}">
+                                <p class="text-[11px] font-semibold uppercase tracking-wide text-navy-300">{{ __($group['label']) }}</p>
+                                <p class="mt-1 text-lg font-extrabold text-white whitespace-nowrap">{{ $group['value'] }}</p>
+                                <p class="text-xs text-navy-200">{{ __($group['sub']) }}</p>
+                            </{{ $glanceTag }}>
+                        @endforeach
+                    </div>
+                </div>
+
+                <div class="rounded-xl bg-white shadow-sm ring-1 ring-gray-200 p-5 sm:p-6">
+                    <p class="text-xs font-bold uppercase tracking-widest text-navy-500 mb-4">{{ __('Quick Actions') }}</p>
+                    <div class="grid grid-cols-3 gap-3">
+                        @foreach ($quickActions as $action)
+                            <a href="{{ $action['href'] }}" class="flex flex-col items-center gap-1.5 rounded-lg p-2 text-center hover:bg-gold-50 transition">
+                                <span class="flex h-10 w-10 items-center justify-center rounded-lg bg-navy text-gold-400">
+                                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $action['icon'] }}" /></svg>
+                                </span>
+                                <span class="text-[11px] font-medium leading-tight text-gray-600">{{ __($action['label']) }}</span>
+                            </a>
+                        @endforeach
+                    </div>
+                </div>
             </div>
 
             <div class="bg-white shadow-sm ring-1 ring-gray-200 rounded-xl p-6 sm:p-8 mb-6">
@@ -386,7 +445,7 @@
                 <div class="flex items-center gap-3">
                     <span class="inline-flex items-center gap-1.5 rounded-full bg-gold-100 px-3 py-1.5 text-xs font-bold uppercase tracking-widest text-gold-800">
                         <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" /></svg>
-                        {{ __('At a Glance') }}
+                        {{ __('Detailed Breakdown') }}
                     </span>
                     <span class="h-px flex-1 bg-gray-100"></span>
                 </div>

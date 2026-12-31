@@ -1,6 +1,6 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+        <h2 class="font-semibold text-xl text-white leading-tight">
             {{ __('Payroll Run — :month', ['month' => $payrollRun->month->format('F Y')]) }}
         </h2>
     </x-slot>
