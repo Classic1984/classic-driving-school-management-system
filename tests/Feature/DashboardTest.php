@@ -1582,7 +1582,7 @@ class DashboardTest extends TestCase
         $response->assertSee('Training Expired');
     }
 
-    public function test_dashboard_lists_a_pending_learners_permit_request(): void
+    public function test_dashboard_computes_a_pending_learners_permit_request(): void
     {
         $user = User::factory()->create();
         $student = Student::factory()->create(['name' => 'Pending Permit']);
@@ -1592,12 +1592,14 @@ class DashboardTest extends TestCase
         $response = $this->actingAs($user)->get('/dashboard');
 
         $response->assertOk();
-        $response->assertSee("Learner's Permit Requests");
-        $response->assertSee('Pending Permit');
-        $response->assertSee('Mark Obtained');
+        $response->assertViewHas('learnersPermitRequests', function ($learnersPermitRequests) use ($student) {
+            $match = collect($learnersPermitRequests->items())->firstWhere('student_id', $student->id);
+
+            return $match !== null;
+        });
     }
 
-    public function test_dashboard_does_not_list_an_already_obtained_learners_permit(): void
+    public function test_dashboard_does_not_list_an_already_obtained_learners_permit_as_pending(): void
     {
         $user = User::factory()->create();
         $student = Student::factory()->create(['name' => 'Already Obtained']);
@@ -1608,13 +1610,7 @@ class DashboardTest extends TestCase
         $response = $this->actingAs($user)->get('/dashboard');
 
         $response->assertOk();
-        // The whole partial - heading and every row in it, including this
-        // student - lives behind this one isNotEmpty() guard, so asserting
-        // the heading is absent already proves the student isn't listed.
-        // (A bare name-absence check would be a false failure now that the
-        // dashboard's "Active Students" KPI tile opens a modal listing
-        // every active student by name, this one included.)
-        $response->assertDontSee("Learner's Permit Requests");
+        $response->assertViewHas('learnersPermitRequests', fn ($learnersPermitRequests) => collect($learnersPermitRequests->items())->firstWhere('student_id', $student->id) === null);
     }
 
     public function test_dashboard_does_not_list_a_pending_service_that_is_not_a_learners_permit(): void
@@ -1627,7 +1623,7 @@ class DashboardTest extends TestCase
         $response = $this->actingAs($user)->get('/dashboard');
 
         $response->assertOk();
-        $response->assertDontSee("Learner's Permit Requests");
+        $response->assertViewHas('learnersPermitRequests', fn ($learnersPermitRequests) => $learnersPermitRequests->isEmpty());
     }
 
     public function test_dashboard_lists_a_pending_online_certificate_request(): void
@@ -1680,7 +1676,7 @@ class DashboardTest extends TestCase
         $response->assertSee('Start Processing');
     }
 
-    public function test_learners_permit_widget_stats_cover_every_charge_not_just_pending_ones(): void
+    public function test_learners_permit_stats_cover_every_charge_not_just_pending_ones(): void
     {
         $user = User::factory()->create();
         $service = Service::factory()->create(['name' => "Learner's Permit", 'price' => 6000]);
@@ -1698,18 +1694,18 @@ class DashboardTest extends TestCase
         // Unpaid, still pending.
         Student::factory()->create()->studentServices()->create(['service_id' => $service->id, 'price' => 6000]);
 
-        // Already obtained - not part of the pending list below, but still
-        // counted in the lifetime "Charged"/"Total Students"/"Permit
-        // Obtained" tiles above it.
+        // Already obtained - not part of the pending list, but still
+        // counted in the lifetime "charged"/"total_students"/"completed"
+        // figures.
         Student::factory()->create()->studentServices()->create(['service_id' => $service->id, 'price' => 6000, 'processing_status' => 'completed']);
 
         $response = $this->actingAs($user)->get('/dashboard');
 
         $response->assertOk();
-        $response->assertSeeInOrder(['4', 'Total Students']);
-        $response->assertSeeInOrder(['4', 'Charged']);
-        $response->assertSeeInOrder(['1', 'Paid']);
-        $response->assertSeeInOrder(['1', 'Permit Obtained']);
+        $response->assertViewHas('learnersPermitStats', fn ($stats) => $stats['total_students'] === 4
+            && $stats['charged'] === 4
+            && $stats['paid'] === 1
+            && $stats['completed'] === 1);
     }
 
     public function test_dashboard_does_not_duplicate_a_driving_license_already_shown_in_service_processing(): void
