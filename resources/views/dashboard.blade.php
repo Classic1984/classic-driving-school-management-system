@@ -286,38 +286,86 @@
                     ] : null,
                 ]);
 
+                // chipIcon/decoIcon hold raw multi-element SVG markup (not a
+                // single path's "d" value like the icon arrays elsewhere on
+                // this page) because a couple of these glyphs - the
+                // steering wheel, the coin stack, the medal - need more
+                // than one shape. They're fixed developer-authored strings
+                // below, never user input, so outputting them unescaped is
+                // safe.
                 $glanceBarGroups = [
-                    ['label' => 'Students', 'sub' => 'New This Month', 'value' => number_format($newStudentTotals['month']), 'href' => route('student-registration-report.index', ['period' => 'month'])],
-                    ['label' => 'Training & Operations', 'sub' => 'Training Today', 'value' => number_format($todaysOperations['training_sessions']), 'href' => route('training-report.index', ['period' => 'today'])],
-                    ['label' => 'Finance', 'sub' => 'Pending Payments', 'value' => '₦'.number_format($kpis['pending_payments'], 2), 'href' => null],
-                    ['label' => 'Certificates & Services', 'sub' => 'Certificates Due', 'value' => number_format($kpis['certificates_due']), 'href' => null],
+                    [
+                        'label' => 'Students', 'sub' => 'New This Month', 'value' => number_format($newStudentTotals['month']), 'href' => route('student-registration-report.index', ['period' => 'month']),
+                        'chipIcon' => '<path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 0 0 3.741-.479 3 3 0 0 0-4.682-2.72m.94 3.198.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0 1 12 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 0 1 6 18.719m12 0a5.971 5.971 0 0 0-.941-3.197m0 0A5.995 5.995 0 0 0 12 12.75a5.995 5.995 0 0 0-5.058 2.772m0 0a3 3 0 0 0-4.681 2.72 8.986 8.986 0 0 0 3.74.477m.94-3.197a5.971 5.971 0 0 0-.94 3.197M15 6.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm6 3a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Zm-13.5 0a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Z" />',
+                        'decoIcon' => '<path stroke-linecap="round" stroke-linejoin="round" d="M4.26 10.147a60.436 60.436 0 0 0-.491 6.347A48.627 48.627 0 0 1 12 20.904a48.627 48.627 0 0 1 8.232-4.41 60.46 60.46 0 0 0-.491-6.347m-15.482 0a50.57 50.57 0 0 0-2.658-.813A59.905 59.905 0 0 1 12 3.493a59.902 59.902 0 0 1 10.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.697 50.697 0 0 1 12 13.489a50.702 50.702 0 0 1 7.74-3.342M6.75 15a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm0 0v-3.675A55.378 55.378 0 0 1 12 8.443m-7.007 11.55A5.981 5.981 0 0 0 6.75 15.75v-1.5" />',
+                    ],
+                    [
+                        'label' => 'Training & Operations', 'sub' => 'Training Today', 'value' => number_format($todaysOperations['training_sessions']), 'href' => route('training-report.index', ['period' => 'today']),
+                        'chipIcon' => '<circle cx="12" cy="12" r="8.25" /><circle cx="12" cy="12" r="2" /><path stroke-linecap="round" d="M12 5.25v3M12 15.75v3M6.5 8.5l2.6 1.8M14.9 13.7l2.6 1.8M6.5 15.5l2.6-1.8M14.9 10.3l2.6-1.8" />',
+                        'decoIcon' => '<path stroke-linecap="round" d="M4 20c4-10 8-14 16-16" /><path stroke-linecap="round" stroke-dasharray="2 2" d="M6 18c3.5-8 7-11.5 13-13.5" />',
+                    ],
+                    [
+                        'label' => 'Finance', 'sub' => 'Pending Payments', 'value' => '₦'.number_format($kpis['pending_payments'], 2), 'href' => null,
+                        'chipIcon' => '<ellipse cx="12" cy="17.3" rx="7" ry="2.3" /><path d="M5 17.3V15M19 17.3V15" /><ellipse cx="12" cy="13" rx="7" ry="2.3" /><path d="M5 13V9.5M19 13V9.5" /><ellipse cx="12" cy="7.2" rx="7" ry="2.3" />',
+                        'decoIcon' => '<path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18 9 11.25l4.306 4.306a11.95 11.95 0 0 1 5.814-5.518l2.74-1.22m0 0-5.94-2.281m5.94 2.28-2.28 5.941" />',
+                    ],
+                    [
+                        'label' => 'Certificates & Services', 'sub' => 'Certificates Due', 'value' => number_format($kpis['certificates_due']), 'href' => null,
+                        'chipIcon' => '<circle cx="12" cy="8.5" r="4.25" /><path stroke-linecap="round" stroke-linejoin="round" d="M9.5 12.2 8 21l4-2.2L16 21l-1.5-8.8" /><path stroke-linecap="round" stroke-linejoin="round" d="m10.2 8.4 1.1 1.1 2.3-2.4" />',
+                        'decoIcon' => '<path stroke-linecap="round" stroke-linejoin="round" d="M15 9h3.75M15 12h3.75M15 15h3.75M4.5 19.5h15a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25v10.5A2.25 2.25 0 0 0 4.5 19.5Zm6.75-10.5a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Zm-4.5 4.5a4.5 4.5 0 0 1 4.5 0" />',
+                    ],
                 ];
             @endphp
 
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
-                <div class="lg:col-span-2 rounded-xl bg-navy p-5 sm:p-6">
-                    <p class="text-xs font-bold uppercase tracking-widest text-gold-400 mb-4">{{ __('At a Glance') }}</p>
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6 items-stretch">
+                <div class="lg:col-span-2 relative overflow-hidden rounded-2xl ring-2 ring-gold-500/60 bg-navy p-5 sm:p-6">
+                    <svg class="pointer-events-none absolute inset-x-0 bottom-0 h-3 w-full text-gold-500/70" viewBox="0 0 400 12" preserveAspectRatio="none" aria-hidden="true"><path fill="currentColor" d="M0 6c50 6 100 6 150 0s100-6 150 0 100 6 100 6V12H0Z" /></svg>
+
+                    <div class="relative flex items-center justify-between gap-3 mb-5">
+                        <h2 class="flex items-center gap-2 font-serif text-xl sm:text-2xl font-bold">
+                            <svg class="h-6 w-6 text-gold-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 20V13M10 20V8M16 20V4" /></svg>
+                            <span class="text-white">{{ __('At a') }}</span> <span class="text-gold-400">{{ __('Glance') }}</span>
+                        </h2>
+                        <x-application-logo class="hidden sm:block h-14 w-14 shrink-0 rounded-full ring-2 ring-gold-400/70" />
+                    </div>
+
+                    <div class="relative grid grid-cols-1 sm:grid-cols-2 gap-3">
                         @foreach ($glanceBarGroups as $group)
                             @php $glanceTag = $group['href'] ? 'a' : 'div'; @endphp
-                            <{{ $glanceTag }} @if ($group['href']) href="{{ $group['href'] }}" @endif class="block {{ $group['href'] ? 'hover:text-gold-300' : '' }}">
-                                <p class="text-[11px] font-semibold uppercase tracking-wide text-navy-300">{{ __($group['label']) }}</p>
-                                <p class="mt-1 text-lg font-extrabold text-white whitespace-nowrap">{{ $group['value'] }}</p>
-                                <p class="text-xs text-navy-200">{{ __($group['sub']) }}</p>
+                            <{{ $glanceTag }}
+                                @if ($group['href']) href="{{ $group['href'] }}" @endif
+                                class="group relative flex items-center gap-3 overflow-hidden rounded-xl border border-gold-500/40 bg-navy-900/60 p-4 {{ $group['href'] ? 'transition hover:border-gold-400' : '' }}"
+                            >
+                                <span class="relative z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-navy-800 text-gold-400 ring-1 ring-gold-400/40">
+                                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true">{!! $group['chipIcon'] !!}</svg>
+                                </span>
+                                <span class="relative z-10 h-9 w-px shrink-0 bg-gold-500/50"></span>
+                                <span class="relative z-10 min-w-0">
+                                    <span class="block text-xs font-bold uppercase tracking-wide text-white">{{ __($group['label']) }}</span>
+                                    <span class="block text-lg font-extrabold text-white whitespace-nowrap">{{ $group['value'] }}</span>
+                                    <span class="block text-xs text-navy-300">{{ __($group['sub']) }}</span>
+                                </span>
+                                <svg class="pointer-events-none absolute -right-3 -bottom-3 h-16 w-16 text-white/[0.06]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true">{!! $group['decoIcon'] !!}</svg>
                             </{{ $glanceTag }}>
                         @endforeach
                     </div>
                 </div>
 
-                <div class="rounded-xl bg-white shadow-sm ring-1 ring-gray-200 p-5 sm:p-6">
-                    <p class="text-xs font-bold uppercase tracking-widest text-navy-500 mb-4">{{ __('Quick Actions') }}</p>
-                    <div class="grid grid-cols-3 gap-3">
+                <div class="rounded-2xl bg-white shadow-sm ring-1 ring-gray-200 p-5 sm:p-6">
+                    <div class="flex items-center gap-3 mb-5">
+                        <span class="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-br from-gold-200 via-gold-300 to-gold-500 px-3 py-1.5 text-xs font-bold text-navy-900">
+                            <svg class="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z" /></svg>
+                            {{ __('Quick Actions') }}
+                        </span>
+                        <span class="h-px flex-1 bg-gold-300"></span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
                         @foreach ($quickActions as $action)
-                            <a href="{{ $action['href'] }}" class="flex flex-col items-center gap-1.5 rounded-lg p-2 text-center hover:bg-gold-50 transition">
-                                <span class="flex h-10 w-10 items-center justify-center rounded-lg bg-navy text-gold-400">
+                            <a href="{{ $action['href'] }}" class="flex items-center gap-3 rounded-xl border border-gold-500/50 bg-navy px-3 py-3.5 transition hover:border-gold-400 hover:bg-navy-700">
+                                <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-navy-700 text-gold-400 ring-1 ring-gold-400/30">
                                     <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $action['icon'] }}" /></svg>
                                 </span>
-                                <span class="text-[11px] font-medium leading-tight text-gray-600">{{ __($action['label']) }}</span>
+                                <span class="text-[11px] font-bold leading-tight text-white">{{ __($action['label']) }}</span>
                             </a>
                         @endforeach
                     </div>
