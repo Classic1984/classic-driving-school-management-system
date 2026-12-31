@@ -99,7 +99,46 @@
                     <h3 class="text-lg font-bold text-gray-900">{{ __('Training Log History') }}</h3>
                 </div>
 
-                <div class="overflow-x-auto">
+                <div class="sm:hidden space-y-3">
+                    @forelse ($student->attendances as $index => $attendance)
+                        <div class="rounded-xl ring-1 ring-gray-200 p-4">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-sm font-semibold text-gray-900">{{ __('#:number', ['number' => $index + 1]) }} &middot; {{ $attendance->date->format('l, M j, Y') }}</span>
+                                @if ($attendance->type)
+                                    <x-badge color="blue" class="capitalize">{{ $attendance->type }}</x-badge>
+                                @endif
+                            </div>
+                            <p class="mt-1 text-xs text-gray-500">{{ __('Time') }}: {{ $attendance->created_at->format('H:i') }} &middot; {{ __('Session') }}: {{ $attendance->sessionPeriod() ?? '—' }} &middot; {{ __('Duration') }}: {{ $attendance->duration ?? '—' }}</p>
+                            <p class="mt-1 text-sm text-gray-600">
+                                {{ __('Instructor') }}:
+                                @if ($attendance->instructor)
+                                    {{ $attendance->instructor->name }}
+                                @else
+                                    <x-badge color="gray">{{ __('None') }}</x-badge>
+                                @endif
+                            </p>
+                            <p class="mt-1 text-xs text-gray-500">{{ __('Vehicle') }}: {{ $attendance->vehicle?->name ?? '—' }} &middot; {{ __('Logged By') }}: {{ $attendance->loggedBy?->name ?? '—' }}</p>
+                            @if (auth()->user()->canManageCourses() || auth()->user()->isAdmin())
+                                <div class="mt-2 flex items-center gap-3 border-t border-gray-100 pt-2">
+                                    @if (auth()->user()->canManageCourses())
+                                        <a href="{{ route('attendances.edit', $attendance) }}?redirect_to=training_record" class="text-sm text-gold-600 hover:underline">{{ __('Edit') }}</a>
+                                    @endif
+                                    @if (auth()->user()->isAdmin())
+                                        <form method="post" action="{{ route('attendances.destroy', $attendance) }}" class="inline" onsubmit="return confirm('{{ __('Are you sure you want to remove this training login?') }}');">
+                                            @csrf
+                                            @method('delete')
+                                            <button type="submit" class="text-sm text-red-600 hover:underline">{{ __('Delete') }}</button>
+                                        </form>
+                                    @endif
+                                </div>
+                            @endif
+                        </div>
+                    @empty
+                        <p class="text-center text-sm text-gray-500">{{ __('No training logins yet.') }}</p>
+                    @endforelse
+                </div>
+
+                <div class="hidden sm:block overflow-x-auto">
                     <table class="min-w-full divide-y divide-gray-200">
                         <thead>
                             <tr class="bg-gold-50/60 rounded-xl text-left text-xs font-semibold uppercase tracking-wider text-gold-800">

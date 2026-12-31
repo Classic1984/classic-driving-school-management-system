@@ -324,7 +324,16 @@ class StudentController extends Controller
         $financialOverview = StudentChargeResolver::allCharges($student);
         $theoryProgress = $student->theoryProgress();
 
-        return view('students.show', compact('student', 'instructors', 'vehicles', 'availableServices', 'financialOverview', 'theoryProgress'));
+        // The Activity Log has no student_id column - every entry is a
+        // free-text sentence (see ActivityLog::record() call sites) - so
+        // this is a best-effort "did this student's name appear in a
+        // logged action" filter, Director-only to match the Activity Log
+        // page's own access policy.
+        $studentActivityLogs = auth()->user()?->isDirector()
+            ? ActivityLog::where('description', 'like', '%'.$student->name.'%')->with('user')->latest()->limit(50)->get()
+            : collect();
+
+        return view('students.show', compact('student', 'instructors', 'vehicles', 'availableServices', 'financialOverview', 'theoryProgress', 'studentActivityLogs'));
     }
 
     /**
