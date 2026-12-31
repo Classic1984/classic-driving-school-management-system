@@ -15,36 +15,37 @@ export default {
                 sans: ['Inter', 'Figtree', ...defaultTheme.fontFamily.sans],
             },
             colors: {
-                // "Executive Edition" brand tokens: deep navy for
-                // navigation/identity, white for the working environment,
-                // champagne gold for highlights and primary actions -
-                // used sparingly, never as a dominant surface color.
+                // "Executive Edition" brand tokens: a richer, more
+                // saturated royal navy for navigation/identity, white for
+                // the working environment, and a vivid gold for
+                // highlights and primary actions - used sparingly, never
+                // as a dominant surface color.
                 paper: '#F4F6F9',
                 line: '#E7EAF0',
                 navy: {
-                    50: '#EEF1F6',
-                    100: '#D7DEEA',
-                    200: '#AEBDD4',
-                    300: '#7E93B7',
-                    400: '#4F6997',
-                    500: '#2C4876',
-                    600: '#18305C',
-                    700: '#0F2347',
-                    800: '#0B1E3D',
-                    900: '#071530',
-                    DEFAULT: '#0B1E3D',
+                    50: '#EAF0FC',
+                    100: '#CDDDF6',
+                    200: '#9CBBEC',
+                    300: '#6694DC',
+                    400: '#3D6CC4',
+                    500: '#2348A0',
+                    600: '#1A3578',
+                    700: '#102352',
+                    800: '#0A1A47',
+                    900: '#060F2E',
+                    DEFAULT: '#0A1A47',
                 },
                 gold: {
-                    50: '#FBF6EC',
-                    100: '#F5E9CF',
-                    200: '#ECD6A3',
-                    300: '#DFBD72',
-                    400: '#D3A95A',
-                    500: '#C9A66B',
-                    600: '#A8762F',
-                    700: '#845C24',
-                    800: '#5F4219',
-                    900: '#3D2A0F',
+                    50: '#FDF6E8',
+                    100: '#FAEAC7',
+                    200: '#F3D488',
+                    300: '#E9BB52',
+                    400: '#DFA52E',
+                    500: '#D4941B',
+                    600: '#A3720A',
+                    700: '#7D5908',
+                    800: '#5C4206',
+                    900: '#3B2A04',
                 },
             },
         },
