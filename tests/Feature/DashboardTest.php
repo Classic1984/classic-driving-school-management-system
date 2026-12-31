@@ -688,7 +688,7 @@ class DashboardTest extends TestCase
         $response->assertViewHas('upcomingPayments', fn ($upcomingPayments) => $upcomingPayments->isEmpty());
     }
 
-    public function test_dashboard_shows_student_training_progress(): void
+    public function test_dashboard_shows_training_overview_table(): void
     {
         $user = User::factory()->create();
         $student = Student::factory()->create(['name' => 'Tobi Fashola']);
@@ -711,14 +711,38 @@ class DashboardTest extends TestCase
         $response = $this->actingAs($user)->get('/dashboard');
 
         $response->assertOk();
-        $response->assertSee('Student Training Progress');
         $response->assertSee('Training Overview');
-        $response->assertSee('Overall Progress');
         $response->assertSee('Tobi Fashola');
         $response->assertSee('Two Week Program');
         // 2-week program = 10 required days, 3 completed, 7 remaining, 30%.
         $response->assertSee('30%');
         $response->assertSee('Active');
+    }
+
+    public function test_dashboard_computes_in_progress_and_not_started_training_counts(): void
+    {
+        $user = User::factory()->create();
+        $course = Course::factory()->create(['duration_weeks' => 2]);
+
+        $inProgressStudent = Student::factory()->create();
+        $inProgressStudent->courses()->attach($course->id, ['enrolled_at' => now(), 'status' => 'active']);
+        Attendance::factory()->create([
+            'student_id' => $inProgressStudent->id,
+            'course_id' => $course->id,
+            'date' => now()->subDay()->toDateString(),
+            'status' => 'present',
+            'duration' => 1,
+        ]);
+
+        $notStartedStudent = Student::factory()->create();
+        $notStartedStudent->courses()->attach($course->id, ['enrolled_at' => now(), 'status' => 'active']);
+
+        $response = $this->actingAs($user)->get('/dashboard');
+
+        $response->assertOk();
+        $response->assertViewHas('trainingProgressStats', fn ($stats) => $stats['in_progress'] === 1 && $stats['not_started'] === 1);
+        $response->assertSee('In Progress');
+        $response->assertSee('Not Started');
     }
 
     public function test_dashboard_shows_a_student_who_has_not_checked_in_today_as_absent(): void
