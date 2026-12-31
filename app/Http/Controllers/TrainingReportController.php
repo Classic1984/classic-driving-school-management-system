@@ -15,7 +15,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 class TrainingReportController extends Controller
 {
     /**
-     * Periods the dashboard's Training Statistics cards link into.
+     * Periods this report can be filtered to.
      */
     protected const PERIODS = ['today', 'week', 'month', 'year'];
 
