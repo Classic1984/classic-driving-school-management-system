@@ -101,12 +101,12 @@
             @endif
         >
             @if ($sidebar)
-                {{-- Embedded as a row in the redesigned sidebar's "System & Settings"
-                     section, styled to match the other light nav items there. --}}
+                {{-- Embedded as a row in the sidebar's "System & Settings" section,
+                     styled to match the other navy nav items there. --}}
                 <div class="rounded-xl px-3 py-2.5 text-sm">
                     <div class="flex items-center justify-between gap-3">
-                        <span class="flex items-center gap-3 font-medium text-gray-700">
-                            <svg class="h-5 w-5 shrink-0 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0" /></svg>
+                        <span class="flex items-center gap-3 font-semibold text-white">
+                            <svg class="h-5 w-5 shrink-0 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0" /></svg>
                             {{ __('Notifications') }}
                         </span>
                         <button
@@ -116,15 +116,15 @@
                             :disabled="busy"
                             @click="subscribed ? unsubscribe() : subscribe()"
                             class="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors disabled:opacity-50"
-                            :class="subscribed ? 'bg-gold-500' : 'bg-gray-300'"
+                            :class="subscribed ? 'bg-gold-500' : 'bg-navy-600'"
                         >
                             <span class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform" :class="subscribed ? 'translate-x-6' : 'translate-x-1'"></span>
                         </button>
                     </div>
                     <div x-show="subscribed" x-cloak class="mt-1.5 ps-8">
-                        <button type="button" @click="sendTest()" :disabled="busy" class="text-xs font-medium text-gold-600 hover:text-gold-700 disabled:opacity-50">{{ __('Send test notification') }}</button>
+                        <button type="button" @click="sendTest()" :disabled="busy" class="text-xs font-medium text-gold-400 hover:text-gold-300 disabled:opacity-50">{{ __('Send test notification') }}</button>
                     </div>
-                    <p x-show="message" x-text="message" x-cloak class="mt-1 ps-8 text-xs text-gray-400"></p>
+                    <p x-show="message" x-text="message" x-cloak class="mt-1 ps-8 text-xs text-navy-300"></p>
                 </div>
             @else
                 <div class="rounded-lg bg-navy px-4 py-3 text-white shadow-lg text-xs">
