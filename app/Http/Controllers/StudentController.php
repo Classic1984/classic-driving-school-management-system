@@ -130,21 +130,7 @@ class StudentController extends Controller
             });
         }
 
-        if ($status = $request->query('status')) {
-            $query->where('status', $status);
-        }
-
-        if ($courseId = $request->query('course_id')) {
-            $query->whereHas('courses', fn ($inner) => $inner->where('courses.id', $courseId));
-        }
-
-        if ($payment = $request->query('payment')) {
-            if ($payment === 'locked') {
-                $query->whereHas('courses', fn ($inner) => $inner->where('course_student.status', 'locked'));
-            } elseif ($payment === 'clear') {
-                $query->whereDoesntHave('courses', fn ($inner) => $inner->where('course_student.status', 'locked'));
-            }
-        }
+        $this->applyStudentFilters($query, $request);
 
         // "walkin" backs the dashboard's "Walk-in Services Only" card - a
         // student who never enrolled in a course, only ever billed for a
@@ -169,7 +155,102 @@ class StudentController extends Controller
 
         $courses = Course::orderBy('name')->get();
 
-        return view('students.index', compact('students', 'courses'));
+        $statsScope = fn () => $request->query('enrollment') === 'walkin'
+            ? Student::whereDoesntHave('courses')
+            : Student::whereHas('courses');
+        $totalStudents = $statsScope()->count();
+        $activeStudents = $statsScope()->where('status', 'active')->count();
+        $inactiveStudents = $statsScope()->where('status', 'withdrawn')->count();
+        $completedStudents = $statsScope()->where('status', 'completed')->count();
+
+        return view('students.index', compact('students', 'courses', 'totalStudents', 'activeStudents', 'inactiveStudents', 'completedStudents'));
+    }
+
+    /**
+     * Apply the shared search/status/course/payment filters used by both
+     * the index listing and the CSV/PDF exports, so the export always
+     * reflects whatever the user currently has filtered on screen.
+     */
+    protected function applyStudentFilters(\Illuminate\Database\Eloquent\Builder $query, Request $request): void
+    {
+        if ($status = $request->query('status')) {
+            $query->where('status', $status);
+        }
+
+        if ($courseId = $request->query('course_id')) {
+            $query->whereHas('courses', fn ($inner) => $inner->where('courses.id', $courseId));
+        }
+
+        if ($payment = $request->query('payment')) {
+            if ($payment === 'locked') {
+                $query->whereHas('courses', fn ($inner) => $inner->where('course_student.status', 'locked'));
+            } elseif ($payment === 'clear') {
+                $query->whereDoesntHave('courses', fn ($inner) => $inner->where('course_student.status', 'locked'));
+            }
+        }
+    }
+
+    /**
+     * Export the currently filtered student listing as a CSV file.
+     */
+    public function export(Request $request): \Symfony\Component\HttpFoundation\StreamedResponse
+    {
+        $query = Student::with(['courses', 'user']);
+
+        if ($request->query('enrollment') !== 'walkin') {
+            $query->whereHas('courses');
+        } else {
+            $query->whereDoesntHave('courses');
+        }
+
+        $this->applyStudentFilters($query, $request);
+
+        $students = $query->latest()->get();
+
+        return response()->streamDownload(function () use ($students) {
+            $handle = fopen('php://output', 'w');
+
+            fputcsv($handle, ['Student ID', 'Name', 'Email', 'Phone', 'Course', 'Status', 'Payment', 'App Access']);
+
+            foreach ($students as $student) {
+                $locked = $student->courses->contains(fn ($course) => $course->pivot->status === 'locked');
+
+                fputcsv($handle, [
+                    $student->student_id_number,
+                    $student->name,
+                    $student->email,
+                    $student->phone,
+                    $student->course_type,
+                    $student->status,
+                    $locked ? 'Locked' : 'Clear',
+                    $student->hasAppAccess() ? ($student->user->pin_set_at ? 'Active' : 'Pending first login') : 'Not Enabled',
+                ]);
+            }
+
+            fclose($handle);
+        }, 'students.csv', ['Content-Type' => 'text/csv']);
+    }
+
+    /**
+     * Export the currently filtered student listing as a PDF.
+     */
+    public function exportPdf(Request $request): Response
+    {
+        $query = Student::with(['courses', 'user']);
+
+        if ($request->query('enrollment') !== 'walkin') {
+            $query->whereHas('courses');
+        } else {
+            $query->whereDoesntHave('courses');
+        }
+
+        $this->applyStudentFilters($query, $request);
+
+        $students = $query->latest()->get();
+
+        $pdf = Pdf::loadView('students.pdf', compact('students'));
+
+        return $pdf->download('students.pdf');
     }
 
     /**
