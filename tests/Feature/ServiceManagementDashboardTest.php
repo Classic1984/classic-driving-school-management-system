@@ -100,4 +100,32 @@ class ServiceManagementDashboardTest extends TestCase
         $response->assertOk();
         $response->assertSee(route('students.index'), false);
     }
+
+    public function test_the_period_filter_scopes_the_totals_to_that_window(): void
+    {
+        $user = User::factory()->create();
+
+        $applicant = ServiceApplicant::factory()->create();
+        ServiceApplication::factory()->create(['service_applicant_id' => $applicant->id, 'category' => 'drivers_license', 'created_at' => now()]);
+        ServiceApplication::factory()->create(['service_applicant_id' => ServiceApplicant::factory()->create()->id, 'category' => 'learners_permit', 'created_at' => now()->subYear()]);
+
+        $response = $this->actingAs($user)->get('/service-management?period=year');
+
+        $response->assertOk();
+        $response->assertViewHas('period', 'year');
+        $response->assertViewHas('overall', fn (array $overall) => $overall['total'] === 1);
+
+        $allTime = $this->actingAs($user)->get('/service-management');
+        $allTime->assertViewHas('overall', fn (array $overall) => $overall['total'] === 2);
+    }
+
+    public function test_an_unknown_period_falls_back_to_all_time(): void
+    {
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)->get('/service-management?period=not_a_real_period');
+
+        $response->assertOk();
+        $response->assertViewHas('period', 'all_time');
+    }
 }

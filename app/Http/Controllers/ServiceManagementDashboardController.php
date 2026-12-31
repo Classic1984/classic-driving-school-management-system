@@ -21,19 +21,29 @@ use Illuminate\View\View;
  */
 class ServiceManagementDashboardController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
+        $period = $request->query('period', 'all_time');
+        $date = $this->exactDate($request);
+
+        if (! in_array($period, ServiceApplicationRows::PERIODS, true)) {
+            $period = 'all_time';
+        }
+
         $cards = [];
 
         foreach (Categories::SERVICE_NAMES as $category => $serviceName) {
-            $cards[$category] = ServiceApplicationStats::forCategory($category);
+            $cards[$category] = ServiceApplicationStats::forCategory($category, $date, $period);
         }
 
         return view('service-applications.dashboard', [
             'cards' => $cards,
             'overall' => ServiceApplicationStats::overall($cards),
-            'totalApplicants' => ServiceApplicant::count(),
+            'totalApplicants' => ServiceApplicationRows::scopeQueryToPeriod(ServiceApplicant::query(), $date, $period)->count(),
             'categories' => ServiceApplication::CATEGORIES,
+            'period' => $period,
+            'date' => $date,
+            'periodLabel' => ServiceApplicationRows::periodLabel($date, $period),
         ]);
     }
 
