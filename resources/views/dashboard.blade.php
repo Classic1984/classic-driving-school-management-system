@@ -335,7 +335,7 @@
                     // did before this redesign.
                     $summaryGroups = [
                         [
-                            'title' => 'Students', 'color' => 'purple',
+                            'title' => 'Students',
                             'icon' => 'M18 18.72a9.094 9.094 0 0 0 3.741-.479 3 3 0 0 0-4.682-2.72m.94 3.198.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0 1 12 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 0 1 6 18.719m12 0a5.971 5.971 0 0 0-.941-3.197m0 0A5.995 5.995 0 0 0 12 12.75a5.995 5.995 0 0 0-5.058 2.772m0 0a3 3 0 0 0-4.681 2.72 8.986 8.986 0 0 0 3.74.477m.94-3.197a5.971 5.971 0 0 0-.94 3.197M15 6.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm6 3a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Zm-13.5 0a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Z',
                             'rows' => [
                                 // Total Students/Walk-in Students (the exact
@@ -351,7 +351,7 @@
                             ],
                         ],
                         [
-                            'title' => 'Training & Operations', 'color' => 'blue',
+                            'title' => 'Training & Operations',
                             'icon' => 'M4.26 10.147a60.436 60.436 0 0 0-.491 6.347A48.627 48.627 0 0 1 12 20.904a48.627 48.627 0 0 1 8.232-4.41 60.46 60.46 0 0 0-.491-6.347m-15.482 0a50.57 50.57 0 0 0-2.658-.813A59.905 59.905 0 0 1 12 3.493a59.902 59.902 0 0 1 10.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.697 50.697 0 0 1 12 13.489a50.702 50.702 0 0 1 7.74-3.342M6.75 15a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm0 0v-3.675A55.378 55.378 0 0 1 12 8.443m-7.007 11.55A5.981 5.981 0 0 0 6.75 15.75v-1.5',
                             'rows' => [
                                 // Students Trained Today restated the exact
@@ -377,7 +377,7 @@
                             ],
                         ],
                         [
-                            'title' => 'Finance', 'color' => 'green',
+                            'title' => 'Finance',
                             'icon' => 'M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-9-10.5h16.5a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H3.75a1.5 1.5 0 0 1-1.5-1.5v-9a1.5 1.5 0 0 1 1.5-1.5Z',
                             'rows' => [
                                 // Paid Today already has its own hero tile
@@ -399,7 +399,7 @@
                             ],
                         ],
                         [
-                            'title' => 'Certificates & Services', 'color' => 'pink',
+                            'title' => 'Certificates & Services',
                             'icon' => 'M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z',
                             'rows' => [
                                 // Certificates Issued already has its own
@@ -462,59 +462,60 @@
                     @endphp
                     @foreach ($summaryGroups as $group)
                         @php
-                            $groupColor = $glanceColor($group['color'] ?? null);
                             $hiddenRowCount = max(0, count($group['rows']) - $visibleRowCount);
                         @endphp
-                        <div class="rounded-xl {{ $groupColor['bg'] }} ring-1 {{ $groupColor['ring'] }} p-5" x-data="{ expanded: false }">
-                            <div class="flex items-center justify-between gap-2 pb-3 mb-2 border-b border-line">
+                        <div class="rounded-xl bg-white ring-1 ring-gray-200 shadow-sm overflow-hidden" x-data="{ expanded: false }">
+                            <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 bg-navy px-5 py-4">
                                 <div class="flex items-center gap-2.5">
-                                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg {{ $groupColor['chip'] }}">
+                                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gold-500/15 text-gold-400 ring-1 ring-gold-400/30">
                                         <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $group['icon'] }}" /></svg>
                                     </span>
-                                    <h3 class="text-base font-bold uppercase tracking-widest text-navy-900">{{ __($group['title']) }}</h3>
+                                    <h3 class="text-sm font-bold uppercase tracking-widest text-white">{{ __($group['title']) }}</h3>
                                 </div>
                                 <div class="flex items-center gap-3 shrink-0">
                                     @if (! empty($panelExtraAction[$group['title']]))
-                                        <a href="{{ $panelExtraAction[$group['title']]['href'] }}" class="text-sm font-semibold text-gold-700 hover:text-gold-800">{{ __($panelExtraAction[$group['title']]['label']) }}</a>
+                                        <a href="{{ $panelExtraAction[$group['title']]['href'] }}" class="text-sm font-semibold text-gold-400 hover:text-gold-300">{{ __($panelExtraAction[$group['title']]['label']) }}</a>
                                     @endif
                                     @if ($panelViewAll[$group['title']] ?? null)
-                                        <a href="{{ $panelViewAll[$group['title']] }}" class="text-sm font-semibold text-gray-400 hover:text-gold-700">{{ __('View All') }}</a>
+                                        <a href="{{ $panelViewAll[$group['title']] }}" class="text-sm font-semibold text-gray-400 hover:text-gold-300">{{ __('View All') }}</a>
                                     @endif
                                 </div>
                             </div>
 
-                            <div class="divide-y divide-line">
-                                @foreach ($group['rows'] as $row)
-                                    @php $tag = $rowTag($row); $rowColor = $glanceColor($row['color'] ?? null); @endphp
-                                    <{{ $tag }}
-                                        @if ($tag === 'a') href="{{ $row['href'] }}" @endif
-                                        @if ($tag === 'button') type="button" x-on:click="$dispatch('open-modal', '{{ $row['modal'] }}')" @endif
-                                        @if ($loop->index >= $visibleRowCount) x-show="expanded" @endif
-                                        class="group flex flex-wrap items-start justify-between gap-x-3 gap-y-1 py-3 text-left w-full {{ $tag !== 'div' ? 'transition hover:bg-white/70 rounded-lg -mx-2 px-2' : '' }}"
-                                    >
-                                        <span class="flex items-start gap-2 text-base text-gray-600">
-                                            <svg class="h-5 w-5 shrink-0 mt-0.5 {{ $rowColor['text'] }}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $row['icon'] }}" /></svg>
-                                            <span>{{ __($row['label']) }}</span>
-                                        </span>
-                                        {{-- ml-auto, not justify-between alone, keeps the value flush
-                                             right whether it shares the line with the label or - when a
-                                             long label and a wide value (e.g. a large currency figure)
-                                             don't both fit - wraps onto a line of its own. --}}
-                                        <span class="shrink-0 ml-auto text-xl font-extrabold tabular-nums whitespace-nowrap {{ $rowColor['text'] }}">{{ $row['value'] }}</span>
-                                    </{{ $tag }}>
-                                @endforeach
-                            </div>
+                            <div class="p-5">
+                                <div class="divide-y divide-gray-100">
+                                    @foreach ($group['rows'] as $row)
+                                        @php $tag = $rowTag($row); $rowColor = $glanceColor($row['color'] ?? null); @endphp
+                                        <{{ $tag }}
+                                            @if ($tag === 'a') href="{{ $row['href'] }}" @endif
+                                            @if ($tag === 'button') type="button" x-on:click="$dispatch('open-modal', '{{ $row['modal'] }}')" @endif
+                                            @if ($loop->index >= $visibleRowCount) x-show="expanded" @endif
+                                            class="group flex flex-wrap items-start justify-between gap-x-3 gap-y-1 py-3 text-left w-full {{ $tag !== 'div' ? 'transition hover:bg-gray-50 rounded-lg -mx-2 px-2' : '' }}"
+                                        >
+                                            <span class="flex items-start gap-2 text-base text-gray-600">
+                                                <svg class="h-5 w-5 shrink-0 mt-0.5 {{ $rowColor['text'] }}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $row['icon'] }}" /></svg>
+                                                <span>{{ __($row['label']) }}</span>
+                                            </span>
+                                            {{-- ml-auto, not justify-between alone, keeps the value flush
+                                                 right whether it shares the line with the label or - when a
+                                                 long label and a wide value (e.g. a large currency figure)
+                                                 don't both fit - wraps onto a line of its own. --}}
+                                            <span class="shrink-0 ml-auto text-xl font-extrabold tabular-nums whitespace-nowrap {{ $rowColor['text'] }}">{{ $row['value'] }}</span>
+                                        </{{ $tag }}>
+                                    @endforeach
+                                </div>
 
-                            @if ($hiddenRowCount > 0)
-                                <button
-                                    type="button"
-                                    x-on:click="expanded = !expanded"
-                                    class="mt-2 flex items-center gap-1 text-sm font-semibold text-gray-400 hover:text-gold-700"
-                                >
-                                    <span x-show="!expanded">{{ __('Show :count more', ['count' => $hiddenRowCount]) }}</span>
-                                    <span x-show="expanded">{{ __('Show less') }}</span>
-                                </button>
-                            @endif
+                                @if ($hiddenRowCount > 0)
+                                    <button
+                                        type="button"
+                                        x-on:click="expanded = !expanded"
+                                        class="mt-2 flex items-center gap-1 text-sm font-semibold text-gray-400 hover:text-gold-700"
+                                    >
+                                        <span x-show="!expanded">{{ __('Show :count more', ['count' => $hiddenRowCount]) }}</span>
+                                        <span x-show="expanded">{{ __('Show less') }}</span>
+                                    </button>
+                                @endif
+                            </div>
                         </div>
                     @endforeach
                 </div>
