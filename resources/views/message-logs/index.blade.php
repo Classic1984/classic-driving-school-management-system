@@ -166,7 +166,80 @@
                     </div>
                 </div>
 
-                <div class="overflow-x-auto">
+                <div class="sm:hidden space-y-3">
+                    @forelse ($messageLogs as $log)
+                        @php
+                            $meta = $purposeMeta[$log->purpose] ?? ['color' => 'gray', 'icon' => 'M8.625 12a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H8.25m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H12m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 0 1-2.555-.337A5.972 5.972 0 0 1 5.41 20.97a5.969 5.969 0 0 1-.474-.065 4.48 4.48 0 0 0 .978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25Z'];
+                            $accent = $colorClasses[$meta['color']];
+                            $initials = collect(explode(' ', $log->recipient_name))->map(fn ($part) => mb_substr($part, 0, 1))->take(2)->implode('');
+                            $profileRoute = match (true) {
+                                $log->recipient_type === 'student' && $log->recipient_id => route('students.show', $log->recipient_id),
+                                $log->recipient_type === 'lead' && $log->recipient_id => route('leads.edit', $log->recipient_id),
+                                $log->recipient_type === 'instructor' && $log->recipient_id => route('instructors.show', $log->recipient_id),
+                                default => null,
+                            };
+                        @endphp
+                        <div class="rounded-xl ring-1 ring-gray-200 border-l-4 {{ $accent['border'] }} p-4">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full {{ $accent['icon'] }} text-xs font-bold">{{ $initials }}</span>
+                                    <div class="min-w-0">
+                                        <p class="font-semibold text-gray-800 truncate">{{ $log->recipient_name }}</p>
+                                        <p class="text-xs text-gray-400 capitalize">({{ $log->recipient_type }})</p>
+                                        @if ($log->recipient_phone)
+                                            <p class="text-xs text-gray-400">{{ $log->recipient_phone }}</p>
+                                        @endif
+                                    </div>
+                                </div>
+                                @if ($log->status === 'sent')
+                                    <span class="shrink-0 inline-flex items-center gap-1 rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-semibold text-green-700">{{ __('Delivered') }}</span>
+                                @else
+                                    <span class="shrink-0 inline-flex items-center gap-1 rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-semibold text-red-700">{{ __('Failed') }}</span>
+                                @endif
+                            </div>
+
+                            <div class="mt-3">
+                                <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold {{ $accent['badge'] }}">
+                                    <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $meta['icon'] }}" /></svg>
+                                    {{ __(\App\Models\MessageLog::PURPOSES[$log->purpose] ?? $log->purpose) }}
+                                </span>
+                                <p class="mt-1 text-xs text-gray-500" title="{{ $log->message }}">{{ $log->message ?? '—' }}</p>
+                            </div>
+
+                            <dl class="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-sm">
+                                <div>
+                                    <dt class="text-xs text-gray-400">{{ __('Date & Time') }}</dt>
+                                    <dd class="text-gray-700">{{ $log->created_at->format('M j, Y') }} &middot; {{ $log->created_at->format('g:i A') }}</dd>
+                                </div>
+                                <div>
+                                    <dt class="text-xs text-gray-400">{{ __('Channel') }}</dt>
+                                    <dd class="text-gray-700">
+                                        @if ($log->channel === 'whatsapp')
+                                            <span class="inline-flex items-center gap-1.5 text-green-600">
+                                                <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347Z"/><path d="M12.001 2C6.478 2 2 6.478 2 12c0 1.821.487 3.53 1.338 5.003L2 22l5.13-1.318A9.958 9.958 0 0 0 12.001 22C17.523 22 22 17.523 22 12S17.523 2 12.001 2Zm0 18.111c-1.643 0-3.17-.463-4.469-1.264l-.32-.19-3.146.809.827-3.07-.207-.325A8.09 8.09 0 0 1 3.889 12c0-4.474 3.639-8.111 8.112-8.111 4.474 0 8.111 3.637 8.111 8.111 0 4.474-3.637 8.111-8.111 8.111Z"/></svg>
+                                                {{ __('WhatsApp') }}
+                                            </span>
+                                        @elseif ($log->channel)
+                                            <span class="inline-flex items-center gap-1.5 text-gray-600">{{ strtoupper($log->channel) }}</span>
+                                        @else
+                                            <span class="text-gray-400">—</span>
+                                        @endif
+                                    </dd>
+                                </div>
+                            </dl>
+
+                            @if ($profileRoute)
+                                <div class="mt-3 border-t border-gray-100 pt-3">
+                                    <a href="{{ $profileRoute }}" class="text-sm font-semibold text-gold-700 hover:text-gold-800">{{ __('View Profile') }} →</a>
+                                </div>
+                            @endif
+                        </div>
+                    @empty
+                        <p class="py-6 text-center text-sm text-gray-500">{{ __('No messages logged yet.') }}</p>
+                    @endforelse
+                </div>
+
+                <div class="hidden sm:block overflow-x-auto">
                     <table class="min-w-full">
                         <thead>
                             <tr class="bg-gold-50/60 rounded-xl text-left text-xs font-semibold uppercase tracking-wider text-gold-800">
