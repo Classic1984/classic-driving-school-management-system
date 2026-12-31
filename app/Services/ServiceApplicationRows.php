@@ -141,4 +141,61 @@ class ServiceApplicationRows
             };
         });
     }
+
+    /**
+     * The query-builder equivalent of filterByDate() above, for callers
+     * (ServiceApplicationStats, the Service Management dashboard's
+     * applicant count) that can push the same date window down into SQL
+     * instead of filtering an already-loaded collection.
+     *
+     * @template TModel of \Illuminate\Database\Eloquent\Model
+     * @param  \Illuminate\Database\Eloquent\Builder<TModel>  $query
+     * @return \Illuminate\Database\Eloquent\Builder<TModel>
+     */
+    public static function scopeQueryToPeriod($query, ?string $date, string $period)
+    {
+        if ($date !== null) {
+            return $query->whereDate('created_at', $date);
+        }
+
+        if (! in_array($period, self::PERIODS, true) || $period === 'all_time') {
+            return $query;
+        }
+
+        return match ($period) {
+            'today' => $query->whereDate('created_at', now()->toDateString()),
+            'week' => $query->whereBetween('created_at', [now()->startOfWeek(), now()->endOfWeek()]),
+            'month' => $query->whereYear('created_at', now()->year)->whereMonth('created_at', now()->month),
+            'year' => $query->whereYear('created_at', now()->year),
+            default => $query,
+        };
+    }
+
+    /**
+     * The human-readable range a period resolves to right now, e.g. "Dec
+     * 1 - Dec 31, 2026" for 'month' - what the Service Management
+     * dashboard's period picker shows next to the dropdown.
+     */
+    public static function periodLabel(?string $date, string $period): string
+    {
+        if ($date !== null) {
+            return \Illuminate\Support\Carbon::parse($date)->format('M j, Y');
+        }
+
+        [$start, $end] = match ($period) {
+            'today' => [now()->startOfDay(), now()->endOfDay()],
+            'week' => [now()->startOfWeek(), now()->endOfWeek()],
+            'month' => [now()->startOfMonth(), now()->endOfMonth()],
+            'year' => [now()->startOfYear(), now()->endOfYear()],
+            default => [null, null],
+        };
+
+        if ($start === null) {
+            return __('All Time');
+        }
+
+        return $start->isSameDay($end)
+            ? $start->format('M j, Y')
+            : $start->format('M j').' – '.$end->format('M j, Y');
+    }
 }

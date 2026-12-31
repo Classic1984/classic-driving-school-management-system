@@ -20,13 +20,13 @@ class ServiceApplicationStats
     /**
      * @return array{total: int, new_applicant: int, existing_student: int, pending: int, completed: int, revenue: float, outstanding: float}
      */
-    public static function forCategory(string $category): array
+    public static function forCategory(string $category, ?string $date = null, string $period = 'all_time'): array
     {
         $serviceName = ServiceApplicationController::SERVICE_NAMES[$category] ?? null;
 
-        $applications = ServiceApplication::where('category', $category)->with('payments')->get();
+        $applications = ServiceApplicationRows::scopeQueryToPeriod(ServiceApplication::where('category', $category), $date, $period)->with('payments')->get();
         $studentServices = $serviceName
-            ? StudentService::whereHas('service', fn ($query) => $query->where('name', $serviceName))->with('allocations.payment')->get()
+            ? ServiceApplicationRows::scopeQueryToPeriod(StudentService::whereHas('service', fn ($query) => $query->where('name', $serviceName)), $date, $period)->with('allocations.payment')->get()
             : collect();
 
         $applicationRevenue = $applications->sum(fn (ServiceApplication $application) => $application->amountPaid());
