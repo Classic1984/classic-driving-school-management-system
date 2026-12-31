@@ -35,6 +35,23 @@ class InstructorTest extends TestCase
         $response->assertSee('Jane Trainer');
     }
 
+    public function test_the_index_search_filters_by_name_email_or_phone(): void
+    {
+        $user = User::factory()->create();
+        Instructor::factory()->create(['name' => 'Jane Trainer', 'email' => 'jane@example.com', 'phone' => '555-0101']);
+        Instructor::factory()->create(['name' => 'John Coach', 'email' => 'john@example.com', 'phone' => '555-0202']);
+
+        $response = $this->actingAs($user)->get('/instructors?search=Jane');
+        $response->assertOk();
+        $response->assertSee('Jane Trainer');
+        $response->assertDontSee('John Coach');
+
+        $response = $this->actingAs($user)->get('/instructors?search=555-0202');
+        $response->assertOk();
+        $response->assertSee('John Coach');
+        $response->assertDontSee('Jane Trainer');
+    }
+
     public function test_authenticated_user_can_view_create_form(): void
     {
         $user = User::factory()->create();
