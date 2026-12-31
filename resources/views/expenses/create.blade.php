@@ -14,7 +14,7 @@
     @endphp
 
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+        <h2 class="font-semibold text-xl text-white leading-tight">
             {{ $isInvestmentReturn ? __('Record Investment Return') : __('Record Expense') }}
         </h2>
     </x-slot>

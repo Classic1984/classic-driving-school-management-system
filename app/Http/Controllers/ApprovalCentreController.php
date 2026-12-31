@@ -12,6 +12,21 @@ use Illuminate\View\View;
 class ApprovalCentreController extends Controller
 {
     /**
+     * The total pending count across every request type this inbox
+     * aggregates - shared by the dashboard's "Pending Approvals" tile and
+     * the notification bell in the app's top bar, so both always read
+     * the same figure as this page itself.
+     */
+    public static function pendingCount(): int
+    {
+        return DiscountRequest::where('status', 'pending')->count()
+            + StudentCorrectionRequest::where('status', 'pending')->count()
+            + AssessmentRequest::where('status', 'pending')->count()
+            + EnrollmentUpgradeRequest::where('status', 'pending')->count()
+            + Expense::where('status', 'pending')->count();
+    }
+
+    /**
      * Director-only unified inbox of every pending approval across the
      * app - discount requests, correction requests, instructor assessment
      * recommendations, enrollment upgrade requests, and expense requests
