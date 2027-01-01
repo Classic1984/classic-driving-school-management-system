@@ -75,6 +75,9 @@
                         $initials = $approval['type'] === 'expense'
                             ? 'EX'
                             : collect(explode(' ', $item->student->name))->map(fn ($part) => mb_substr($part, 0, 1))->take(2)->implode('');
+                        $budgetUsage = $approval['type'] === 'expense'
+                            ? \App\Models\ExpenseBudget::usageFor($item->category, $item->expense_date->month, $item->expense_date->year)
+                            : null;
                     @endphp
                     <div class="rounded-xl bg-white ring-1 ring-gray-200 border-l-4 {{ $accent['border'] }} p-6 shadow-sm">
                         <div class="flex items-start justify-between gap-4">
@@ -160,6 +163,17 @@
                                     @if ($item->description)
                                         <p class="mt-1 text-sm text-gray-500">{{ __('Description') }}: {{ $item->description }}</p>
                                     @endif
+                                    @if ($budgetUsage['level'] === 'over')
+                                        <p class="mt-2 inline-flex items-center gap-1.5 rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-semibold text-red-700">
+                                            <span class="h-1.5 w-1.5 rounded-full bg-red-500"></span>
+                                            {{ __('Over the :category budget for :month (:percent% used) — approving requires a justification', ['category' => \App\Models\Expense::CATEGORIES[$item->category] ?? $item->category, 'month' => $item->expense_date->format('F Y'), 'percent' => $budgetUsage['percentage']]) }}
+                                        </p>
+                                    @elseif ($budgetUsage['level'] === 'warning')
+                                        <p class="mt-2 inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-700">
+                                            <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
+                                            {{ __(':percent% of the :category budget for :month already used', ['category' => \App\Models\Expense::CATEGORIES[$item->category] ?? $item->category, 'month' => $item->expense_date->format('F Y'), 'percent' => $budgetUsage['percentage']]) }}
+                                        </p>
+                                    @endif
                                 @else
                                     <p class="mt-2 text-sm text-gray-600">
                                         {{ $item->fieldLabel() }}: <span class="line-through text-gray-400">{{ $item->current_value }}</span> → <span class="font-medium">{{ $item->requested_value }}</span>
@@ -209,16 +223,16 @@
                                         <button type="submit" class="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-red-50 hover:bg-red-100 px-3 py-1.5 text-sm font-semibold text-red-600 transition">{{ __('Reject') }}</button>
                                     </form>
                                 @elseif ($approval['type'] === 'expense')
-                                    <form method="post" action="{{ route('expenses.approve', $item) }}">
-                                        @csrf
-                                        @method('patch')
-                                        <button type="submit" class="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-green-50 hover:bg-green-100 px-3 py-1.5 text-sm font-semibold text-green-700 transition">{{ __('Approve') }}</button>
-                                    </form>
-                                    <form method="post" action="{{ route('expenses.reject', $item) }}">
-                                        @csrf
-                                        @method('patch')
-                                        <button type="submit" class="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-red-50 hover:bg-red-100 px-3 py-1.5 text-sm font-semibold text-red-600 transition">{{ __('Reject') }}</button>
-                                    </form>
+                                    @if ($budgetUsage['level'] === 'over')
+                                        <button type="button" x-data="" x-on:click="$dispatch('open-modal', 'approve-expense-{{ $item->id }}')" class="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-green-50 hover:bg-green-100 px-3 py-1.5 text-sm font-semibold text-green-700 transition">{{ __('Approve') }}</button>
+                                    @else
+                                        <form method="post" action="{{ route('expenses.approve', $item) }}">
+                                            @csrf
+                                            @method('patch')
+                                            <button type="submit" class="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-green-50 hover:bg-green-100 px-3 py-1.5 text-sm font-semibold text-green-700 transition">{{ __('Approve') }}</button>
+                                        </form>
+                                    @endif
+                                    <button type="button" x-data="" x-on:click="$dispatch('open-modal', 'reject-expense-{{ $item->id }}')" class="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-red-50 hover:bg-red-100 px-3 py-1.5 text-sm font-semibold text-red-600 transition">{{ __('Reject') }}</button>
                                 @else
                                     <a href="{{ route('students.edit', $item->student) }}" class="w-full inline-flex items-center justify-center gap-1.5 rounded-lg ring-1 ring-gold-300 hover:bg-gold-50 px-3 py-1.5 text-sm font-semibold text-gold-700 transition">{{ __('Edit Student') }}</a>
                                     <form method="post" action="{{ route('student-correction-requests.resolve', $item) }}">
@@ -235,6 +249,52 @@
                             </div>
                         </div>
                     </div>
+
+                    @if ($approval['type'] === 'expense')
+                        <x-modal name="reject-expense-{{ $item->id }}" :show="false" focusable>
+                            <form method="post" action="{{ route('expenses.reject', $item) }}" class="p-6">
+                                @csrf
+                                @method('patch')
+
+                                <h2 class="text-lg font-medium text-gray-900">{{ __('Reject this expense request?') }}</h2>
+                                <p class="mt-1 text-sm text-gray-600">{{ __('A reason is required so the submitter knows why.') }}</p>
+
+                                <div class="mt-4">
+                                    <x-input-label for="rejection_reason_{{ $item->id }}" value="{{ __('Reason') }}" />
+                                    <textarea id="rejection_reason_{{ $item->id }}" name="rejection_reason" rows="3" required class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-gold-400 focus:ring-gold-400"></textarea>
+                                </div>
+
+                                <div class="mt-6 flex justify-end gap-3">
+                                    <x-secondary-button type="button" x-on:click="$dispatch('close')">{{ __('Cancel') }}</x-secondary-button>
+                                    <x-danger-button type="submit">{{ __('Reject') }}</x-danger-button>
+                                </div>
+                            </form>
+                        </x-modal>
+
+                        @if ($budgetUsage['level'] === 'over')
+                            <x-modal name="approve-expense-{{ $item->id }}" :show="false" focusable>
+                                <form method="post" action="{{ route('expenses.approve', $item) }}" class="p-6">
+                                    @csrf
+                                    @method('patch')
+
+                                    <h2 class="text-lg font-medium text-gray-900">{{ __('Approve over-budget expense?') }}</h2>
+                                    <p class="mt-1 text-sm text-gray-600">
+                                        {{ __('This would push :category spending for :month to :percent% of its budget. Record a justification to approve it anyway.', ['category' => \App\Models\Expense::CATEGORIES[$item->category] ?? $item->category, 'month' => $item->expense_date->format('F Y'), 'percent' => $budgetUsage['percentage']]) }}
+                                    </p>
+
+                                    <div class="mt-4">
+                                        <x-input-label for="budget_override_justification_{{ $item->id }}" value="{{ __('Justification') }}" />
+                                        <textarea id="budget_override_justification_{{ $item->id }}" name="budget_override_justification" rows="3" required class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-gold-400 focus:ring-gold-400"></textarea>
+                                    </div>
+
+                                    <div class="mt-6 flex justify-end gap-3">
+                                        <x-secondary-button type="button" x-on:click="$dispatch('close')">{{ __('Cancel') }}</x-secondary-button>
+                                        <x-primary-button type="submit">{{ __('Approve') }}</x-primary-button>
+                                    </div>
+                                </form>
+                            </x-modal>
+                        @endif
+                    @endif
                 @empty
                     <div class="bg-white shadow-sm ring-1 ring-gray-200 rounded-xl p-6 text-center text-sm text-gray-500">
                         {{ __('Nothing pending — all caught up.') }}

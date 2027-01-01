@@ -108,6 +108,9 @@ class ExpenseTest extends TestCase
             'amount' => 15000,
             'expense_date' => now()->toDateString(),
             'description' => 'Monthly rent',
+            'vendor' => 'Landlord Estates Ltd',
+            'payment_method' => 'bank_transfer',
+            'department' => 'administration',
         ]);
 
         $response->assertSessionHasNoErrors();
@@ -129,6 +132,9 @@ class ExpenseTest extends TestCase
                 'category' => $category,
                 'amount' => 5000,
                 'expense_date' => now()->toDateString(),
+                'vendor' => 'Miscellaneous Vendor',
+                'payment_method' => 'cash',
+                'department' => 'administration',
             ]);
 
             $response->assertSessionHasNoErrors();
@@ -158,6 +164,9 @@ class ExpenseTest extends TestCase
                 'category' => $category,
                 'amount' => 5000,
                 'expense_date' => now()->toDateString(),
+                'vendor' => 'Miscellaneous Vendor',
+                'payment_method' => 'cash',
+                'department' => 'administration',
             ]);
 
             $response->assertSessionHasNoErrors();
@@ -186,6 +195,9 @@ class ExpenseTest extends TestCase
             'amount' => 65000,
             'expense_date' => now()->toDateString(),
             'description' => 'Fixed deposit matured',
+            'vendor' => 'First Trust Bank',
+            'payment_method' => 'bank_transfer',
+            'department' => 'finance',
         ]);
 
         $response->assertSessionHasNoErrors();
@@ -274,6 +286,9 @@ class ExpenseTest extends TestCase
             'amount' => 200,
             'expense_date' => $expense->expense_date->format('Y-m-d'),
             'description' => 'Updated',
+            'vendor' => 'Staff Payroll',
+            'payment_method' => 'bank_transfer',
+            'department' => 'hr',
         ]);
 
         $response->assertSessionHasNoErrors();
@@ -287,7 +302,7 @@ class ExpenseTest extends TestCase
     public function test_director_can_delete_an_expense(): void
     {
         $director = User::factory()->director()->create();
-        $expense = Expense::factory()->create();
+        $expense = Expense::factory()->create(['status' => 'rejected']);
 
         $response = $this->actingAs($director)->delete("/expenses/{$expense->id}");
 
@@ -304,6 +319,9 @@ class ExpenseTest extends TestCase
             'category' => 'fuel',
             'amount' => 5000,
             'expense_date' => now()->toDateString(),
+            'vendor' => 'Total Filling Station',
+            'payment_method' => 'cash',
+            'department' => 'fleet',
             'receipt_photo' => UploadedFile::fake()->image('receipt.jpg'),
         ]);
 
@@ -322,6 +340,9 @@ class ExpenseTest extends TestCase
             'category' => 'fuel',
             'amount' => 5000,
             'expense_date' => now()->toDateString(),
+            'vendor' => 'Total Filling Station',
+            'payment_method' => 'cash',
+            'department' => 'fleet',
         ]);
 
         $response->assertSessionHasNoErrors();
@@ -341,6 +362,9 @@ class ExpenseTest extends TestCase
             'category' => $expense->category,
             'amount' => $expense->amount,
             'expense_date' => $expense->expense_date->format('Y-m-d'),
+            'vendor' => 'Some Vendor',
+            'payment_method' => 'cash',
+            'department' => 'administration',
             'receipt_photo' => UploadedFile::fake()->image('new-receipt.jpg'),
         ]);
 
@@ -363,6 +387,9 @@ class ExpenseTest extends TestCase
             'category' => $expense->category,
             'amount' => $expense->amount,
             'expense_date' => $expense->expense_date->format('Y-m-d'),
+            'vendor' => 'Some Vendor',
+            'payment_method' => 'cash',
+            'department' => 'administration',
         ]);
 
         $response->assertSessionHasNoErrors();
@@ -374,7 +401,7 @@ class ExpenseTest extends TestCase
     {
         Storage::fake('public');
         $director = User::factory()->director()->create();
-        $expense = Expense::factory()->create(['receipt_photo_path' => 'expense-receipts/to-delete.jpg']);
+        $expense = Expense::factory()->create(['receipt_photo_path' => 'expense-receipts/to-delete.jpg', 'status' => 'rejected']);
         Storage::disk('public')->put('expense-receipts/to-delete.jpg', 'contents');
 
         $this->actingAs($director)->delete("/expenses/{$expense->id}")->assertRedirect('/expenses');
