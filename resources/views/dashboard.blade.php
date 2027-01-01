@@ -826,32 +826,73 @@
                 </div>
             </div>
 
-            <div class="rounded-xl bg-white ring-1 ring-line p-6 mb-6">
-                <div class="flex items-center justify-between mb-4">
-                    <h3 class="text-base font-bold text-navy-900">{{ __('Recent Activity') }}</h3>
-                    <a href="{{ route('activity-log.index') }}" class="text-sm font-bold text-gold-700 hover:text-gold-800">{{ __('View all') }}</a>
-                </div>
-                @if ($recentActivity->isEmpty())
-                    <p class="text-sm text-gray-500">{{ __('No activity recorded yet.') }}</p>
-                @else
-                    <div class="space-y-2.5 max-h-[210px] overflow-y-auto pr-1">
-                        @foreach ($recentActivity as $log)
-                            @php
-                                $logMeta = $log->iconMeta();
-                                $logColors = $activityColorStyles[$logMeta['color']] ?? $activityColorStyles['default'];
-                            @endphp
-                            <div class="flex items-start gap-3 rounded-lg border-l-4 p-3" style="background-color: {{ $logColors['row'] }}; border-color: {{ $logColors['edge'] }};">
-                                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full" style="background-color: {{ $logColors['bg'] }}; color: {{ $logColors['text'] }};">
-                                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $logMeta['icon'] }}" /></svg>
-                                </span>
-                                <div class="min-w-0">
-                                    <p class="text-sm text-gray-800 leading-snug">{{ $log->description }}</p>
-                                    <p class="text-xs text-gray-400 mt-1">{{ $log->created_at->diffForHumans() }}@if ($log->user) &middot; {{ __('by') }} {{ $log->user->name }}@endif</p>
-                                </div>
+            @php
+                $historyIconPath = 'M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z';
+                $activityCalendarIconPath = 'M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5';
+                $chevronRightIconPath = 'm8.25 4.5 7.5 7.5-7.5 7.5';
+            @endphp
+
+            <div class="rounded-2xl bg-navy ring-1 ring-gold-500/40 overflow-hidden shadow-sm mb-6">
+                <div class="p-6 pb-5">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gold-500 text-navy-900">
+                                <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $historyIconPath }}" /></svg>
+                            </span>
+                            <div class="min-w-0">
+                                <h3 class="text-lg font-extrabold text-white truncate">{{ __('Recent') }} <span class="text-gold-400">{{ __('Activity') }}</span></h3>
+                                <p class="text-sm text-navy-200 truncate">{{ __('Latest actions and updates in the system.') }}</p>
                             </div>
-                        @endforeach
+                        </div>
+                        <span class="shrink-0 inline-flex items-center gap-1.5 rounded-full ring-1 ring-gold-400/50 bg-navy-800/60 px-3 py-1.5 text-xs font-semibold text-gold-300 whitespace-nowrap">
+                            <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $activityCalendarIconPath }}" /></svg>
+                            {{ __('Today') }}: {{ now()->format('D, M j, Y') }}
+                        </span>
                     </div>
-                @endif
+                </div>
+                {!! $trendsGoldWave !!}
+
+                <div class="bg-white p-6">
+                    @if ($recentActivity->isEmpty())
+                        <p class="text-sm text-gray-500">{{ __('No activity recorded yet.') }}</p>
+                    @else
+                        <div class="space-y-2.5 max-h-[310px] overflow-y-auto pr-1">
+                            @foreach ($recentActivity as $log)
+                                @php
+                                    $logMeta = $log->iconMeta();
+                                    $logColors = $activityColorStyles[$logMeta['color']] ?? $activityColorStyles['default'];
+                                @endphp
+                                <div class="flex flex-wrap items-center gap-3 rounded-lg border-l-4 p-3" style="background-color: {{ $logColors['row'] }}; border-color: {{ $logColors['edge'] }};">
+                                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg" style="background-color: {{ $logColors['bg'] }}; color: {{ $logColors['text'] }};">
+                                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $logMeta['icon'] }}" /></svg>
+                                    </span>
+                                    <div class="min-w-0 flex-1">
+                                        <p class="text-sm font-bold text-navy-900 leading-snug">{{ $log->description }}</p>
+                                        <p class="text-xs text-gray-500 mt-0.5">{{ __('on') }} {{ $log->created_at->format('M j, Y') }}</p>
+                                    </div>
+                                    <div class="shrink-0 flex items-center gap-2">
+                                        <span class="inline-flex items-center gap-1 rounded-full bg-gray-100 px-2.5 py-1 text-[11px] font-semibold text-gray-600 whitespace-nowrap">
+                                            <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $historyIconPath }}" /></svg>
+                                            {{ $log->created_at->diffForHumans() }}
+                                        </span>
+                                        @if ($log->user)
+                                            <span class="inline-flex items-center rounded-full bg-gold-100 px-2.5 py-1 text-[11px] font-bold uppercase text-gold-800 whitespace-nowrap">
+                                                {{ __('by') }} {{ $log->user->name }}
+                                            </span>
+                                        @endif
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+
+                        <div class="flex justify-end mt-4">
+                            <a href="{{ route('activity-log.index') }}" class="inline-flex items-center gap-1 text-sm font-bold text-gold-700 hover:text-gold-800">
+                                {{ __('View All Activity') }}
+                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $chevronRightIconPath }}" /></svg>
+                            </a>
+                        </div>
+                    @endif
+                </div>
             </div>
 
             @foreach ($kpiCards as $card)
