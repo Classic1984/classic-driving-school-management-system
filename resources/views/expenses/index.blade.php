@@ -63,6 +63,10 @@
                 <p class="text-sm font-medium text-green-600">{{ __('Expense updated successfully.') }}</p>
             @elseif (session('status') === 'expense-deleted')
                 <p class="text-sm font-medium text-green-600">{{ __('Expense removed successfully.') }}</p>
+            @elseif (session('status') === 'expense-draft-saved')
+                <p class="text-sm font-medium text-green-600">{{ __('Draft saved - submit it for approval when ready.') }}</p>
+            @elseif (session('status') === 'expense-request-submitted')
+                <p class="text-sm font-medium text-green-600">{{ __('Expense submitted for Director approval.') }}</p>
             @endif
 
             <div class="bg-white shadow-sm ring-1 ring-gray-200 rounded-xl p-6">
@@ -90,10 +94,18 @@
                         </div>
                     </div>
 
-                    <a href="{{ route('expenses.create') }}" class="inline-flex items-center gap-2 rounded-lg bg-navy hover:bg-navy-700 px-5 py-3 text-sm font-bold text-gold-400 transition">
-                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m0 0v3.75m0-3.75h3.75m-3.75 0h-3.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg>
-                        {{ __('Record Expense') }}
-                    </a>
+                    <div class="flex items-center gap-2">
+                        @if (auth()->user()->isDirector())
+                            <a href="{{ route('expenses.budgets.index') }}" class="inline-flex items-center gap-2 rounded-lg ring-1 ring-gold-300 hover:bg-gold-50 px-5 py-3 text-sm font-bold text-gold-700 transition">
+                                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z" /></svg>
+                                {{ __('Budgets') }}
+                            </a>
+                        @endif
+                        <a href="{{ route('expenses.create') }}" class="inline-flex items-center gap-2 rounded-lg bg-navy hover:bg-navy-700 px-5 py-3 text-sm font-bold text-gold-400 transition">
+                            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m0 0v3.75m0-3.75h3.75m-3.75 0h-3.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg>
+                            {{ __('Record Expense') }}
+                        </a>
+                    </div>
                 </div>
             </div>
 
@@ -142,7 +154,7 @@
                                 <tr>
                                     <td class="px-4 py-3 text-sm align-top">
                                         <p class="font-semibold text-gray-800">{{ $expense->expense_date->format('l, M j, Y') }}</p>
-                                        <p class="text-xs text-gray-400">{{ $expense->expense_date->format('D') }}</p>
+                                        <p class="text-xs text-gray-400">{{ $expense->reference_number ?? $expense->expense_date->format('D') }}</p>
                                     </td>
                                     <td class="px-4 py-3 text-sm align-top">
                                         <div class="flex items-center gap-2">
@@ -156,6 +168,7 @@
                                     <td class="px-4 py-3 text-sm align-top text-gray-600">{{ \Illuminate\Support\Str::limit($expense->description, 40) ?: '—' }}</td>
                                     <td class="px-4 py-3 text-sm align-top">
                                         <x-badge :color="match ($expense->status) {
+                                            'draft' => 'gray',
                                             'pending' => 'amber',
                                             'approved' => 'blue',
                                             'rejected' => 'red',
@@ -177,8 +190,10 @@
                                             </button>
                                             <div x-show="open" @click.outside="open = false" x-cloak class="absolute right-0 mt-2 w-36 bg-white rounded-md shadow-lg ring-1 ring-gray-200 py-1 z-10">
                                                 <a href="{{ route('expenses.show', $expense) }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">{{ __('View') }}</a>
-                                                @if (auth()->user()->isDirector())
+                                                @if ($expense->isEditableBy(auth()->user()))
                                                     <a href="{{ route('expenses.edit', $expense) }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">{{ __('Edit') }}</a>
+                                                @endif
+                                                @if (auth()->user()->isDirector() && $expense->canBeDeleted())
                                                     <form method="post" action="{{ route('expenses.destroy', $expense) }}" onsubmit="return confirm('{{ __('Are you sure you want to remove this expense?') }}');">
                                                         @csrf
                                                         @method('delete')

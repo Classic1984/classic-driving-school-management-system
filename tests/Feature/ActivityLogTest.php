@@ -474,6 +474,9 @@ class ActivityLogTest extends TestCase
             'amount' => 5000,
             'expense_date' => now()->toDateString(),
             'description' => 'Electricity bill',
+            'vendor' => 'PHCN',
+            'payment_method' => 'bank_transfer',
+            'department' => 'facilities',
         ])->assertSessionHasNoErrors();
 
         $this->assertDatabaseHas('activity_logs', [

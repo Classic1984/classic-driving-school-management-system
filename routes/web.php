@@ -28,6 +28,7 @@ use App\Http\Controllers\EnrolledTraineeController;
 use App\Http\Controllers\EnrollmentController;
 use App\Http\Controllers\EnrollmentUpgradeRequestController;
 use App\Http\Controllers\ExpenseApprovalController;
+use App\Http\Controllers\ExpenseBudgetController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\FinanceController;
 use App\Http\Controllers\FinancialStatementController;
@@ -190,11 +191,22 @@ Route::middleware(['auth', 'not-instructor', 'not-student'])->group(function () 
     // ExpenseController::store()) and marking an approved one as paid.
     // Everything else, including editing/deleting an expense outright and
     // approving/rejecting a request, stays exclusively Director-only.
+    // Registered ahead of the expense-manager group below so "budgets"
+    // isn't swallowed by the {expense} show route's binding.
+    Route::middleware('director')->group(function () {
+        Route::get('expenses/budgets', [ExpenseBudgetController::class, 'index'])->name('expenses.budgets.index');
+        Route::post('expenses/budgets', [ExpenseBudgetController::class, 'store'])->name('expenses.budgets.store');
+    });
+
     Route::middleware('expense-manager')->group(function () {
         // Registered ahead of the resource route below so "last-updated"
         // isn't swallowed by the {expense} show route's binding.
         Route::get('expenses/last-updated', [ExpenseController::class, 'lastUpdated'])->name('expenses.last-updated');
         Route::resource('expenses', ExpenseController::class)->only(['index', 'create', 'store', 'show']);
+        // Edit/update stay reachable by an Accountant too - restricted at
+        // the controller/request level (Expense::isEditableBy()) to their
+        // own still-unsubmitted draft; a Director may edit anything.
+        Route::resource('expenses', ExpenseController::class)->only(['edit', 'update']);
         Route::patch('expenses/{expense}/pay', [ExpenseApprovalController::class, 'pay'])->name('expenses.pay');
 
         // Smart Finance's four account balances are viewable by the same
@@ -207,7 +219,7 @@ Route::middleware(['auth', 'not-instructor', 'not-student'])->group(function () 
     });
 
     Route::middleware('director')->group(function () {
-        Route::resource('expenses', ExpenseController::class)->only(['edit', 'update', 'destroy']);
+        Route::resource('expenses', ExpenseController::class)->only(['destroy']);
         Route::patch('expenses/{expense}/approve', [ExpenseApprovalController::class, 'approve'])->name('expenses.approve');
         Route::get('smart-finance/settings', [SmartAllocationSettingController::class, 'edit'])->name('smart-finance.settings.edit');
         Route::post('smart-finance/settings', [SmartAllocationSettingController::class, 'store'])->name('smart-finance.settings.store');

@@ -43,6 +43,9 @@ class ExpenseApprovalTest extends TestCase
             'category' => 'fuel',
             'amount' => 5000,
             'expense_date' => now()->toDateString(),
+            'vendor' => 'Total Filling Station',
+            'payment_method' => 'cash',
+            'department' => 'administration',
         ])->assertRedirect(route('expenses.index'));
 
         $expense = Expense::sole();
@@ -61,6 +64,9 @@ class ExpenseApprovalTest extends TestCase
             'category' => 'fuel',
             'amount' => 5000,
             'expense_date' => now()->toDateString(),
+            'vendor' => 'Total Filling Station',
+            'payment_method' => 'cash',
+            'department' => 'administration',
         ]);
 
         $expense = Expense::sole();

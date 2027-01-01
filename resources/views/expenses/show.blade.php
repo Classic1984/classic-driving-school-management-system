@@ -25,8 +25,12 @@
                         <div class="min-w-0 flex-1">
                             <h3 class="text-2xl font-extrabold text-gray-900">₦{{ number_format($expense->amount, 2) }}</h3>
                             <p class="text-sm text-gray-500">{{ \App\Models\Expense::CATEGORIES[$expense->category] ?? $expense->category }}</p>
+                            @if ($expense->reference_number)
+                                <p class="text-xs text-gray-400">{{ $expense->reference_number }}</p>
+                            @endif
                         </div>
                         <x-badge :color="match ($expense->status) {
+                            'draft' => 'gray',
                             'pending' => 'amber',
                             'approved' => 'blue',
                             'rejected' => 'red',
@@ -43,6 +47,9 @@
                             @endif
                             @if ($expense->rejection_reason)
                                 <p class="mt-1 text-gray-700">{{ __('Reason') }}: {{ $expense->rejection_reason }}</p>
+                            @endif
+                            @if ($expense->budget_override_justification)
+                                <p class="mt-1 text-gray-700">{{ __('Budget Override Justification') }}: {{ $expense->budget_override_justification }}</p>
                             @endif
                         </div>
                     @endif
@@ -76,6 +83,42 @@
                                 <p class="text-sm font-bold text-gray-900">{{ $expense->description ?? '—' }}</p>
                             </div>
                         </div>
+                        @if ($expense->vendor)
+                            <div class="flex items-start gap-2 rounded-lg bg-gray-50 p-3">
+                                <svg class="h-4 w-4 text-gold-500 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $tagIconPath }}" /></svg>
+                                <div>
+                                    <p class="text-xs text-gray-500">{{ __('Recipient / Vendor') }}</p>
+                                    <p class="text-sm font-bold text-gray-900">{{ $expense->vendor }}</p>
+                                </div>
+                            </div>
+                        @endif
+                        @if ($expense->payment_method)
+                            <div class="flex items-start gap-2 rounded-lg bg-gray-50 p-3">
+                                <svg class="h-4 w-4 text-gold-500 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $banknotesIconPath }}" /></svg>
+                                <div>
+                                    <p class="text-xs text-gray-500">{{ __('Payment Method') }}</p>
+                                    <p class="text-sm font-bold text-gray-900">{{ \App\Models\Expense::PAYMENT_METHODS[$expense->payment_method] ?? $expense->payment_method }}</p>
+                                </div>
+                            </div>
+                        @endif
+                        @if ($expense->department)
+                            <div class="flex items-start gap-2 rounded-lg bg-gray-50 p-3">
+                                <svg class="h-4 w-4 text-gold-500 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $tagIconPath }}" /></svg>
+                                <div>
+                                    <p class="text-xs text-gray-500">{{ __('Department') }}</p>
+                                    <p class="text-sm font-bold text-gray-900">{{ \App\Models\Expense::DEPARTMENTS[$expense->department] ?? $expense->department }}</p>
+                                </div>
+                            </div>
+                        @endif
+                        @if ($expense->vehicle)
+                            <div class="flex items-start gap-2 rounded-lg bg-gray-50 p-3">
+                                <svg class="h-4 w-4 text-gold-500 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $tagIconPath }}" /></svg>
+                                <div>
+                                    <p class="text-xs text-gray-500">{{ __('Vehicle') }}</p>
+                                    <p class="text-sm font-bold text-gray-900">{{ $expense->vehicle->name }}</p>
+                                </div>
+                            </div>
+                        @endif
                         <div class="flex items-start gap-2 rounded-lg bg-gray-50 p-3 sm:col-span-2">
                             <svg class="h-4 w-4 text-gold-500 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $cameraIconPath }}" /></svg>
                             <div>
@@ -99,7 +142,7 @@
                                 <x-primary-button type="submit">{{ __('Mark Paid') }}</x-primary-button>
                             </form>
                         @endif
-                        @if (auth()->user()->isDirector())
+                        @if ($expense->isEditableBy(auth()->user()))
                             <a href="{{ route('expenses.edit', $expense) }}">
                                 <x-secondary-button type="button">{{ __('Edit') }}</x-secondary-button>
                             </a>
