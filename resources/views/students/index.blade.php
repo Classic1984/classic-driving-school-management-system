@@ -61,11 +61,12 @@
             @endif
 
             @php
+                $studentStatBaseParams = array_filter(['enrollment' => request('enrollment')]);
                 $studentStatCards = [
-                    ['label' => 'Total Students', 'value' => $totalStudents, 'theme' => 'dark', 'path' => $peopleIconPath],
-                    ['label' => 'Active', 'value' => $activeStudents, 'theme' => 'green', 'path' => $checkCircleIconPath],
-                    ['label' => 'Inactive', 'value' => $inactiveStudents, 'theme' => 'red', 'path' => $pauseCircleIconPath],
-                    ['label' => 'Completed', 'value' => $completedStudents, 'theme' => 'blue', 'path' => $academicCapIconPath],
+                    ['label' => 'Total Students', 'value' => $totalStudents, 'theme' => 'dark', 'path' => $peopleIconPath, 'href' => route('students.index', $studentStatBaseParams)],
+                    ['label' => 'Active', 'value' => $activeStudents, 'theme' => 'green', 'path' => $checkCircleIconPath, 'href' => route('students.index', [...$studentStatBaseParams, 'status' => 'active'])],
+                    ['label' => 'Inactive', 'value' => $inactiveStudents, 'theme' => 'red', 'path' => $pauseCircleIconPath, 'href' => route('students.index', [...$studentStatBaseParams, 'status' => 'withdrawn'])],
+                    ['label' => 'Completed', 'value' => $completedStudents, 'theme' => 'blue', 'path' => $academicCapIconPath, 'href' => route('students.index', [...$studentStatBaseParams, 'status' => 'completed'])],
                 ];
                 $studentStatThemes = [
                     'dark' => ['card' => 'bg-navy', 'icon' => 'bg-white/10 text-gold-400', 'value' => 'text-white', 'label' => 'text-gray-300'],
@@ -80,7 +81,7 @@
                     @php
                         $theme = $studentStatThemes[$card['theme']];
                     @endphp
-                    <div class="flex items-center gap-3 sm:gap-4 rounded-2xl {{ $theme['card'] }} p-4 sm:p-5">
+                    <a href="{{ $card['href'] }}" class="flex items-center gap-3 sm:gap-4 rounded-2xl {{ $theme['card'] }} p-4 sm:p-5 transition hover:brightness-110">
                         <span class="flex h-10 w-10 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-xl {{ $theme['icon'] }}">
                             <svg class="h-5 w-5 sm:h-6 sm:w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $card['path'] }}" /></svg>
                         </span>
@@ -88,7 +89,7 @@
                             <p class="text-xl sm:text-3xl font-extrabold {{ $theme['value'] }} leading-none">{{ $card['value'] }}</p>
                             <p class="mt-1 text-xs sm:text-sm {{ $theme['label'] }} whitespace-nowrap">{{ __($card['label']) }}</p>
                         </div>
-                    </div>
+                    </a>
                 @endforeach
             </div>
 

@@ -34,8 +34,21 @@ class SmartFinanceService
      */
     public static function allocationForAmount(float $amount, Carbon|string $date): array
     {
-        $setting = SmartAllocationSetting::effectiveOn($date);
+        return self::allocationForAmountUsing($amount, SmartAllocationSetting::effectiveOn($date));
+    }
 
+    /**
+     * Same split as allocationForAmount(), but taking an already-resolved
+     * setting instead of looking one up - for callers (activityTotals(),
+     * transactionsFor()) splitting a whole batch of income rows, where
+     * looking up the effective setting via a fresh query for every single
+     * row would mean one query per payment ever recorded instead of one
+     * query for the whole batch.
+     *
+     * @return array<string, float>
+     */
+    protected static function allocationForAmountUsing(float $amount, ?SmartAllocationSetting $setting): array
+    {
         $allocation = [];
 
         foreach (array_keys(Expense::ACCOUNTS) as $account) {
@@ -43,6 +56,34 @@ class SmartFinanceService
         }
 
         return $allocation;
+    }
+
+    /**
+     * All allocation settings ever configured, most recent effective_from
+     * (then most recent id) first - loaded once so settingEffectiveOn()
+     * can resolve each income row's applicable setting in memory, the
+     * same order SmartAllocationSetting::effectiveOn() itself queries in.
+     *
+     * @return Collection<int, SmartAllocationSetting>
+     */
+    protected static function allSettingsNewestFirst(): Collection
+    {
+        return SmartAllocationSetting::orderByDesc('effective_from')->orderByDesc('id')->get();
+    }
+
+    /**
+     * The setting in effect on the given date, resolved from an
+     * already-loaded collection (see allSettingsNewestFirst()) instead of
+     * a fresh query - the in-memory equivalent of
+     * SmartAllocationSetting::effectiveOn().
+     *
+     * @param  Collection<int, SmartAllocationSetting>  $settings
+     */
+    protected static function settingEffectiveOn(Collection $settings, Carbon|string $date): ?SmartAllocationSetting
+    {
+        $date = Carbon::parse($date);
+
+        return $settings->first(fn (SmartAllocationSetting $setting) => $setting->effective_from->lte($date));
     }
 
     /**
@@ -108,15 +149,36 @@ class SmartFinanceService
     }
 
     /**
+     * The same range, as plain Y-m-d strings - for filtering a DATE column
+     * (payment_date, expense_date) rather than a full timestamp column.
+     * whereBetween() on those otherwise compares a date-only value like
+     * "2027-01-01" against a datetime boundary like "2027-01-01 00:00:00"
+     * as plain text, and a shorter string that's a prefix of a longer one
+     * always sorts first - so on the period's very first day (the 1st of
+     * the month/year, or the first day of the week), that day's own rows
+     * would look like they fall just before the range even started.
+     *
+     * @param  array{0: Carbon, 1: Carbon}|null  $range
+     * @return array{0: string, 1: string}|null
+     */
+    protected static function dateRange(?array $range): ?array
+    {
+        return $range === null ? null : [$range[0]->toDateString(), $range[1]->toDateString()];
+    }
+
+    /**
      * @param  array{0: Carbon, 1: Carbon}|null  $range
      * @return array<string, array{allocated: float, spent: float}>
      */
     protected static function activityTotals(?array $range): array
     {
         $allocated = array_fill_keys(array_keys(Expense::ACCOUNTS), 0.0);
+        $settings = self::allSettingsNewestFirst();
 
         foreach (self::eligibleIncome($range) as $income) {
-            foreach (self::allocationForAmount($income['amount'], $income['date']) as $account => $amount) {
+            $setting = self::settingEffectiveOn($settings, $income['date']);
+
+            foreach (self::allocationForAmountUsing($income['amount'], $setting) as $account => $amount) {
                 $allocated[$account] += $amount;
             }
         }
@@ -125,7 +187,7 @@ class SmartFinanceService
 
         Expense::paid()
             ->whereNotNull('account')
-            ->when($range, fn ($query) => $query->whereBetween('expense_date', $range))
+            ->when($range, fn ($query) => $query->whereBetween('expense_date', self::dateRange($range)))
             ->get(['account', 'amount', 'category'])
             ->each(function (Expense $expense) use (&$spent) {
                 $signedAmount = $expense->isIncome() ? -(float) $expense->amount : (float) $expense->amount;
@@ -202,9 +264,12 @@ class SmartFinanceService
      */
     public static function transactionsFor(string $account): Collection
     {
+        $settings = self::allSettingsNewestFirst();
+
         $allocationRows = self::eligibleIncome()
-            ->map(function (array $income) use ($account) {
-                $amount = self::allocationForAmount($income['amount'], $income['date'])[$account] ?? 0.0;
+            ->map(function (array $income) use ($account, $settings) {
+                $setting = self::settingEffectiveOn($settings, $income['date']);
+                $amount = self::allocationForAmountUsing($income['amount'], $setting)[$account] ?? 0.0;
 
                 return $amount == 0.0 ? null : [
                     'date' => $income['date'],
@@ -259,13 +324,15 @@ class SmartFinanceService
      */
     protected static function eligibleIncome(?array $range = null): Collection
     {
+        $dateRange = self::dateRange($range);
+
         $payments = Payment::where('status', 'paid')
-            ->when($range, fn ($query) => $query->whereBetween('payment_date', $range))
+            ->when($dateRange, fn ($query) => $query->whereBetween('payment_date', $dateRange))
             ->get(['amount', 'payment_date'])
             ->map(fn (Payment $payment) => ['amount' => (float) $payment->amount, 'date' => $payment->payment_date]);
 
         $corporatePayments = CorporatePayment::query()
-            ->when($range, fn ($query) => $query->whereBetween('payment_date', $range))
+            ->when($dateRange, fn ($query) => $query->whereBetween('payment_date', $dateRange))
             ->get(['amount', 'payment_date'])
             ->map(fn (CorporatePayment $payment) => ['amount' => (float) $payment->amount, 'date' => $payment->payment_date]);
 

@@ -61,6 +61,8 @@ class StoreStudentRequest extends FormRequest
             'date_of_birth' => ['required', 'date', 'before:today'],
             'mother_maiden_name' => ['nullable', 'string', 'max:255'],
             'sex' => ['nullable', 'in:male,female'],
+            'blood_group' => ['nullable', 'in:A+,A-,B+,B-,AB+,AB-,O+,O-'],
+            'height' => ['nullable', 'numeric', 'min:30', 'max:300'],
             'state_of_origin' => ['nullable', Rule::in(array_keys(config('nigeria.states')))],
             'local_government_area' => ['nullable', 'string', new ValidLocalGovernmentArea($this->input('state_of_origin'))],
             'occupation' => ['nullable', 'in:student,business,other'],

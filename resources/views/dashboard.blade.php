@@ -7,7 +7,7 @@
     </x-slot>
 
     <div class="py-8">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+        <div id="dashboard-refreshable" class="max-w-7xl mx-auto sm:px-6 lg:px-8">
 
             @php
                 $greeting = match (true) {
@@ -684,7 +684,7 @@
                                     <defs>
                                         <linearGradient id="revenueBarGradient" x1="0" y1="0" x2="0" y2="1">
                                             <stop offset="0%" stop-color="#E9BB52" />
-                                            <stop offset="100%" stop-color="#D4941B" />
+                                            <stop offset="100%" stop-color="#D6A12A" />
                                         </linearGradient>
                                     </defs>
                                     <line x1="30" y1="20" x2="400" y2="20" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="1" />
@@ -700,7 +700,7 @@
                                         @endphp
                                         <a href="{{ route('payments.index', ['month' => $bar['month']]) }}" class="cursor-pointer">
                                             <rect x="{{ $bar['x'] - 15 }}" y="0" width="66" height="170" fill="transparent" />
-                                            <rect x="{{ $bar['x'] - 5 }}" y="{{ $badgeY }}" width="46" height="16" rx="8" fill="{{ $isCurrent ? '#D4941B' : '#0A1A47' }}" stroke="{{ $isCurrent ? '#F3D488' : '#2348A0' }}" stroke-width="1" />
+                                            <rect x="{{ $bar['x'] - 5 }}" y="{{ $badgeY }}" width="46" height="16" rx="8" fill="{{ $isCurrent ? '#D6A12A' : '#0B1B3D' }}" stroke="{{ $isCurrent ? '#F3D488' : '#2348A0' }}" stroke-width="1" />
                                             <text x="{{ $bar['x'] + 18 }}" y="{{ $badgeY + 11 }}" font-size="9.5" font-weight="700" fill="{{ $isCurrent ? '#060F2E' : '#FFFFFF' }}" text-anchor="middle">{{ $compactNaira($bar['value']) }}</text>
                                             <rect x="{{ $bar['x'] }}" y="{{ $bar['y'] }}" width="36" height="{{ $bar['h'] }}" rx="6" fill="url(#revenueBarGradient)" />
                                             <text x="{{ $bar['x'] + 18 }}" y="156" font-size="11" fill="#9CBBEC" text-anchor="middle">{{ $bar['label'] }}</text>
@@ -782,9 +782,9 @@
                                     @endphp
                                     <a href="{{ route('student-registration-report.index', ['month' => $point['month']]) }}" class="cursor-pointer">
                                         <rect x="{{ $point['x'] - 33 }}" y="0" width="66" height="170" fill="transparent" />
-                                        <rect x="{{ $point['x'] - 13 }}" y="{{ $badgeY }}" width="26" height="16" rx="8" fill="{{ $isCurrent ? '#D4941B' : '#0A1A47' }}" stroke="{{ $isCurrent ? '#F3D488' : '#2348A0' }}" stroke-width="1" />
+                                        <rect x="{{ $point['x'] - 13 }}" y="{{ $badgeY }}" width="26" height="16" rx="8" fill="{{ $isCurrent ? '#D6A12A' : '#0B1B3D' }}" stroke="{{ $isCurrent ? '#F3D488' : '#2348A0' }}" stroke-width="1" />
                                         <text x="{{ $point['x'] }}" y="{{ $badgeY + 11 }}" font-size="9.5" font-weight="700" fill="{{ $isCurrent ? '#060F2E' : '#FFFFFF' }}" text-anchor="middle">{{ $point['value'] }}</text>
-                                        <circle cx="{{ $point['x'] }}" cy="{{ $point['y'] }}" r="{{ $isCurrent ? 5.5 : 4.5 }}" fill="{{ $isCurrent ? '#D4941B' : '#0A1A47' }}" stroke="{{ $isCurrent ? '#FFFFFF' : '#DFA52E' }}" stroke-width="2" />
+                                        <circle cx="{{ $point['x'] }}" cy="{{ $point['y'] }}" r="{{ $isCurrent ? 5.5 : 4.5 }}" fill="{{ $isCurrent ? '#D6A12A' : '#0B1B3D' }}" stroke="{{ $isCurrent ? '#FFFFFF' : '#DFA52E' }}" stroke-width="2" />
                                         <text x="{{ $point['x'] }}" y="156" font-size="11" fill="#9CBBEC" text-anchor="middle">{{ $point['label'] }}</text>
                                     </a>
                                 @endforeach
@@ -826,32 +826,73 @@
                 </div>
             </div>
 
-            <div class="rounded-xl bg-white ring-1 ring-line p-6 mb-6">
-                <div class="flex items-center justify-between mb-4">
-                    <h3 class="text-base font-bold text-navy-900">{{ __('Recent Activity') }}</h3>
-                    <a href="{{ route('activity-log.index') }}" class="text-sm font-bold text-gold-700 hover:text-gold-800">{{ __('View all') }}</a>
-                </div>
-                @if ($recentActivity->isEmpty())
-                    <p class="text-sm text-gray-500">{{ __('No activity recorded yet.') }}</p>
-                @else
-                    <div class="space-y-2.5 max-h-[210px] overflow-y-auto pr-1">
-                        @foreach ($recentActivity as $log)
-                            @php
-                                $logMeta = $log->iconMeta();
-                                $logColors = $activityColorStyles[$logMeta['color']] ?? $activityColorStyles['default'];
-                            @endphp
-                            <div class="flex items-start gap-3 rounded-lg border-l-4 p-3" style="background-color: {{ $logColors['row'] }}; border-color: {{ $logColors['edge'] }};">
-                                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full" style="background-color: {{ $logColors['bg'] }}; color: {{ $logColors['text'] }};">
-                                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $logMeta['icon'] }}" /></svg>
-                                </span>
-                                <div class="min-w-0">
-                                    <p class="text-sm text-gray-800 leading-snug">{{ $log->description }}</p>
-                                    <p class="text-xs text-gray-400 mt-1">{{ $log->created_at->diffForHumans() }}@if ($log->user) &middot; {{ __('by') }} {{ $log->user->name }}@endif</p>
-                                </div>
+            @php
+                $historyIconPath = 'M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z';
+                $activityCalendarIconPath = 'M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5';
+                $chevronRightIconPath = 'm8.25 4.5 7.5 7.5-7.5 7.5';
+            @endphp
+
+            <div class="rounded-2xl bg-navy ring-1 ring-gold-500/40 overflow-hidden shadow-sm mb-6">
+                <div class="p-6 pb-5">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gold-500 text-navy-900">
+                                <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $historyIconPath }}" /></svg>
+                            </span>
+                            <div class="min-w-0">
+                                <h3 class="text-lg font-extrabold text-white truncate">{{ __('Recent') }} <span class="text-gold-400">{{ __('Activity') }}</span></h3>
+                                <p class="text-sm text-navy-200 truncate">{{ __('Latest actions and updates in the system.') }}</p>
                             </div>
-                        @endforeach
+                        </div>
+                        <span class="shrink-0 inline-flex items-center gap-1.5 rounded-full ring-1 ring-gold-400/50 bg-navy-800/60 px-3 py-1.5 text-xs font-semibold text-gold-300 whitespace-nowrap">
+                            <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $activityCalendarIconPath }}" /></svg>
+                            {{ __('Today') }}: {{ now()->format('D, M j, Y') }}
+                        </span>
                     </div>
-                @endif
+                </div>
+                {!! $trendsGoldWave !!}
+
+                <div class="bg-white p-6">
+                    @if ($recentActivity->isEmpty())
+                        <p class="text-sm text-gray-500">{{ __('No activity recorded yet.') }}</p>
+                    @else
+                        <div class="space-y-2.5 max-h-[310px] overflow-y-auto pr-1">
+                            @foreach ($recentActivity as $log)
+                                @php
+                                    $logMeta = $log->iconMeta();
+                                    $logColors = $activityColorStyles[$logMeta['color']] ?? $activityColorStyles['default'];
+                                @endphp
+                                <div class="flex flex-wrap items-center gap-3 rounded-lg border-l-4 p-3" style="background-color: {{ $logColors['row'] }}; border-color: {{ $logColors['edge'] }};">
+                                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg" style="background-color: {{ $logColors['bg'] }}; color: {{ $logColors['text'] }};">
+                                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $logMeta['icon'] }}" /></svg>
+                                    </span>
+                                    <div class="min-w-0 flex-1">
+                                        <p class="text-sm font-bold text-navy-900 leading-snug">{{ $log->description }}</p>
+                                        <p class="text-xs text-gray-500 mt-0.5">{{ __('on') }} {{ $log->created_at->format('M j, Y') }}</p>
+                                    </div>
+                                    <div class="shrink-0 flex items-center gap-2">
+                                        <span class="inline-flex items-center gap-1 rounded-full bg-gray-100 px-2.5 py-1 text-[11px] font-semibold text-gray-600 whitespace-nowrap">
+                                            <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $historyIconPath }}" /></svg>
+                                            {{ $log->created_at->diffForHumans() }}
+                                        </span>
+                                        @if ($log->user)
+                                            <span class="inline-flex items-center rounded-full bg-gold-100 px-2.5 py-1 text-[11px] font-bold uppercase text-gold-800 whitespace-nowrap">
+                                                {{ __('by') }} {{ $log->user->name }}
+                                            </span>
+                                        @endif
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+
+                        <div class="flex justify-end mt-4">
+                            <a href="{{ route('activity-log.index') }}" class="inline-flex items-center gap-1 text-sm font-bold text-gold-700 hover:text-gold-800">
+                                {{ __('View All Activity') }}
+                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $chevronRightIconPath }}" /></svg>
+                            </a>
+                        </div>
+                    @endif
+                </div>
             </div>
 
             @foreach ($kpiCards as $card)
@@ -889,50 +930,52 @@
             @endphp
 
             <div class="relative overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-gray-200">
-                <!-- Decorative diagonal panel (desktop only) -->
-                <div class="hidden lg:block absolute inset-y-0 right-0 w-[42%]" style="clip-path: polygon(22% 0, 100% 0, 100% 100%, 0 100%)">
-                    <div class="relative h-full w-full bg-gradient-to-br from-gold-400 via-gold-600 to-navy-800 overflow-hidden">
-                        <svg class="absolute -right-8 top-1/2 -translate-y-1/2 h-72 w-72 text-black/10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.75">
-                            <circle cx="12" cy="12" r="9" />
-                            <circle cx="12" cy="12" r="2.5" />
-                            <path stroke-linecap="round" d="M12 3v6.5M12 14.5V21M4.2 8l5.3 3M14.5 13l5.3 3M19.8 8l-5.3 3M9.5 13l-5.3 3" />
-                        </svg>
-                        <svg class="absolute right-8 top-8 h-20 w-20 text-black/25" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $academicCapPath }}" /></svg>
-                    </div>
-                </div>
-
-                <!-- Decorative gold band (mobile/tablet only, since the diagonal panel is hidden below lg) -->
-                <div class="lg:hidden relative h-20 bg-gradient-to-r from-gold-400 via-gold-500 to-gold-600 overflow-hidden">
-                    <svg class="absolute -right-6 -top-10 h-40 w-40 text-black/10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.75">
+                <!-- Brand masthead -->
+                <div class="relative overflow-hidden bg-gradient-to-br from-navy-900 via-navy-800 to-navy px-6 py-6 sm:px-10 sm:py-8">
+                    <svg class="absolute -right-10 -top-10 h-56 w-56 text-gold-500/10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.75">
                         <circle cx="12" cy="12" r="9" />
                         <circle cx="12" cy="12" r="2.5" />
                         <path stroke-linecap="round" d="M12 3v6.5M12 14.5V21M4.2 8l5.3 3M14.5 13l5.3 3M19.8 8l-5.3 3M9.5 13l-5.3 3" />
                     </svg>
-                    <svg class="absolute right-5 top-1/2 -translate-y-1/2 h-11 w-11 text-black/25" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $academicCapPath }}" /></svg>
+                    <div class="relative flex items-center justify-between gap-4">
+                        <div class="min-w-0">
+                            <p class="font-serif italic font-bold leading-tight text-gold-400 text-2xl sm:text-3xl">
+                                {{ __('Classic') }}<br>{{ __('Driving School') }}
+                            </p>
+                            <p class="mt-1.5 text-xs sm:text-sm font-bold tracking-wide text-white whitespace-nowrap">{{ __('& SON NIGERIA LIMITED') }}</p>
+                            <p class="mt-1 text-[10px] sm:text-xs font-semibold tracking-wider text-gold-300 whitespace-nowrap">
+                                {{ __('DRIVE WITH CONFIDENCE') }} <span class="text-white/40">&bull;</span> {{ __('SINCE 2008') }}
+                            </p>
+                        </div>
+                        <span class="flex h-16 w-16 sm:h-20 sm:w-20 shrink-0 items-center justify-center rounded-full bg-navy-900 ring-4 ring-gold-300 shadow-lg p-2 sm:p-2.5">
+                            <x-application-logo class="h-full w-full" />
+                        </span>
+                    </div>
                 </div>
+                <svg class="block w-full h-3 text-gold-500" viewBox="0 0 400 16" preserveAspectRatio="none" fill="currentColor" aria-hidden="true"><path d="M0 8c50 9 150-9 200 0s150 9 200 0V16H0Z" /></svg>
 
-                <div class="relative p-8 lg:pr-[40%]">
-                    <a href="{{ route('leads.index', ['status' => 'new']) }}" class="inline-flex items-center gap-3 rounded-xl bg-white ring-1 ring-gold-200 px-4 py-2.5 shadow-sm hover:bg-gold-50 transition mb-6">
-                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gold-50 text-gold-600">
+                <div class="relative p-8 flex flex-col items-center text-center">
+                    <a href="{{ route('leads.index', ['status' => 'new']) }}" class="inline-flex items-center gap-3 rounded-full bg-navy px-4 py-2.5 shadow-sm hover:bg-navy-700 transition mb-6">
+                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gold-500 text-navy-900">
                             <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75" /></svg>
                         </span>
-                        <span class="text-sm font-semibold text-gray-700">{{ __('New Leads') }}</span>
-                        <span class="h-6 w-px bg-gold-200"></span>
-                        <span class="text-2xl font-black text-gold-500 leading-none">{{ number_format($stats['new_leads']) }}</span>
+                        <span class="text-sm font-semibold text-white">{{ __('New Leads') }}</span>
+                        <span class="h-6 w-px bg-white/25"></span>
+                        <span class="text-2xl font-black text-gold-400 leading-none">{{ number_format($stats['new_leads']) }}</span>
                     </a>
 
-                    <h1 class="text-4xl sm:text-5xl font-black tracking-tight text-gray-900">
+                    <h1 class="text-4xl sm:text-5xl font-black tracking-tight text-navy-900">
                         {{ __('Welcome to') }} <span class="text-gold-500">CDSMS</span>
                     </h1>
 
-                    <p class="mt-3 text-gray-600">
+                    <p class="mt-4 inline-flex rounded-full bg-navy px-5 py-2 text-sm font-semibold text-white">
                         {{ __('Classic Driving School Management System') }}
                     </p>
 
                     <div class="mt-8 flex items-center gap-3 max-w-md">
                         <span class="flex-1 border-t-2 border-dotted border-gold-300"></span>
-                        <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white ring-1 ring-gold-200 shadow-sm">
-                            <svg class="h-6 w-6 text-gold-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $academicCapPath }}" /></svg>
+                        <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-navy ring-1 ring-gold-400 shadow-sm">
+                            <svg class="h-6 w-6 text-gold-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $academicCapPath }}" /></svg>
                         </span>
                         <span class="flex-1 border-t-2 border-dotted border-gold-300"></span>
                     </div>
@@ -942,7 +985,10 @@
                             <svg class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" /></svg>
                             <input type="text" name="search" placeholder="{{ __('Search students by name, email, or phone') }}" class="w-full rounded-full border-gray-300 pl-11 focus:border-gold-500 focus:ring-gold-500 shadow-sm">
                         </div>
-                        <button type="submit" class="rounded-full bg-navy px-6 py-2 text-sm font-bold text-gold-400 hover:bg-gray-800 transition">{{ __('Search') }}</button>
+                        <button type="submit" class="inline-flex items-center gap-2 rounded-full bg-gold-500 hover:bg-gold-600 px-6 py-2 text-sm font-bold text-navy-900 transition">
+                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" /></svg>
+                            {{ __('Search') }}
+                        </button>
                     </form>
                 </div>
             </div>
@@ -1537,4 +1583,61 @@
 
         </div>
     </div>
+
+    <script>
+        (function () {
+            let liveRoot = document.getElementById('dashboard-refreshable');
+            if (! liveRoot) {
+                return;
+            }
+
+            const REFRESH_INTERVAL_MS = 2 * 60 * 1000;
+
+            function anyModalOpen() {
+                return Array.from(liveRoot.querySelectorAll('[id$="-modal"]')).some(
+                    (modal) => window.getComputedStyle(modal).display !== 'none'
+                );
+            }
+
+            async function refresh() {
+                if (document.visibilityState !== 'visible' || anyModalOpen()) {
+                    return;
+                }
+
+                let html;
+                try {
+                    const response = await fetch(window.location.href, {
+                        headers: { 'X-Dashboard-Refresh': '1' },
+                    });
+                    if (! response.ok) {
+                        return;
+                    }
+                    html = await response.text();
+                } catch (error) {
+                    console.warn('Dashboard auto-refresh request failed:', error);
+                    return;
+                }
+
+                const freshRoot = new DOMParser()
+                    .parseFromString(html, 'text/html')
+                    .getElementById('dashboard-refreshable');
+                if (! freshRoot) {
+                    return;
+                }
+
+                // A modal could have been opened while the request was in
+                // flight - re-check right before swapping so it's never
+                // pulled out from under someone mid-interaction.
+                if (anyModalOpen()) {
+                    return;
+                }
+
+                liveRoot.replaceWith(freshRoot);
+                liveRoot = freshRoot;
+                window.Alpine?.initTree(freshRoot);
+            }
+
+            setInterval(refresh, REFRESH_INTERVAL_MS);
+        })();
+    </script>
 </x-app-layout>

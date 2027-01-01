@@ -38,9 +38,22 @@ return [
             'database' => env('DB_DATABASE', database_path('database.sqlite')),
             'prefix' => '',
             'foreign_key_constraints' => env('DB_FOREIGN_KEYS', true),
-            'busy_timeout' => null,
-            'journal_mode' => null,
-            'synchronous' => null,
+            // Sessions, the cache, and the queue all share this one file
+            // (SESSION_DRIVER, CACHE_STORE and QUEUE_CONNECTION are all
+            // "database" by default - see .env) - every page load writes
+            // to the sessions table, and the queue worker polls the jobs
+            // table continuously. Left at their defaults (no PRAGMA set),
+            // SQLite's rollback journal takes an exclusive lock on the
+            // whole file for the length of any write, and a connection
+            // that can't get the lock fails immediately instead of
+            // waiting - so ordinary concurrent traffic was enough to make
+            // page loads error out or stall behind a retry. WAL lets
+            // readers keep working while a write is in progress, and a
+            // busy_timeout gives a blocked write a chance to succeed
+            // instead of failing outright.
+            'busy_timeout' => 5000,
+            'journal_mode' => 'wal',
+            'synchronous' => 'normal',
             'transaction_mode' => 'DEFERRED',
         ],
 

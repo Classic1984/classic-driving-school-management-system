@@ -14,7 +14,7 @@
 
     <div>
         <x-input-label for="account" :value="__('Smart Finance Account')" />
-        <x-select id="account" name="account" class="mt-1 block w-full" required>
+        <x-select id="account" name="account" class="mt-1 block w-full">
             <option value="">{{ __('Select an account') }}</option>
             @foreach (\App\Models\Expense::ACCOUNTS as $value => $label)
                 <option value="{{ $value }}" @selected(old('account', $expense?->account) === $value)>{{ __($label) }}</option>
@@ -35,10 +35,56 @@
         <x-input-error class="mt-2" :messages="$errors->get('expense_date')" />
     </div>
 
+    <div>
+        <x-input-label for="vendor" :value="__('Recipient / Vendor')" />
+        <x-text-input id="vendor" name="vendor" type="text" class="mt-1 block w-full" :value="old('vendor', $expense?->vendor)" />
+        <x-input-error class="mt-2" :messages="$errors->get('vendor')" />
+    </div>
+
+    <div>
+        <x-input-label for="payment_method" :value="__('Payment Method')" />
+        <x-select id="payment_method" name="payment_method" class="mt-1 block w-full">
+            <option value="">{{ __('Select a payment method') }}</option>
+            @foreach (\App\Models\Expense::PAYMENT_METHODS as $value => $label)
+                <option value="{{ $value }}" @selected(old('payment_method', $expense?->payment_method) === $value)>{{ __($label) }}</option>
+            @endforeach
+        </x-select>
+        <x-input-error class="mt-2" :messages="$errors->get('payment_method')" />
+    </div>
+
+    <div>
+        <x-input-label for="department" :value="__('Department')" />
+        <x-select id="department" name="department" class="mt-1 block w-full">
+            <option value="">{{ __('Select a department') }}</option>
+            @foreach (\App\Models\Expense::DEPARTMENTS as $value => $label)
+                <option value="{{ $value }}" @selected(old('department', $expense?->department) === $value)>{{ __($label) }}</option>
+            @endforeach
+        </x-select>
+        <x-input-error class="mt-2" :messages="$errors->get('department')" />
+    </div>
+
+    <div>
+        <x-input-label for="vehicle_id" :value="__('Vehicle (optional)')" />
+        <x-select id="vehicle_id" name="vehicle_id" class="mt-1 block w-full">
+            <option value="">{{ __('Not vehicle-related') }}</option>
+            @foreach ($vehicles ?? [] as $vehicle)
+                <option value="{{ $vehicle->id }}" @selected((string) old('vehicle_id', $expense?->vehicle_id) === (string) $vehicle->id)>{{ $vehicle->name }}</option>
+            @endforeach
+        </x-select>
+        <x-input-error class="mt-2" :messages="$errors->get('vehicle_id')" />
+    </div>
+
     <div class="sm:col-span-2">
-        <x-input-label for="description" :value="__('Description')" />
+        <x-input-label for="description" :value="__('Description / Remarks')" />
         <x-textarea id="description" name="description" rows="3" class="mt-1 block w-full">{{ old('description', $expense?->description) }}</x-textarea>
         <x-input-error class="mt-2" :messages="$errors->get('description')" />
+    </div>
+
+    <div class="sm:col-span-2">
+        <x-input-label for="budget_override_justification" :value="__('Budget Override Justification')" />
+        <x-textarea id="budget_override_justification" name="budget_override_justification" rows="2" class="mt-1 block w-full">{{ old('budget_override_justification', $expense?->budget_override_justification) }}</x-textarea>
+        <p class="mt-1 text-xs text-gray-500">{{ __('Only needed if this would push the category over its monthly budget.') }}</p>
+        <x-input-error class="mt-2" :messages="$errors->get('budget_override_justification')" />
     </div>
 </div>
 

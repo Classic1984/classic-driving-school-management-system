@@ -249,6 +249,9 @@ class SmartFinanceTest extends TestCase
             'account' => 'operating',
             'amount' => 1000000,
             'expense_date' => now()->toDateString(),
+            'vendor' => 'Total Filling Station',
+            'payment_method' => 'cash',
+            'department' => 'administration',
         ])->assertSessionHasNoErrors();
 
         $this->assertDatabaseHas('expenses', ['category' => 'fuel', 'amount' => 1000000, 'status' => 'paid']);
@@ -266,6 +269,9 @@ class SmartFinanceTest extends TestCase
             'account' => 'operating',
             'amount' => 50000,
             'expense_date' => now()->toDateString(),
+            'vendor' => 'Total Filling Station',
+            'payment_method' => 'cash',
+            'department' => 'administration',
         ])->assertSessionHasErrors('amount');
 
         $this->assertDatabaseMissing('expenses', ['category' => 'fuel', 'amount' => 50000]);
@@ -282,6 +288,9 @@ class SmartFinanceTest extends TestCase
             'account' => 'operating',
             'amount' => 30000,
             'expense_date' => now()->toDateString(),
+            'vendor' => 'Total Filling Station',
+            'payment_method' => 'cash',
+            'department' => 'administration',
         ])->assertSessionHasNoErrors();
 
         $this->assertDatabaseHas('expenses', ['category' => 'fuel', 'amount' => 30000, 'status' => 'paid']);
@@ -297,6 +306,9 @@ class SmartFinanceTest extends TestCase
             'account' => 'personal',
             'amount' => 500000,
             'expense_date' => now()->toDateString(),
+            'vendor' => 'First Trust Bank',
+            'payment_method' => 'bank_transfer',
+            'department' => 'finance',
         ])->assertSessionHasNoErrors();
     }
 

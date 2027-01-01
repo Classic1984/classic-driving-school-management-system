@@ -528,6 +528,7 @@ class StudentController extends Controller
     protected const DIRECTOR_ONLY_FIELDS = [
         'name', 'date_of_birth', 'phone',
         'email', 'address', 'mother_maiden_name', 'sex',
+        'blood_group', 'height',
         'state_of_origin', 'local_government_area', 'occupation',
         'course_type', 'vehicle_class', 'license_number',
         'has_driving_experience', 'wears_glasses',

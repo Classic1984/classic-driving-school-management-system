@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\ActivityLog;
 use App\Models\Expense;
+use App\Models\ExpenseBudget;
 use App\Notifications\ExpenseApprovedNotification;
 use App\Notifications\ExpenseRejectedNotification;
 use App\Services\SmartFinanceService;
@@ -16,16 +17,28 @@ class ExpenseApprovalController extends Controller
     /**
      * Approve a pending expense request. Approval and payment are
      * deliberately separate events - this does not itself move any
-     * money, it only clears the expense to be paid (see pay() below).
+     * money, it only clears the expense to be paid (see pay() below). A
+     * pending request already counts toward its category's budget usage
+     * (see ExpenseBudget::usageFor()), so if that usage is already at or
+     * past 100% a Director must put a written justification on record
+     * to approve it anyway - the override authority the budget spec
+     * reserves exclusively to the Director.
      */
-    public function approve(Expense $expense): RedirectResponse
+    public function approve(Request $request, Expense $expense): RedirectResponse
     {
         abort_unless($expense->isPending(), 404);
+
+        $usage = ExpenseBudget::usageFor($expense->category, $expense->expense_date->month, $expense->expense_date->year);
+
+        $validated = $request->validate([
+            'budget_override_justification' => [$usage['level'] === 'over' ? 'required' : 'nullable', 'string', 'max:1000'],
+        ]);
 
         $expense->update([
             'status' => 'approved',
             'resolved_by' => request()->user()->id,
             'resolved_at' => now(),
+            'budget_override_justification' => $validated['budget_override_justification'] ?? null,
         ]);
 
         if ($expense->requestedBy) {
@@ -39,14 +52,15 @@ class ExpenseApprovalController extends Controller
 
     /**
      * Reject a pending expense request. It never enters the expenditure
-     * totals - rejecting one is final, with an optional comment for why.
+     * totals - rejecting one is final, and always requires a reason so
+     * the Accountant who submitted it knows why.
      */
     public function reject(Request $request, Expense $expense): RedirectResponse
     {
         abort_unless($expense->isPending(), 404);
 
         $validated = $request->validate([
-            'rejection_reason' => ['nullable', 'string', 'max:500'],
+            'rejection_reason' => ['required', 'string', 'max:500'],
         ]);
 
         $expense->update([
