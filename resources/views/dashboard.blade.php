@@ -7,7 +7,7 @@
     </x-slot>
 
     <div class="py-8">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+        <div id="dashboard-refreshable" class="max-w-7xl mx-auto sm:px-6 lg:px-8">
 
             @php
                 $greeting = match (true) {
@@ -1583,4 +1583,61 @@
 
         </div>
     </div>
+
+    <script>
+        (function () {
+            let liveRoot = document.getElementById('dashboard-refreshable');
+            if (! liveRoot) {
+                return;
+            }
+
+            const REFRESH_INTERVAL_MS = 2 * 60 * 1000;
+
+            function anyModalOpen() {
+                return Array.from(liveRoot.querySelectorAll('[id$="-modal"]')).some(
+                    (modal) => window.getComputedStyle(modal).display !== 'none'
+                );
+            }
+
+            async function refresh() {
+                if (document.visibilityState !== 'visible' || anyModalOpen()) {
+                    return;
+                }
+
+                let html;
+                try {
+                    const response = await fetch(window.location.href, {
+                        headers: { 'X-Dashboard-Refresh': '1' },
+                    });
+                    if (! response.ok) {
+                        return;
+                    }
+                    html = await response.text();
+                } catch (error) {
+                    console.warn('Dashboard auto-refresh request failed:', error);
+                    return;
+                }
+
+                const freshRoot = new DOMParser()
+                    .parseFromString(html, 'text/html')
+                    .getElementById('dashboard-refreshable');
+                if (! freshRoot) {
+                    return;
+                }
+
+                // A modal could have been opened while the request was in
+                // flight - re-check right before swapping so it's never
+                // pulled out from under someone mid-interaction.
+                if (anyModalOpen()) {
+                    return;
+                }
+
+                liveRoot.replaceWith(freshRoot);
+                liveRoot = freshRoot;
+                window.Alpine?.initTree(freshRoot);
+            }
+
+            setInterval(refresh, REFRESH_INTERVAL_MS);
+        })();
+    </script>
 </x-app-layout>
