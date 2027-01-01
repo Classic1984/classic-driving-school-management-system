@@ -15,12 +15,13 @@ export default {
                 sans: ['Inter', 'Figtree', ...defaultTheme.fontFamily.sans],
             },
             colors: {
-                // "Executive Edition" brand tokens: a richer, more
-                // saturated royal navy for navigation/identity, white for
-                // the working environment, and a vivid gold for
-                // highlights and primary actions - used sparingly, never
-                // as a dominant surface color.
-                paper: '#F4F6F9',
+                // CDSMS corporate brand palette: Navy Blue (#0B1B3D),
+                // Classic Gold (#D6A12A), White and Light Grey (#F3F5F8),
+                // kept consistent across every module. The intermediate
+                // shades below are derived tints/shades of those two
+                // anchors, used for hover states, contrast text and
+                // tinted surfaces - not separate brand colors of their own.
+                paper: '#F3F5F8',
                 line: '#E7EAF0',
                 navy: {
                     50: '#EAF0FC',
@@ -31,9 +32,9 @@ export default {
                     500: '#2348A0',
                     600: '#1A3578',
                     700: '#102352',
-                    800: '#0A1A47',
+                    800: '#0B1B3D',
                     900: '#060F2E',
-                    DEFAULT: '#0A1A47',
+                    DEFAULT: '#0B1B3D',
                 },
                 gold: {
                     50: '#FDF6E8',
@@ -41,7 +42,7 @@ export default {
                     200: '#F3D488',
                     300: '#E9BB52',
                     400: '#DFA52E',
-                    500: '#D4941B',
+                    500: '#D6A12A',
                     600: '#A3720A',
                     700: '#7D5908',
                     800: '#5C4206',
