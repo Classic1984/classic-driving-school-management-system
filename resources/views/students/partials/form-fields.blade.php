@@ -8,16 +8,40 @@
     $shieldCheckIconPath = 'M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z';
     $documentIconPath = 'M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z';
     $calendarIconPath = 'M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5';
+    $phoneIconPath = 'M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 0 0 2.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 0 1-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 0 0-1.091-.852H4.5A2.25 2.25 0 0 0 2.25 4.5v2.25Z';
+    $userCircleIconPath = 'M17.982 18.725A7.488 7.488 0 0 0 12 15.75a7.488 7.488 0 0 0-5.982 2.975m11.963 0a9 9 0 1 0-11.963 0m11.963 0A8.966 8.966 0 0 1 12 21a8.966 8.966 0 0 1-5.982-2.275M15 9.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z';
+    $usersIconPath = 'M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Zm8.25 2.25a2.625 2.625 0 1 1-5.25 0 2.625 2.625 0 0 1 5.25 0Z';
+    $mapPinIconPath = 'M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z';
+    $buildingIconPath = 'M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21';
+    $briefcaseIconPath = 'M20.25 14.15v4.25c0 1.094-.787 2.036-1.872 2.18-2.087.277-4.216.42-6.378.42s-4.291-.143-6.378-.42c-1.085-.144-1.872-1.086-1.872-2.18v-4.25m16.5 0a2.18 2.18 0 0 0 .75-1.661V8.706c0-1.081-.768-2.015-1.837-2.175a48.114 48.114 0 0 0-3.413-.387m4.5 8.006c-.194.165-.42.295-.673.38A23.978 23.978 0 0 1 12 15.75c-2.648 0-5.195-.429-7.577-1.22a2.016 2.016 0 0 1-.673-.38m0 0A2.18 2.18 0 0 1 3 12.489V8.706c0-1.081.768-2.015 1.837-2.175a48.111 48.111 0 0 1 3.413-.387m7.5 0V5.25A2.25 2.25 0 0 0 13.5 3h-3a2.25 2.25 0 0 0-2.25 2.25v.894m7.5 0a48.667 48.667 0 0 0-7.5 0';
+    $academicCapIconPath = 'M4.26 10.147a60.436 60.436 0 0 0-.491 6.347A48.627 48.627 0 0 1 12 20.904a48.627 48.627 0 0 1 8.232-4.41 60.46 60.46 0 0 0-.491-6.347m-15.482 0a50.57 50.57 0 0 0-2.658-.813A59.905 59.905 0 0 1 12 3.493a59.902 59.902 0 0 1 10.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.697 50.697 0 0 1 12 13.489a50.702 50.702 0 0 1 7.74-3.342M6.75 15a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm0 0v-3.675A55.378 55.378 0 0 1 12 8.443m-7.007 11.55A5.981 5.981 0 0 0 6.75 15.75v-1.5';
+    $carIconPath = 'M8.25 18.75a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 0 1-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 0 0-3.213-9.193 2.056 2.056 0 0 0-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 0 0-10.026 0 1.106 1.106 0 0 0-.987 1.106v7.635m12-6.677v6.677m0 4.5V12.75a4.504 4.504 0 0 0-4.5-4.5H3.375A1.125 1.125 0 0 0 2.25 9.375v4.5';
+    $idCardIconPath = 'M15 9h3.75M15 12h3.75M15 15h3.75M4.5 19.5h15a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25v10.5A2.25 2.25 0 0 0 4.5 19.5Zm6.75-10.5a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Zm-4.5 4.5a4.5 4.5 0 0 1 4.5 0';
+    $megaphoneIconPath = 'M10.34 15.84c-.688-.06-1.386-.09-2.09-.09H7.5a4.5 4.5 0 1 1 0-9h.75c.704 0 1.402-.03 2.09-.09m0 9.18c.253.962.584 1.892.985 2.783.247.55.06 1.21-.463 1.511l-.657.38c-.551.318-1.26.117-1.527-.461a20.845 20.845 0 0 1-1.44-4.282m3.102.069a18.03 18.03 0 0 1-.59-4.59c0-1.586.205-3.124.59-4.59m0 9.18a23.848 23.848 0 0 1 8.835 2.535M10.34 6.66a23.847 23.847 0 0 0 8.835-2.535';
+    $beakerIconPath = 'M9.75 3.104v5.714a2.25 2.25 0 0 1-.659 1.591L5.5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 0 1 4.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0 1 12 15a9.065 9.065 0 0 0-6.23-.693L5.5 14.5m14.3.8 1.228 3.06a1.125 1.125 0 0 1-1.091 1.384H4.063a1.125 1.125 0 0 1-1.091-1.384L5.5 14.5';
+    $arrowsUpDownIconPath = 'M3 7.5 7.5 3m0 0L12 7.5M7.5 3v13.5m13.5 0L16.5 21m0 0L12 16.5m4.5 4.5V7.5';
 
     $sectionHeading = function (string $iconPath, string $label) {
         return '<div class="flex items-center gap-3 mb-4">'
-            .'<span class="inline-flex items-center gap-1.5 rounded-full bg-gold-100 px-3 py-1.5 text-xs font-bold uppercase tracking-widest text-gold-800">'
+            .'<span class="inline-flex items-center gap-2 rounded-full bg-navy px-4 py-2 text-xs font-bold uppercase tracking-widest text-white whitespace-nowrap">'
             .'<svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="'.$iconPath.'" /></svg>'
             .e(__($label))
             .'</span>'
-            .'<span class="h-px flex-1 bg-gray-100"></span>'
+            .'<span class="h-0.5 flex-1 bg-gold-500"></span>'
             .'</div>';
     };
+
+    $fieldLabel = function (string $iconPath, string $label, ?string $for = null, bool $required = false) {
+        $tag = $for ? 'label for="'.e($for).'"' : 'span';
+        $closeTag = $for ? 'label' : 'span';
+
+        return '<'.$tag.' class="mb-1.5 flex items-center gap-1.5 text-sm font-bold text-gray-700">'
+            .'<svg class="h-4 w-4 text-gold-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="'.$iconPath.'" /></svg>'
+            .'<span>'.e(__($label)).($required ? ' <span class="text-red-500">*</span>' : '').'</span>'
+            .'</'.$closeTag.'>';
+    };
+
+    $pillFieldClass = '!rounded-full !border-gray-300 !bg-gray-50 !px-4';
 @endphp
 
 @if ($fieldsLocked)
@@ -60,48 +84,56 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         @if ($fieldsLocked)
             <div>
-                <x-input-label :value="__('Name')" />
+                {!! $fieldLabel($personIconPath, 'Name') !!}
                 <p class="mt-1 text-sm font-bold text-gray-900">{{ $student->name }}</p>
             </div>
             <div>
-                <x-input-label :value="__('Phone')" />
+                {!! $fieldLabel($phoneIconPath, 'Phone') !!}
                 <p class="mt-1 text-sm font-bold text-gray-900">{{ $student->phone }}</p>
             </div>
             <div>
-                <x-input-label :value="__('Date of Birth')" />
+                {!! $fieldLabel($calendarIconPath, 'Date of Birth') !!}
                 <p class="mt-1 text-sm font-bold text-gray-900">{{ optional($student->date_of_birth)->format('l, M j, Y') ?? '—' }}</p>
             </div>
             <div>
-                <x-input-label :value="__('Sex')" />
+                {!! $fieldLabel($userCircleIconPath, 'Sex') !!}
                 <p class="mt-1 text-sm font-bold text-gray-900">{{ $sexLabels[$student->sex] ?? '—' }}</p>
             </div>
             <div>
-                <x-input-label :value="__('Mother Maiden Name')" />
+                {!! $fieldLabel($usersIconPath, "Mother's Maiden Name") !!}
                 <p class="mt-1 text-sm font-bold text-gray-900">{{ $student->mother_maiden_name ?? '—' }}</p>
+            </div>
+            <div>
+                {!! $fieldLabel($beakerIconPath, 'Blood Group') !!}
+                <p class="mt-1 text-sm font-bold text-gray-900">{{ $student->blood_group ?? '—' }}</p>
+            </div>
+            <div>
+                {!! $fieldLabel($arrowsUpDownIconPath, 'Height (cm)') !!}
+                <p class="mt-1 text-sm font-bold text-gray-900">{{ $student->height ?? '—' }}</p>
             </div>
         @else
             <div>
-                <x-input-label for="name" :value="__('Name')" />
-                <x-text-input id="name" name="name" type="text" class="mt-1 block w-full" :value="old('name', $student?->name ?? request('name'))" required autofocus />
+                {!! $fieldLabel($personIconPath, 'Full Name', 'name', true) !!}
+                <x-text-input id="name" name="name" type="text" class="mt-1 block w-full {{ $pillFieldClass }}" :value="old('name', $student?->name ?? request('name'))" required autofocus />
                 <x-input-error class="mt-2" :messages="$errors->get('name')" />
             </div>
 
             <div>
-                <x-input-label for="phone" :value="__('Phone')" />
-                <x-text-input id="phone" name="phone" type="text" class="mt-1 block w-full" :value="old('phone', $student?->phone ?? request('phone'))" required />
+                {!! $fieldLabel($phoneIconPath, 'Phone Number', 'phone', true) !!}
+                <x-text-input id="phone" name="phone" type="text" class="mt-1 block w-full {{ $pillFieldClass }}" :value="old('phone', $student?->phone ?? request('phone'))" required />
                 <x-input-error class="mt-2" :messages="$errors->get('phone')" />
             </div>
 
             <div>
-                <x-input-label for="date_of_birth" :value="__('Date of Birth')" />
-                <x-text-input id="date_of_birth" name="date_of_birth" type="date" class="mt-1 block w-full" :value="old('date_of_birth', optional($student?->date_of_birth)->format('Y-m-d'))" required />
+                {!! $fieldLabel($calendarIconPath, 'Date of Birth', 'date_of_birth', true) !!}
+                <x-text-input id="date_of_birth" name="date_of_birth" type="date" class="mt-1 block w-full {{ $pillFieldClass }}" :value="old('date_of_birth', optional($student?->date_of_birth)->format('Y-m-d'))" required />
                 <x-input-error class="mt-2" :messages="$errors->get('date_of_birth')" />
             </div>
 
             <div>
-                <x-input-label for="sex" :value="__('Sex')" />
-                <x-select id="sex" name="sex" class="mt-1 block w-full">
-                    <option value="">{{ __('Select') }}</option>
+                {!! $fieldLabel($userCircleIconPath, 'Sex', 'sex', true) !!}
+                <x-select id="sex" name="sex" class="mt-1 block w-full {{ $pillFieldClass }}">
+                    <option value="">{{ __('Select sex') }}</option>
                     @foreach (['male' => 'Male', 'female' => 'Female'] as $value => $label)
                         <option value="{{ $value }}" @selected(old('sex', $student?->sex) === $value)>{{ __($label) }}</option>
                     @endforeach
@@ -110,10 +142,28 @@
             </div>
 
             <div>
-                <x-input-label for="mother_maiden_name" :value="__('Mother Maiden Name')" />
-                <x-text-input id="mother_maiden_name" name="mother_maiden_name" type="text" class="mt-1 block w-full" :value="old('mother_maiden_name', $student?->mother_maiden_name)" />
+                {!! $fieldLabel($usersIconPath, "Mother's Maiden Name", 'mother_maiden_name') !!}
+                <x-text-input id="mother_maiden_name" name="mother_maiden_name" type="text" class="mt-1 block w-full {{ $pillFieldClass }}" :value="old('mother_maiden_name', $student?->mother_maiden_name)" />
                 <x-input-error class="mt-2" :messages="$errors->get('mother_maiden_name')" />
             </div>
+
+            <div>
+                {!! $fieldLabel($beakerIconPath, 'Blood Group', 'blood_group') !!}
+                <x-select id="blood_group" name="blood_group" class="mt-1 block w-full {{ $pillFieldClass }}">
+                    <option value="">{{ __('Select blood group') }}</option>
+                    @foreach (['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] as $value)
+                        <option value="{{ $value }}" @selected(old('blood_group', $student?->blood_group) === $value)>{{ $value }}</option>
+                    @endforeach
+                </x-select>
+                <x-input-error class="mt-2" :messages="$errors->get('blood_group')" />
+            </div>
+
+            <div>
+                {!! $fieldLabel($arrowsUpDownIconPath, 'Height (cm)', 'height') !!}
+                <x-text-input id="height" name="height" type="number" step="0.1" min="30" max="300" class="mt-1 block w-full {{ $pillFieldClass }}" :value="old('height', $student?->height)" placeholder="{{ __('Enter height in centimetres') }}" />
+                <x-input-error class="mt-2" :messages="$errors->get('height')" />
+            </div>
+
         @endif
     </div>
 </div>
@@ -124,23 +174,23 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         @if ($fieldsLocked)
             <div>
-                <x-input-label :value="__('Email')" />
+                {!! $fieldLabel($envelopeIconPath, 'Email') !!}
                 <p class="mt-1 text-sm font-bold text-gray-900">{{ $student->email }}</p>
             </div>
             <div>
-                <x-input-label :value="__('Address')" />
+                {!! $fieldLabel($mapPinIconPath, 'Address') !!}
                 <p class="mt-1 text-sm font-bold text-gray-900">{{ $student->address ?? '—' }}</p>
             </div>
         @else
             <div>
-                <x-input-label for="email" :value="__('Email')" />
-                <x-text-input id="email" name="email" type="email" class="mt-1 block w-full" :value="old('email', $student?->email)" required />
+                {!! $fieldLabel($envelopeIconPath, 'Email Address', 'email') !!}
+                <x-text-input id="email" name="email" type="email" class="mt-1 block w-full {{ $pillFieldClass }}" :value="old('email', $student?->email)" required />
                 <x-input-error class="mt-2" :messages="$errors->get('email')" />
             </div>
 
             <div>
-                <x-input-label for="address" :value="__('Address')" />
-                <x-text-input id="address" name="address" type="text" class="mt-1 block w-full" :value="old('address', $student?->address)" />
+                {!! $fieldLabel($mapPinIconPath, 'Residential Address', 'address') !!}
+                <x-text-input id="address" name="address" type="text" class="mt-1 block w-full {{ $pillFieldClass }}" :value="old('address', $student?->address)" />
                 <x-input-error class="mt-2" :messages="$errors->get('address')" />
             </div>
         @endif
@@ -153,51 +203,51 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         @if ($fieldsLocked)
             <div>
-                <x-input-label :value="__('State of Origin')" />
+                {!! $fieldLabel($mapPinIconPath, 'State of Origin') !!}
                 <p class="mt-1 text-sm font-bold text-gray-900">{{ $student->state_of_origin ?? '—' }}</p>
             </div>
             <div>
-                <x-input-label :value="__('Local Govt. Area')" />
+                {!! $fieldLabel($buildingIconPath, 'Local Govt. Area') !!}
                 <p class="mt-1 text-sm font-bold text-gray-900">{{ $student->local_government_area ?? '—' }}</p>
             </div>
             <div>
-                <x-input-label :value="__('Occupation')" />
+                {!! $fieldLabel($briefcaseIconPath, 'Occupation') !!}
                 <p class="mt-1 text-sm font-bold text-gray-900">{{ $occupationLabels[$student->occupation] ?? '—' }}</p>
             </div>
             <div>
-                <x-input-label :value="__('Course Type')" />
+                {!! $fieldLabel($academicCapIconPath, 'Course Type') !!}
                 <p class="mt-1 text-sm font-bold text-gray-900">{{ $courseTypeLabels[$student->course_type] ?? '—' }}</p>
             </div>
             <div>
-                <x-input-label :value="__('Class of Vehicle You Wish to Operate After Training')" />
+                {!! $fieldLabel($carIconPath, 'Class of Vehicle You Wish to Operate After Training') !!}
                 <p class="mt-1 text-sm font-bold text-gray-900">{{ $vehicleClassLabels[$student->vehicle_class] ?? '—' }}</p>
             </div>
             <div>
-                <x-input-label :value="__('License Number')" />
+                {!! $fieldLabel($idCardIconPath, 'License Number') !!}
                 <p class="mt-1 text-sm font-bold text-gray-900">{{ $student->license_number ?? '—' }}</p>
             </div>
             <div>
-                <x-input-label :value="__('Do You Have Any Previous Knowledge of Driving?')" />
+                {!! $fieldLabel($infoCircleIconPath, 'Do You Have Any Previous Knowledge of Driving?') !!}
                 <p class="mt-1 text-sm font-bold text-gray-900">{{ $yesNo($student->has_driving_experience) }}</p>
             </div>
             <div>
-                <x-input-label :value="__('Do You Wear Glasses to Drive?')" />
+                {!! $fieldLabel($shieldCheckIconPath, 'Do You Wear Glasses to Drive?') !!}
                 <p class="mt-1 text-sm font-bold text-gray-900">{{ $yesNo($student->wears_glasses) }}</p>
             </div>
             <div>
-                <x-input-label :value="__('How Did You Know About Us?')" />
+                {!! $fieldLabel($megaphoneIconPath, 'How Did You Know About Us?') !!}
                 <p class="mt-1 text-sm font-bold text-gray-900">{{ $referralSourceLabels[$student->referral_source] ?? '—' }}</p>
             </div>
             <div>
-                <x-input-label :value="__('If Others, Please Specify')" />
+                {!! $fieldLabel($infoCircleIconPath, 'If Others, Please Specify') !!}
                 <p class="mt-1 text-sm font-bold text-gray-900">{{ $student->referral_source_other ?? '—' }}</p>
             </div>
         @else
             @php($statesAndLgas = config('nigeria.states'))
             <div>
-                <x-input-label for="state_of_origin" :value="__('State of Origin')" />
-                <x-select id="state_of_origin" name="state_of_origin" class="mt-1 block w-full">
-                    <option value="">{{ __('Select') }}</option>
+                {!! $fieldLabel($mapPinIconPath, 'State of Origin', 'state_of_origin', true) !!}
+                <x-select id="state_of_origin" name="state_of_origin" class="mt-1 block w-full {{ $pillFieldClass }}">
+                    <option value="">{{ __('Select state') }}</option>
                     @foreach (array_keys($statesAndLgas) as $state)
                         <option value="{{ $state }}" @selected(old('state_of_origin', $student?->state_of_origin) === $state)>{{ $state }}</option>
                     @endforeach
@@ -206,8 +256,8 @@
             </div>
 
             <div>
-                <x-input-label for="local_government_area" :value="__('Local Govt. Area')" />
-                <x-select id="local_government_area" name="local_government_area" class="mt-1 block w-full">
+                {!! $fieldLabel($buildingIconPath, 'Local Government Area', 'local_government_area', true) !!}
+                <x-select id="local_government_area" name="local_government_area" class="mt-1 block w-full {{ $pillFieldClass }}">
                     <option value="">{{ __('Select a state first') }}</option>
                 </x-select>
                 <x-input-error class="mt-2" :messages="$errors->get('local_government_area')" />
@@ -251,9 +301,9 @@
             </script>
 
             <div>
-                <x-input-label for="occupation" :value="__('Occupation')" />
-                <x-select id="occupation" name="occupation" class="mt-1 block w-full">
-                    <option value="">{{ __('Select') }}</option>
+                {!! $fieldLabel($briefcaseIconPath, 'Occupation', 'occupation') !!}
+                <x-select id="occupation" name="occupation" class="mt-1 block w-full {{ $pillFieldClass }}">
+                    <option value="">{{ __('Select occupation') }}</option>
                     @foreach (['student' => 'Student', 'business' => 'Business', 'other' => 'Others'] as $value => $label)
                         <option value="{{ $value }}" @selected(old('occupation', $student?->occupation) === $value)>{{ __($label) }}</option>
                     @endforeach
@@ -262,9 +312,9 @@
             </div>
 
             <div @if (! $student) x-show="registrationType === 'course'" @endif>
-                <x-input-label for="course_type" :value="__('Course Type')" />
-                <x-select id="course_type" name="course_type" class="mt-1 block w-full">
-                    <option value="">{{ __('Select') }}</option>
+                {!! $fieldLabel($academicCapIconPath, 'Course / Programme Type', 'course_type', true) !!}
+                <x-select id="course_type" name="course_type" class="mt-1 block w-full {{ $pillFieldClass }}">
+                    <option value="">{{ __('Select course type') }}</option>
                     @foreach (['manual' => 'Manual', 'automatic' => 'Automatic', 'both' => 'Both'] as $value => $label)
                         <option value="{{ $value }}" @selected(old('course_type', $student?->course_type) === $value)>{{ __($label) }}</option>
                     @endforeach
@@ -273,9 +323,9 @@
             </div>
 
             <div @if (! $student) x-show="registrationType === 'course'" @endif>
-                <x-input-label for="vehicle_class" :value="__('Class of Vehicle You Wish to Operate After Training')" />
-                <x-select id="vehicle_class" name="vehicle_class" class="mt-1 block w-full">
-                    <option value="">{{ __('Select') }}</option>
+                {!! $fieldLabel($carIconPath, 'Class of Vehicle You Wish to Operate After Training', 'vehicle_class') !!}
+                <x-select id="vehicle_class" name="vehicle_class" class="mt-1 block w-full {{ $pillFieldClass }}">
+                    <option value="">{{ __('Select vehicle class') }}</option>
                     @foreach (['light' => 'Light', 'heavy' => 'Heavy'] as $value => $label)
                         <option value="{{ $value }}" @selected(old('vehicle_class', $student?->vehicle_class) === $value)>{{ __($label) }}</option>
                     @endforeach
@@ -284,15 +334,15 @@
             </div>
 
             <div>
-                <x-input-label for="license_number" :value="__('License Number')" />
-                <x-text-input id="license_number" name="license_number" type="text" class="mt-1 block w-full" :value="old('license_number', $student?->license_number ?? request('license_number'))" />
+                {!! $fieldLabel($idCardIconPath, "Driver's License Number (if any)", 'license_number') !!}
+                <x-text-input id="license_number" name="license_number" type="text" class="mt-1 block w-full {{ $pillFieldClass }}" :value="old('license_number', $student?->license_number ?? request('license_number'))" />
                 <x-input-error class="mt-2" :messages="$errors->get('license_number')" />
             </div>
 
             @php($hasDrivingExperience = old('has_driving_experience', $student?->has_driving_experience))
             <div>
-                <x-input-label for="has_driving_experience" :value="__('Do You Have Any Previous Knowledge of Driving?')" />
-                <x-select id="has_driving_experience" name="has_driving_experience" class="mt-1 block w-full">
+                {!! $fieldLabel($infoCircleIconPath, 'Do You Have Any Previous Knowledge of Driving?', 'has_driving_experience') !!}
+                <x-select id="has_driving_experience" name="has_driving_experience" class="mt-1 block w-full {{ $pillFieldClass }}">
                     <option value="">{{ __('Select') }}</option>
                     <option value="1" @selected($hasDrivingExperience !== null && $hasDrivingExperience !== '' && filter_var($hasDrivingExperience, FILTER_VALIDATE_BOOLEAN))>{{ __('Yes') }}</option>
                     <option value="0" @selected($hasDrivingExperience !== null && $hasDrivingExperience !== '' && ! filter_var($hasDrivingExperience, FILTER_VALIDATE_BOOLEAN))>{{ __('No') }}</option>
@@ -302,8 +352,8 @@
 
             @php($wearsGlasses = old('wears_glasses', $student?->wears_glasses))
             <div>
-                <x-input-label for="wears_glasses" :value="__('Do You Wear Glasses to Drive?')" />
-                <x-select id="wears_glasses" name="wears_glasses" class="mt-1 block w-full">
+                {!! $fieldLabel($shieldCheckIconPath, 'Do You Wear Glasses to Drive?', 'wears_glasses') !!}
+                <x-select id="wears_glasses" name="wears_glasses" class="mt-1 block w-full {{ $pillFieldClass }}">
                     <option value="">{{ __('Select') }}</option>
                     <option value="1" @selected($wearsGlasses !== null && $wearsGlasses !== '' && filter_var($wearsGlasses, FILTER_VALIDATE_BOOLEAN))>{{ __('Yes') }}</option>
                     <option value="0" @selected($wearsGlasses !== null && $wearsGlasses !== '' && ! filter_var($wearsGlasses, FILTER_VALIDATE_BOOLEAN))>{{ __('No') }}</option>
@@ -312,8 +362,8 @@
             </div>
 
             <div>
-                <x-input-label for="referral_source" :value="__('How Did You Know About Us?')" />
-                <x-select id="referral_source" name="referral_source" class="mt-1 block w-full">
+                {!! $fieldLabel($megaphoneIconPath, 'How Did You Know About Us?', 'referral_source') !!}
+                <x-select id="referral_source" name="referral_source" class="mt-1 block w-full {{ $pillFieldClass }}">
                     <option value="">{{ __('Select') }}</option>
                     @foreach (['flyer' => 'Flyer', 'referral' => 'Referral', 'facebook' => 'Facebook', 'other' => 'Others'] as $value => $label)
                         <option value="{{ $value }}" @selected(old('referral_source', $student?->referral_source) === $value)>{{ __($label) }}</option>
@@ -323,8 +373,8 @@
             </div>
 
             <div>
-                <x-input-label for="referral_source_other" :value="__('If Others, Please Specify')" />
-                <x-text-input id="referral_source_other" name="referral_source_other" type="text" class="mt-1 block w-full" :value="old('referral_source_other', $student?->referral_source_other)" />
+                {!! $fieldLabel($infoCircleIconPath, 'If Others, Please Specify', 'referral_source_other') !!}
+                <x-text-input id="referral_source_other" name="referral_source_other" type="text" class="mt-1 block w-full {{ $pillFieldClass }}" :value="old('referral_source_other', $student?->referral_source_other)" />
                 <x-input-error class="mt-2" :messages="$errors->get('referral_source_other')" />
             </div>
         @endif
@@ -334,7 +384,7 @@
 @if (! $student)
     @php($registrationType = (! old('course_id') && ! empty(old('service_ids'))) ? 'service' : 'course')
     <div>
-        <x-input-label :value="__('Registration Type')" />
+        {!! $fieldLabel($shieldCheckIconPath, 'Registration Type') !!}
         <div class="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-3">
             <label
                 class="relative flex items-start gap-3 rounded-xl border p-4 cursor-pointer transition"
@@ -355,7 +405,7 @@
 @endif
 
 <fieldset class="rounded-xl ring-1 ring-line bg-paper/40 p-4">
-    <legend class="inline-flex items-center gap-1.5 rounded-full bg-gold-100 px-3 py-1.5 text-xs font-bold uppercase tracking-widest text-gold-800">
+    <legend class="inline-flex items-center gap-2 rounded-full bg-navy px-4 py-2 text-xs font-bold uppercase tracking-widest text-white">
         <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $shieldCheckIconPath }}" /></svg>
         {{ __('Next of Kin') }}
     </legend>
@@ -363,43 +413,43 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-2">
         @if ($fieldsLocked)
             <div>
-                <x-input-label :value="__('Name')" />
+                {!! $fieldLabel($personIconPath, 'Name') !!}
                 <p class="mt-1 text-sm font-bold text-gray-900">{{ $student->next_of_kin_name ?? '—' }}</p>
             </div>
             <div>
-                <x-input-label :value="__('Address')" />
+                {!! $fieldLabel($mapPinIconPath, 'Address') !!}
                 <p class="mt-1 text-sm font-bold text-gray-900">{{ $student->next_of_kin_address ?? '—' }}</p>
             </div>
             <div>
-                <x-input-label :value="__('Phone No.')" />
+                {!! $fieldLabel($phoneIconPath, 'Phone No.') !!}
                 <p class="mt-1 text-sm font-bold text-gray-900">{{ $student->next_of_kin_phone ?? '—' }}</p>
             </div>
             <div>
-                <x-input-label :value="__('Email')" />
+                {!! $fieldLabel($envelopeIconPath, 'Email') !!}
                 <p class="mt-1 text-sm font-bold text-gray-900">{{ $student->next_of_kin_email ?? '—' }}</p>
             </div>
         @else
             <div>
-                <x-input-label for="next_of_kin_name" :value="__('Name')" />
-                <x-text-input id="next_of_kin_name" name="next_of_kin_name" type="text" class="mt-1 block w-full" :value="old('next_of_kin_name', $student?->next_of_kin_name)" />
+                {!! $fieldLabel($personIconPath, 'Name', 'next_of_kin_name') !!}
+                <x-text-input id="next_of_kin_name" name="next_of_kin_name" type="text" class="mt-1 block w-full {{ $pillFieldClass }}" :value="old('next_of_kin_name', $student?->next_of_kin_name)" />
                 <x-input-error class="mt-2" :messages="$errors->get('next_of_kin_name')" />
             </div>
 
             <div>
-                <x-input-label for="next_of_kin_address" :value="__('Address')" />
-                <x-text-input id="next_of_kin_address" name="next_of_kin_address" type="text" class="mt-1 block w-full" :value="old('next_of_kin_address', $student?->next_of_kin_address)" />
+                {!! $fieldLabel($mapPinIconPath, 'Address', 'next_of_kin_address') !!}
+                <x-text-input id="next_of_kin_address" name="next_of_kin_address" type="text" class="mt-1 block w-full {{ $pillFieldClass }}" :value="old('next_of_kin_address', $student?->next_of_kin_address)" />
                 <x-input-error class="mt-2" :messages="$errors->get('next_of_kin_address')" />
             </div>
 
             <div>
-                <x-input-label for="next_of_kin_phone" :value="__('Phone No.')" />
-                <x-text-input id="next_of_kin_phone" name="next_of_kin_phone" type="text" class="mt-1 block w-full" :value="old('next_of_kin_phone', $student?->next_of_kin_phone)" />
+                {!! $fieldLabel($phoneIconPath, 'Phone No.', 'next_of_kin_phone') !!}
+                <x-text-input id="next_of_kin_phone" name="next_of_kin_phone" type="text" class="mt-1 block w-full {{ $pillFieldClass }}" :value="old('next_of_kin_phone', $student?->next_of_kin_phone)" />
                 <x-input-error class="mt-2" :messages="$errors->get('next_of_kin_phone')" />
             </div>
 
             <div>
-                <x-input-label for="next_of_kin_email" :value="__('Email')" />
-                <x-text-input id="next_of_kin_email" name="next_of_kin_email" type="email" class="mt-1 block w-full" :value="old('next_of_kin_email', $student?->next_of_kin_email)" />
+                {!! $fieldLabel($envelopeIconPath, 'Email', 'next_of_kin_email') !!}
+                <x-text-input id="next_of_kin_email" name="next_of_kin_email" type="email" class="mt-1 block w-full {{ $pillFieldClass }}" :value="old('next_of_kin_email', $student?->next_of_kin_email)" />
                 <x-input-error class="mt-2" :messages="$errors->get('next_of_kin_email')" />
             </div>
         @endif
@@ -462,7 +512,7 @@
             @beforeunload.window="closeWebcam()"
             class="rounded-xl border-2 border-dashed border-line bg-paper/40 p-4"
         >
-            <x-input-label for="photo" :value="__('3 Colour Passport Size Photograph')" />
+            {!! $fieldLabel($documentIconPath, '3 Colour Passport Size Photograph', 'photo') !!}
             @if ($student?->photo_path)
                 <img src="{{ Storage::disk('public')->url($student->photo_path) }}" alt="{{ __('Current photo') }}" class="mt-2 mb-2 h-24 w-24 object-cover rounded-lg ring-1 ring-line">
             @endif
@@ -492,7 +542,7 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div class="rounded-xl border-2 border-dashed border-line bg-paper/40 p-4">
-                <x-input-label for="id_document" :value="__('Identification Document')" />
+                {!! $fieldLabel($idCardIconPath, 'Identification Document', 'id_document') !!}
                 @if ($student?->id_document_path)
                     <p class="mt-1 mb-2 text-sm"><a href="{{ Storage::disk('public')->url($student->id_document_path) }}" target="_blank" class="text-gold-600 hover:underline">{{ __('View current document') }}</a></p>
                 @endif
@@ -501,7 +551,7 @@
             </div>
 
             <div class="rounded-xl border-2 border-dashed border-line bg-paper/40 p-4">
-                <x-input-label for="license_document" :value="__('Licence Document')" />
+                {!! $fieldLabel($idCardIconPath, 'Licence Document', 'license_document') !!}
                 @if ($student?->license_document_path)
                     <p class="mt-1 mb-2 text-sm"><a href="{{ Storage::disk('public')->url($student->license_document_path) }}" target="_blank" class="text-gold-600 hover:underline">{{ __('View current document') }}</a></p>
                 @endif
@@ -522,20 +572,20 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         @if ($fieldsLocked)
             <div>
-                <x-input-label :value="__('Enrollment Date')" />
+                {!! $fieldLabel($calendarIconPath, 'Enrollment Date') !!}
                 <p class="mt-1 text-sm font-bold text-gray-900">{{ optional($student->enrollment_date)->format('l, M j, Y') ?? '—' }}</p>
             </div>
             <div>
-                <x-input-label :value="__('Status')" />
+                {!! $fieldLabel($shieldCheckIconPath, 'Status') !!}
                 <p class="mt-1 text-sm font-bold text-gray-900">{{ $statusLabels[$student->status] ?? $student->status }}</p>
             </div>
         @else
             <div>
-                <x-input-label for="enrollment_date" :value="__('Enrollment Date')" />
+                {!! $fieldLabel($calendarIconPath, 'Enrollment Date', 'enrollment_date', true) !!}
                 @if ($student)
-                    <x-text-input id="enrollment_date" name="enrollment_date" type="date" class="mt-1 block w-full" :value="old('enrollment_date', optional($student->enrollment_date)->format('Y-m-d'))" :max="now()->format('Y-m-d')" required />
+                    <x-text-input id="enrollment_date" name="enrollment_date" type="date" class="mt-1 block w-full {{ $pillFieldClass }}" :value="old('enrollment_date', optional($student->enrollment_date)->format('Y-m-d'))" :max="now()->format('Y-m-d')" required />
                 @else
-                    <x-text-input id="enrollment_date" type="text" class="mt-1 block w-full bg-paper" :value="now()->format('l, M j, Y')" disabled />
+                    <x-text-input id="enrollment_date" type="text" class="mt-1 block w-full {{ $pillFieldClass }} !bg-paper" :value="now()->format('l, M j, Y')" disabled />
                     <input type="hidden" name="enrollment_date" value="{{ now()->toDateString() }}">
                     <p class="mt-1 text-xs text-gray-500">{{ __('Registration always enrolls as of today.') }}</p>
                 @endif
@@ -544,8 +594,8 @@
 
             @if ($student)
                 <div>
-                    <x-input-label for="status" :value="__('Status')" />
-                    <x-select id="status" name="status" class="mt-1 block w-full" required>
+                    {!! $fieldLabel($shieldCheckIconPath, 'Status', 'status', true) !!}
+                    <x-select id="status" name="status" class="mt-1 block w-full {{ $pillFieldClass }}" required>
                         @foreach (['active' => 'Active', 'completed' => 'Completed', 'withdrawn' => 'Withdrawn'] as $value => $label)
                             <option value="{{ $value }}" @selected(old('status', $student->status) === $value)>{{ __($label) }}</option>
                         @endforeach

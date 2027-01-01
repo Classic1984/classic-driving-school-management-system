@@ -433,7 +433,7 @@ class StudentTest extends TestCase
         // relabel the Save button and surface a reassurance note once a
         // payment amount is entered - see resources/views/students/partials/enrollment-fields.blade.php.
         $response->assertSee('id="registration-submit-button"', false);
-        $response->assertSee('data-default-label="Save"', false);
+        $response->assertSee('data-default-label="Register Student"', false);
         $response->assertSee('id="payment-reassurance"', false);
     }
 
@@ -882,6 +882,8 @@ class StudentTest extends TestCase
             'date_of_birth' => '2000-01-15',
             'mother_maiden_name' => 'Chidinma Eze',
             'sex' => 'female',
+            'blood_group' => 'O+',
+            'height' => '165.5',
             'state_of_origin' => 'Rivers',
             'local_government_area' => 'Port Harcourt',
             'occupation' => 'business',
@@ -908,6 +910,8 @@ class StudentTest extends TestCase
         $response->assertRedirect("/students/{$student->id}");
         $this->assertSame('Chidinma Eze', $student->mother_maiden_name);
         $this->assertSame('female', $student->sex);
+        $this->assertSame('O+', $student->blood_group);
+        $this->assertSame('165.5', (string) $student->height);
         $this->assertSame('Rivers', $student->state_of_origin);
         $this->assertSame('Port Harcourt', $student->local_government_area);
         $this->assertSame('business', $student->occupation);

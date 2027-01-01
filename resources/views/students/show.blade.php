@@ -29,6 +29,8 @@
         $homeIconPath = 'M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75';
         $activityIconPath = 'M3.75 12h3l2.25-7.5 4.5 15L15.75 12h4.5';
         $devicePhoneIconPath = 'M10.5 1.5H8.25A2.25 2.25 0 0 0 6 3.75v16.5a2.25 2.25 0 0 0 2.25 2.25h7.5A2.25 2.25 0 0 0 18 20.25V3.75a2.25 2.25 0 0 0-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 18.75h3';
+        $beakerIconPath = 'M9.75 3.104v5.714a2.25 2.25 0 0 1-.659 1.591L5.5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 0 1 4.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0 1 12 15a9.065 9.065 0 0 0-6.23-.693L5.5 14.5m14.3.8 1.228 3.06a1.125 1.125 0 0 1-1.091 1.384H4.063a1.125 1.125 0 0 1-1.091-1.384L5.5 14.5';
+        $arrowsUpDownIconPath = 'M3 7.5 7.5 3m0 0L12 7.5M7.5 3v13.5m13.5 0L16.5 21m0 0L12 16.5m4.5 4.5V7.5';
     @endphp
 
     <div class="py-12">
@@ -317,6 +319,20 @@
                                 <div>
                                     <p class="text-xs text-gray-500">{{ __('Sex') }}</p>
                                     <p class="text-sm font-bold text-gray-900 capitalize">{{ $student->sex ?? '—' }}</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-2 rounded-lg bg-gray-50 p-3">
+                                <svg class="h-4 w-4 text-gold-500 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $beakerIconPath }}" /></svg>
+                                <div>
+                                    <p class="text-xs text-gray-500">{{ __('Blood Group') }}</p>
+                                    <p class="text-sm font-bold text-gray-900">{{ $student->blood_group ?? '—' }}</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-2 rounded-lg bg-gray-50 p-3">
+                                <svg class="h-4 w-4 text-gold-500 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $arrowsUpDownIconPath }}" /></svg>
+                                <div>
+                                    <p class="text-xs text-gray-500">{{ __('Height (cm)') }}</p>
+                                    <p class="text-sm font-bold text-gray-900">{{ $student->height ?? '—' }}</p>
                                 </div>
                             </div>
                             <div class="flex items-start gap-2 rounded-lg bg-gray-50 p-3">
