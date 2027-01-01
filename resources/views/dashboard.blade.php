@@ -684,7 +684,7 @@
                                     <defs>
                                         <linearGradient id="revenueBarGradient" x1="0" y1="0" x2="0" y2="1">
                                             <stop offset="0%" stop-color="#E9BB52" />
-                                            <stop offset="100%" stop-color="#D4941B" />
+                                            <stop offset="100%" stop-color="#D6A12A" />
                                         </linearGradient>
                                     </defs>
                                     <line x1="30" y1="20" x2="400" y2="20" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="1" />
@@ -700,7 +700,7 @@
                                         @endphp
                                         <a href="{{ route('payments.index', ['month' => $bar['month']]) }}" class="cursor-pointer">
                                             <rect x="{{ $bar['x'] - 15 }}" y="0" width="66" height="170" fill="transparent" />
-                                            <rect x="{{ $bar['x'] - 5 }}" y="{{ $badgeY }}" width="46" height="16" rx="8" fill="{{ $isCurrent ? '#D4941B' : '#0A1A47' }}" stroke="{{ $isCurrent ? '#F3D488' : '#2348A0' }}" stroke-width="1" />
+                                            <rect x="{{ $bar['x'] - 5 }}" y="{{ $badgeY }}" width="46" height="16" rx="8" fill="{{ $isCurrent ? '#D6A12A' : '#0B1B3D' }}" stroke="{{ $isCurrent ? '#F3D488' : '#2348A0' }}" stroke-width="1" />
                                             <text x="{{ $bar['x'] + 18 }}" y="{{ $badgeY + 11 }}" font-size="9.5" font-weight="700" fill="{{ $isCurrent ? '#060F2E' : '#FFFFFF' }}" text-anchor="middle">{{ $compactNaira($bar['value']) }}</text>
                                             <rect x="{{ $bar['x'] }}" y="{{ $bar['y'] }}" width="36" height="{{ $bar['h'] }}" rx="6" fill="url(#revenueBarGradient)" />
                                             <text x="{{ $bar['x'] + 18 }}" y="156" font-size="11" fill="#9CBBEC" text-anchor="middle">{{ $bar['label'] }}</text>
@@ -782,9 +782,9 @@
                                     @endphp
                                     <a href="{{ route('student-registration-report.index', ['month' => $point['month']]) }}" class="cursor-pointer">
                                         <rect x="{{ $point['x'] - 33 }}" y="0" width="66" height="170" fill="transparent" />
-                                        <rect x="{{ $point['x'] - 13 }}" y="{{ $badgeY }}" width="26" height="16" rx="8" fill="{{ $isCurrent ? '#D4941B' : '#0A1A47' }}" stroke="{{ $isCurrent ? '#F3D488' : '#2348A0' }}" stroke-width="1" />
+                                        <rect x="{{ $point['x'] - 13 }}" y="{{ $badgeY }}" width="26" height="16" rx="8" fill="{{ $isCurrent ? '#D6A12A' : '#0B1B3D' }}" stroke="{{ $isCurrent ? '#F3D488' : '#2348A0' }}" stroke-width="1" />
                                         <text x="{{ $point['x'] }}" y="{{ $badgeY + 11 }}" font-size="9.5" font-weight="700" fill="{{ $isCurrent ? '#060F2E' : '#FFFFFF' }}" text-anchor="middle">{{ $point['value'] }}</text>
-                                        <circle cx="{{ $point['x'] }}" cy="{{ $point['y'] }}" r="{{ $isCurrent ? 5.5 : 4.5 }}" fill="{{ $isCurrent ? '#D4941B' : '#0A1A47' }}" stroke="{{ $isCurrent ? '#FFFFFF' : '#DFA52E' }}" stroke-width="2" />
+                                        <circle cx="{{ $point['x'] }}" cy="{{ $point['y'] }}" r="{{ $isCurrent ? 5.5 : 4.5 }}" fill="{{ $isCurrent ? '#D6A12A' : '#0B1B3D' }}" stroke="{{ $isCurrent ? '#FFFFFF' : '#DFA52E' }}" stroke-width="2" />
                                         <text x="{{ $point['x'] }}" y="156" font-size="11" fill="#9CBBEC" text-anchor="middle">{{ $point['label'] }}</text>
                                     </a>
                                 @endforeach
