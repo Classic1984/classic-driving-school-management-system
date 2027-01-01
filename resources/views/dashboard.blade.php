@@ -938,7 +938,9 @@
                             <circle cx="12" cy="12" r="2.5" />
                             <path stroke-linecap="round" d="M12 3v6.5M12 14.5V21M4.2 8l5.3 3M14.5 13l5.3 3M19.8 8l-5.3 3M9.5 13l-5.3 3" />
                         </svg>
-                        <svg class="absolute right-8 top-8 h-20 w-20 text-black/25" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $academicCapPath }}" /></svg>
+                        <span class="absolute right-9 top-9 flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-navy-900 ring-4 ring-gold-300 shadow-lg p-2.5">
+                            <x-application-logo class="h-full w-full" />
+                        </span>
                     </div>
                 </div>
 
@@ -949,31 +951,33 @@
                         <circle cx="12" cy="12" r="2.5" />
                         <path stroke-linecap="round" d="M12 3v6.5M12 14.5V21M4.2 8l5.3 3M14.5 13l5.3 3M19.8 8l-5.3 3M9.5 13l-5.3 3" />
                     </svg>
-                    <svg class="absolute right-5 top-1/2 -translate-y-1/2 h-11 w-11 text-black/25" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $academicCapPath }}" /></svg>
+                    <span class="absolute right-5 top-1/2 -translate-y-1/2 flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-navy-900 ring-2 ring-gold-300 shadow-md p-1.5">
+                        <x-application-logo class="h-full w-full" />
+                    </span>
                 </div>
 
                 <div class="relative p-8 lg:pr-[40%]">
-                    <a href="{{ route('leads.index', ['status' => 'new']) }}" class="inline-flex items-center gap-3 rounded-xl bg-white ring-1 ring-gold-200 px-4 py-2.5 shadow-sm hover:bg-gold-50 transition mb-6">
-                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gold-50 text-gold-600">
+                    <a href="{{ route('leads.index', ['status' => 'new']) }}" class="inline-flex items-center gap-3 rounded-full bg-navy px-4 py-2.5 shadow-sm hover:bg-navy-700 transition mb-6">
+                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gold-500 text-navy-900">
                             <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75" /></svg>
                         </span>
-                        <span class="text-sm font-semibold text-gray-700">{{ __('New Leads') }}</span>
-                        <span class="h-6 w-px bg-gold-200"></span>
-                        <span class="text-2xl font-black text-gold-500 leading-none">{{ number_format($stats['new_leads']) }}</span>
+                        <span class="text-sm font-semibold text-white">{{ __('New Leads') }}</span>
+                        <span class="h-6 w-px bg-white/25"></span>
+                        <span class="text-2xl font-black text-gold-400 leading-none">{{ number_format($stats['new_leads']) }}</span>
                     </a>
 
-                    <h1 class="text-4xl sm:text-5xl font-black tracking-tight text-gray-900">
+                    <h1 class="text-4xl sm:text-5xl font-black tracking-tight text-navy-900">
                         {{ __('Welcome to') }} <span class="text-gold-500">CDSMS</span>
                     </h1>
 
-                    <p class="mt-3 text-gray-600">
+                    <p class="mt-4 inline-flex rounded-full bg-navy px-5 py-2 text-sm font-semibold text-white">
                         {{ __('Classic Driving School Management System') }}
                     </p>
 
                     <div class="mt-8 flex items-center gap-3 max-w-md">
                         <span class="flex-1 border-t-2 border-dotted border-gold-300"></span>
-                        <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white ring-1 ring-gold-200 shadow-sm">
-                            <svg class="h-6 w-6 text-gold-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $academicCapPath }}" /></svg>
+                        <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-navy ring-1 ring-gold-400 shadow-sm">
+                            <svg class="h-6 w-6 text-gold-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $academicCapPath }}" /></svg>
                         </span>
                         <span class="flex-1 border-t-2 border-dotted border-gold-300"></span>
                     </div>
@@ -983,7 +987,10 @@
                             <svg class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" /></svg>
                             <input type="text" name="search" placeholder="{{ __('Search students by name, email, or phone') }}" class="w-full rounded-full border-gray-300 pl-11 focus:border-gold-500 focus:ring-gold-500 shadow-sm">
                         </div>
-                        <button type="submit" class="rounded-full bg-navy px-6 py-2 text-sm font-bold text-gold-400 hover:bg-gray-800 transition">{{ __('Search') }}</button>
+                        <button type="submit" class="inline-flex items-center gap-2 rounded-full bg-gold-500 hover:bg-gold-600 px-6 py-2 text-sm font-bold text-navy-900 transition">
+                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" /></svg>
+                            {{ __('Search') }}
+                        </button>
                     </form>
                 </div>
             </div>
