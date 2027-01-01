@@ -930,33 +930,31 @@
             @endphp
 
             <div class="relative overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-gray-200">
-                <!-- Decorative diagonal panel (desktop only) -->
-                <div class="hidden lg:block absolute inset-y-0 right-0 w-[42%]" style="clip-path: polygon(22% 0, 100% 0, 100% 100%, 0 100%)">
-                    <div class="relative h-full w-full bg-gradient-to-br from-gold-400 via-gold-600 to-navy-800 overflow-hidden">
-                        <svg class="absolute -right-8 top-1/2 -translate-y-1/2 h-72 w-72 text-black/10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.75">
-                            <circle cx="12" cy="12" r="9" />
-                            <circle cx="12" cy="12" r="2.5" />
-                            <path stroke-linecap="round" d="M12 3v6.5M12 14.5V21M4.2 8l5.3 3M14.5 13l5.3 3M19.8 8l-5.3 3M9.5 13l-5.3 3" />
-                        </svg>
-                        <span class="absolute right-9 top-9 flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-navy-900 ring-4 ring-gold-300 shadow-lg p-2.5">
-                            <x-application-logo class="h-full w-full" />
-                        </span>
-                    </div>
-                </div>
-
-                <!-- Decorative gold band (mobile/tablet only, since the diagonal panel is hidden below lg) -->
-                <div class="lg:hidden relative h-20 bg-gradient-to-r from-gold-400 via-gold-500 to-gold-600 overflow-hidden">
-                    <svg class="absolute -right-6 -top-10 h-40 w-40 text-black/10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.75">
+                <!-- Brand masthead -->
+                <div class="relative overflow-hidden bg-gradient-to-br from-navy-900 via-navy-800 to-navy px-6 py-6 sm:px-10 sm:py-8">
+                    <svg class="absolute -right-10 -top-10 h-56 w-56 text-gold-500/10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.75">
                         <circle cx="12" cy="12" r="9" />
                         <circle cx="12" cy="12" r="2.5" />
                         <path stroke-linecap="round" d="M12 3v6.5M12 14.5V21M4.2 8l5.3 3M14.5 13l5.3 3M19.8 8l-5.3 3M9.5 13l-5.3 3" />
                     </svg>
-                    <span class="absolute right-5 top-1/2 -translate-y-1/2 flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-navy-900 ring-2 ring-gold-300 shadow-md p-1.5">
-                        <x-application-logo class="h-full w-full" />
-                    </span>
+                    <div class="relative flex items-center justify-between gap-4">
+                        <div class="min-w-0">
+                            <p class="font-serif italic font-bold leading-tight text-gold-400 text-2xl sm:text-3xl">
+                                {{ __('Classic') }}<br>{{ __('Driving School') }}
+                            </p>
+                            <p class="mt-1.5 text-xs sm:text-sm font-bold tracking-wide text-white whitespace-nowrap">{{ __('& SON NIGERIA LIMITED') }}</p>
+                            <p class="mt-1 text-[10px] sm:text-xs font-semibold tracking-wider text-gold-300 whitespace-nowrap">
+                                {{ __('DRIVE WITH CONFIDENCE') }} <span class="text-white/40">&bull;</span> {{ __('SINCE 2008') }}
+                            </p>
+                        </div>
+                        <span class="flex h-16 w-16 sm:h-20 sm:w-20 shrink-0 items-center justify-center rounded-full bg-navy-900 ring-4 ring-gold-300 shadow-lg p-2 sm:p-2.5">
+                            <x-application-logo class="h-full w-full" />
+                        </span>
+                    </div>
                 </div>
+                <svg class="block w-full h-3 text-gold-500" viewBox="0 0 400 16" preserveAspectRatio="none" fill="currentColor" aria-hidden="true"><path d="M0 8c50 9 150-9 200 0s150 9 200 0V16H0Z" /></svg>
 
-                <div class="relative p-8 lg:pr-[40%]">
+                <div class="relative p-8">
                     <a href="{{ route('leads.index', ['status' => 'new']) }}" class="inline-flex items-center gap-3 rounded-full bg-navy px-4 py-2.5 shadow-sm hover:bg-navy-700 transition mb-6">
                         <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gold-500 text-navy-900">
                             <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75" /></svg>
