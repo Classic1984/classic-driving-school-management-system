@@ -1,7 +1,7 @@
 @php($legend = $legend ?? __('Course Enrollment & Initial Payment'))
 
 <fieldset class="rounded-xl ring-1 ring-line bg-paper/40 p-4">
-    <legend class="inline-flex items-center gap-1.5 rounded-full bg-gold-100 px-3 py-1.5 text-xs font-bold uppercase tracking-widest text-gold-800">
+    <legend class="inline-flex items-center gap-2 rounded-full bg-navy px-4 py-2 text-xs font-bold uppercase tracking-widest text-white">
         <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.25c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25" /></svg>
         <span x-show="registrationType === 'course'">{{ $legend }}</span>
         <span x-show="registrationType === 'service'">{{ __('Services & Initial Payment') }}</span>
@@ -351,7 +351,8 @@
 
                     var button = submitButton();
                     if (button) {
-                        button.textContent = amountPaid > 0
+                        var label = button.querySelector('[data-submit-label]') || button;
+                        label.textContent = amountPaid > 0
                             ? defaultSubmitLabel + ' {!! __('& Record Payment') !!}'
                             : defaultSubmitLabel;
                     }

@@ -30,6 +30,8 @@ class Student extends Model
         'date_of_birth',
         'mother_maiden_name',
         'sex',
+        'blood_group',
+        'height',
         'state_of_origin',
         'local_government_area',
         'occupation',
@@ -63,6 +65,7 @@ class Student extends Model
         return [
             'date_of_birth' => 'date',
             'enrollment_date' => 'date',
+            'height' => 'decimal:1',
             'has_driving_experience' => 'boolean',
             'wears_glasses' => 'boolean',
             'last_absence_reminder_sent_at' => 'datetime',
