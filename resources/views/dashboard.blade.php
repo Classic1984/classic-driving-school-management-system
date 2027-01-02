@@ -402,7 +402,7 @@
                                 // here too.
                                 ['label' => 'New This Month', 'value' => number_format($newStudentTotals['month']), 'href' => route('student-registration-report.index', ['period' => 'month']), 'color' => 'gray', 'icon' => 'M12 4.5v15m7.5-7.5h-15'],
                                 ['label' => 'At-Risk Students', 'value' => number_format($kpis['at_risk_students']), 'modal' => 'at_risk_students-modal', 'color' => 'red', 'icon' => 'M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z'],
-                                ['label' => 'Eligible for Upgrade', 'value' => number_format($upgradeEligible->count()), 'modal' => 'upgrade-eligible-modal', 'color' => 'gray', 'icon' => 'M8.25 6.75 12 3m0 0 3.75 3.75M12 3v18'],
+                                ['label' => 'Eligible for Upgrade', 'value' => number_format($upgradeEligible->count()), 'modal' => 'upgrade-eligible-modal', 'color' => 'blue', 'icon' => 'M8.25 6.75 12 3m0 0 3.75 3.75M12 3v18'],
                                 ['label' => 'Upgrade Window Closed', 'value' => number_format($upgradeClosed->count()), 'modal' => 'upgrade-closed-modal', 'color' => 'gray', 'icon' => 'M15 12H9m12 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z'],
                             ],
                         ],
@@ -531,7 +531,7 @@
                         <div class="rounded-xl bg-white ring-1 ring-gray-200 shadow-sm overflow-hidden" x-data="{ expanded: false }">
                             <div class="flex flex-wrap items-start justify-between gap-x-3 gap-y-1 bg-navy px-5 py-4">
                                 <div class="flex min-w-0 items-start gap-2.5">
-                                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gold-500/15 text-gold-400 ring-1 ring-gold-400/30">
+                                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gold-100 text-gold-600">
                                         <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $group['icon'] }}" /></svg>
                                     </span>
                                     <div class="min-w-0">
@@ -542,9 +542,9 @@
                                     </div>
                                 </div>
                                 @if ($panelViewAll[$group['title']] ?? null)
-                                    <a href="{{ $panelViewAll[$group['title']] }}" class="inline-flex shrink-0 items-center gap-0.5 text-sm font-semibold text-gold-400 hover:text-gold-300">
+                                    <a href="{{ $panelViewAll[$group['title']] }}" class="inline-flex shrink-0 items-center gap-1 rounded-full bg-gradient-to-br from-gold-200 via-gold-300 to-gold-500 px-3 py-1.5 text-xs font-bold text-navy-900 transition hover:brightness-105">
                                         {{ __('View All') }}
-                                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" /></svg>
+                                        <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" /></svg>
                                     </a>
                                 @endif
                             </div>
@@ -557,12 +557,9 @@
                                             @if ($tag === 'a') href="{{ $row['href'] }}" @endif
                                             @if ($tag === 'button') type="button" x-on:click="$dispatch('open-modal', '{{ $row['modal'] }}')" @endif
                                             @if ($loop->index >= $visibleRowCount) x-show="expanded" @endif
-                                            class="group flex flex-wrap items-start justify-between gap-x-3 gap-y-1 py-3 text-left w-full {{ $tag !== 'div' ? 'transition hover:bg-gray-50 rounded-lg -mx-2 px-2' : '' }}"
+                                            class="group flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-3 text-left w-full {{ $tag !== 'div' ? 'transition hover:bg-gray-50 rounded-lg -mx-2 px-2' : '' }}"
                                         >
-                                            <span class="flex items-start gap-2 text-base text-gray-600">
-                                                <svg class="h-5 w-5 shrink-0 mt-0.5 {{ $rowColor['text'] }}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $row['icon'] }}" /></svg>
-                                                <span>{{ __($row['label']) }}</span>
-                                            </span>
+                                            <span class="text-base text-gray-600">{{ __($row['label']) }}</span>
                                             {{-- ml-auto, not justify-between alone, keeps the value flush
                                                  right whether it shares the line with the label or - when a
                                                  long label and a wide value (e.g. a large currency figure)
