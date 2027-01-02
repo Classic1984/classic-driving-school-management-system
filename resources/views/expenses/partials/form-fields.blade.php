@@ -5,8 +5,12 @@
         <x-input-label for="category" :value="__('Category')" />
         <x-select id="category" name="category" class="mt-1 block w-full" required>
             <option value="">{{ __('Select a category') }}</option>
-            @foreach (\App\Models\Expense::CATEGORIES as $value => $label)
-                <option value="{{ $value }}" @selected(old('category', $expense?->category ?? request('category')) === $value)>{{ __($label) }}</option>
+            @foreach (\App\Models\ExpenseCategory::groupedOptions($expense?->category) as $groupName => $options)
+                <optgroup label="{{ __($groupName) }}">
+                    @foreach ($options as $value => $label)
+                        <option value="{{ $value }}" @selected(old('category', $expense?->category ?? request('category')) === $value)>{{ __($label) }}</option>
+                    @endforeach
+                </optgroup>
             @endforeach
         </x-select>
         <x-input-error class="mt-2" :messages="$errors->get('category')" />

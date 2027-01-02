@@ -42,7 +42,8 @@ class Expense extends Model
 
     /**
      * Fixed departments an expense can be charged against - a simple
-     * list rather than a separate table, same treatment as CATEGORIES.
+     * list rather than a separate table, unlike categories (see
+     * ExpenseCategory), which a Director can add to or rename.
      *
      * @var array<string, string>
      */
@@ -70,51 +71,30 @@ class Expense extends Model
     ];
 
     /**
-     * The fixed set of expense categories the Director can record against.
+     * Every expense category's slug => display name, active or not - see
+     * ExpenseCategory::labelMap(). Unlike the fixed lists above, a
+     * Director manages these at runtime (see ExpenseCategoryController)
+     * rather than them being hard-coded here.
      *
-     * @var array<string, string>
+     * @return array<string, string>
      */
-    public const CATEGORIES = [
-        'fuel' => 'Fuel',
-        'office_accessory' => 'Office Accessory',
-        'salary' => 'Salary',
-        'car_repair' => 'Car Repair',
-        'car_bodywork' => 'Car Bodywork',
-        'new_car' => 'New Car',
-        'new_engine' => 'New Engine',
-        'vehicle_insurance' => 'Vehicle Insurance',
-        'vehicle_registration' => 'Vehicle Registration/Roadworthiness Renewal',
-        'office_rent' => 'Office Rent',
-        'electricity' => 'Electricity',
-        'internet' => 'Internet',
-        'office_tools_repair' => 'Office Tools Repair',
-        'marketing' => 'Marketing/Advertising',
-        'food' => 'Food',
-        'clothes_shoes' => 'Clothes & Shoes',
-        'house_materials' => 'House Materials',
-        'kids' => 'Kids',
-        'hospital' => 'Hospital',
-        'laboratory' => 'Laboratory',
-        'debt' => 'Debt',
-        'dssp_payment' => 'DSSP Payment',
-        'laundry' => 'Laundry',
-        'perfume' => 'Perfume',
-        'investment_saving' => 'Investment/Saving',
-        'saving' => 'Saving',
-        'investment_return' => 'Investment/Saving Return',
-        'gift' => 'Gift',
-        'miscellaneous' => 'Miscellaneous/Other',
-    ];
+    public static function categoryLabels(): array
+    {
+        return ExpenseCategory::labelMap();
+    }
 
     /**
-     * Categories that represent money coming back in rather than going out -
-     * an investment or saving maturing and returning. Unlike every other
-     * category, these count toward income (see FinanceController) instead of
-     * being subtracted as an expense.
+     * Category slugs that represent money coming back in rather than
+     * going out - an investment or saving maturing and returning. Unlike
+     * every other category, these count toward income (see
+     * FinanceController) instead of being subtracted as an expense.
      *
-     * @var list<string>
+     * @return list<string>
      */
-    public const INCOME_CATEGORIES = ['investment_return'];
+    public static function incomeCategorySlugs(): array
+    {
+        return ExpenseCategory::incomeSlugs()->all();
+    }
 
     /**
      * The four Smart Finance accounts every expense draws from (or, for
@@ -135,7 +115,7 @@ class Expense extends Model
      */
     public function isIncome(): bool
     {
-        return in_array($this->category, self::INCOME_CATEGORIES, true);
+        return in_array($this->category, self::incomeCategorySlugs(), true);
     }
 
     /**

@@ -40,12 +40,12 @@ class ExpenseTest extends TestCase
     public function test_director_can_view_expense_index(): void
     {
         $director = User::factory()->director()->create();
-        Expense::factory()->create(['category' => 'fuel']);
+        Expense::factory()->create(['category' => 'fuel_and_diesel']);
 
         $response = $this->actingAs($director)->get('/expenses');
 
         $response->assertOk();
-        $response->assertSee('Fuel');
+        $response->assertSee('Fuel and diesel');
     }
 
     public function test_the_index_defaults_to_showing_expenses_from_every_period(): void
@@ -75,10 +75,10 @@ class ExpenseTest extends TestCase
     public function test_the_index_can_be_filtered_by_category(): void
     {
         $director = User::factory()->director()->create();
-        Expense::factory()->create(['category' => 'fuel', 'description' => 'Fuel purchase']);
-        Expense::factory()->create(['category' => 'gift', 'description' => 'Gift purchase']);
+        Expense::factory()->create(['category' => 'fuel_and_diesel', 'description' => 'Fuel purchase']);
+        Expense::factory()->create(['category' => 'donations_and_goodwill', 'description' => 'Gift purchase']);
 
-        $response = $this->actingAs($director)->get('/expenses?category=fuel');
+        $response = $this->actingAs($director)->get('/expenses?category=fuel_and_diesel');
 
         $response->assertOk();
         $response->assertSee('Fuel purchase');
@@ -89,9 +89,9 @@ class ExpenseTest extends TestCase
     {
         $director = User::factory()->director()->create();
         Expense::factory()->create(['amount' => 20000, 'expense_date' => now()->toDateString()]);
-        Expense::factory()->create(['category' => 'gift', 'amount' => 999, 'expense_date' => now()->subMonthNoOverflow()->toDateString()]);
+        Expense::factory()->create(['category' => 'donations_and_goodwill', 'amount' => 999, 'expense_date' => now()->subMonthNoOverflow()->toDateString()]);
 
-        $response = $this->actingAs($director)->get('/expenses?category=gift');
+        $response = $this->actingAs($director)->get('/expenses?category=donations_and_goodwill');
 
         $response->assertOk();
         // The summary card shows the real this-month total (20,000), not the
@@ -122,12 +122,11 @@ class ExpenseTest extends TestCase
         ]);
     }
 
-    public function test_director_can_store_an_expense_in_each_new_category(): void
+    public function test_director_can_store_an_expense_in_every_active_category(): void
     {
         $director = User::factory()->director()->create();
-        $categories = ['food', 'clothes_shoes', 'house_materials', 'kids', 'debt', 'dssp_payment', 'laundry', 'perfume', 'investment_saving', 'gift'];
 
-        foreach ($categories as $category) {
+        foreach (\App\Models\ExpenseCategory::leaves()->active()->pluck('slug') as $category) {
             $response = $this->actingAs($director)->post('/expenses', [
                 'category' => $category,
                 'amount' => 5000,
@@ -142,48 +141,17 @@ class ExpenseTest extends TestCase
         }
     }
 
-    public function test_the_expense_form_lists_the_new_categories(): void
+    public function test_the_expense_form_lists_categories_grouped_under_their_parent(): void
     {
         $director = User::factory()->director()->create();
 
         $response = $this->actingAs($director)->get('/expenses/create');
 
         $response->assertOk();
-        foreach (['Food', 'Clothes & Shoes', 'House Materials', 'Kids', 'Debt', 'DSSP Payment', 'Laundry', 'Perfume', 'Investment/Saving', 'Gift'] as $label) {
-            $response->assertSee($label);
-        }
-    }
-
-    public function test_director_can_store_an_expense_in_each_of_the_newly_added_categories(): void
-    {
-        $director = User::factory()->director()->create();
-        $categories = ['new_car', 'new_engine', 'vehicle_insurance', 'vehicle_registration', 'marketing', 'miscellaneous'];
-
-        foreach ($categories as $category) {
-            $response = $this->actingAs($director)->post('/expenses', [
-                'category' => $category,
-                'amount' => 5000,
-                'expense_date' => now()->toDateString(),
-                'vendor' => 'Miscellaneous Vendor',
-                'payment_method' => 'cash',
-                'department' => 'administration',
-            ]);
-
-            $response->assertSessionHasNoErrors();
-            $this->assertDatabaseHas('expenses', ['category' => $category, 'amount' => 5000]);
-        }
-    }
-
-    public function test_the_expense_form_lists_the_newly_added_categories(): void
-    {
-        $director = User::factory()->director()->create();
-
-        $response = $this->actingAs($director)->get('/expenses/create');
-
-        $response->assertOk();
-        foreach (['New Car', 'New Engine', 'Vehicle Insurance', 'Vehicle Registration/Roadworthiness Renewal', 'Marketing/Advertising', 'Miscellaneous/Other'] as $label) {
-            $response->assertSee($label);
-        }
+        $response->assertSee('Vehicle Operations & Maintenance');
+        $response->assertSee('Fuel and diesel');
+        $response->assertSee('Financial & Banking Charges');
+        $response->assertSee('Donations and goodwill');
     }
 
     public function test_director_can_store_an_investment_return(): void
@@ -279,10 +247,10 @@ class ExpenseTest extends TestCase
     public function test_director_can_update_an_expense(): void
     {
         $director = User::factory()->director()->create();
-        $expense = Expense::factory()->create(['category' => 'fuel', 'amount' => 100]);
+        $expense = Expense::factory()->create(['category' => 'fuel_and_diesel', 'amount' => 100]);
 
         $response = $this->actingAs($director)->put("/expenses/{$expense->id}", [
-            'category' => 'salary',
+            'category' => 'staff_salaries',
             'amount' => 200,
             'expense_date' => $expense->expense_date->format('Y-m-d'),
             'description' => 'Updated',
@@ -295,7 +263,7 @@ class ExpenseTest extends TestCase
         $response->assertRedirect('/expenses');
 
         $expense->refresh();
-        $this->assertSame('salary', $expense->category);
+        $this->assertSame('staff_salaries', $expense->category);
         $this->assertEquals(200, $expense->amount);
     }
 
@@ -316,7 +284,7 @@ class ExpenseTest extends TestCase
         $director = User::factory()->director()->create();
 
         $response = $this->actingAs($director)->post('/expenses', [
-            'category' => 'fuel',
+            'category' => 'fuel_and_diesel',
             'amount' => 5000,
             'expense_date' => now()->toDateString(),
             'vendor' => 'Total Filling Station',
@@ -327,7 +295,7 @@ class ExpenseTest extends TestCase
 
         $response->assertSessionHasNoErrors();
 
-        $expense = Expense::where('category', 'fuel')->firstOrFail();
+        $expense = Expense::where('category', 'fuel_and_diesel')->firstOrFail();
         $this->assertNotNull($expense->receipt_photo_path);
         Storage::disk('public')->assertExists($expense->receipt_photo_path);
     }
@@ -337,7 +305,7 @@ class ExpenseTest extends TestCase
         $director = User::factory()->director()->create();
 
         $response = $this->actingAs($director)->post('/expenses', [
-            'category' => 'fuel',
+            'category' => 'fuel_and_diesel',
             'amount' => 5000,
             'expense_date' => now()->toDateString(),
             'vendor' => 'Total Filling Station',
@@ -347,7 +315,7 @@ class ExpenseTest extends TestCase
 
         $response->assertSessionHasNoErrors();
 
-        $expense = Expense::where('category', 'fuel')->firstOrFail();
+        $expense = Expense::where('category', 'fuel_and_diesel')->firstOrFail();
         $this->assertNull($expense->receipt_photo_path);
     }
 

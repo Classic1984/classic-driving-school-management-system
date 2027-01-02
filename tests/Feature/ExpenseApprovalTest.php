@@ -40,7 +40,7 @@ class ExpenseApprovalTest extends TestCase
         $director = User::factory()->director()->create();
 
         $this->actingAs($accountant)->post('/expenses', [
-            'category' => 'fuel',
+            'category' => 'fuel_and_diesel',
             'amount' => 5000,
             'expense_date' => now()->toDateString(),
             'vendor' => 'Total Filling Station',
@@ -61,7 +61,7 @@ class ExpenseApprovalTest extends TestCase
         $director = User::factory()->director()->create();
 
         $this->actingAs($director)->post('/expenses', [
-            'category' => 'fuel',
+            'category' => 'fuel_and_diesel',
             'amount' => 5000,
             'expense_date' => now()->toDateString(),
             'vendor' => 'Total Filling Station',
@@ -193,7 +193,7 @@ class ExpenseApprovalTest extends TestCase
     {
         $director = User::factory()->director()->create();
         $accountant = User::factory()->accountant()->create(['name' => 'Chidi Okafor']);
-        Expense::factory()->pending()->create(['requested_by' => $accountant->id, 'category' => 'fuel', 'amount' => 8500]);
+        Expense::factory()->pending()->create(['requested_by' => $accountant->id, 'category' => 'fuel_and_diesel', 'amount' => 8500]);
 
         $response = $this->actingAs($director)->get('/approvals');
 

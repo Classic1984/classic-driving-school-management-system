@@ -42,7 +42,7 @@ class StoreExpenseRequest extends FormRequest
 
         return [
             'action' => ['nullable', Rule::in(['draft', 'submit'])],
-            'category' => ['required', Rule::in(array_keys(Expense::CATEGORIES))],
+            'category' => ['required', Rule::in(array_keys(Expense::categoryLabels()))],
             'account' => ['nullable', Rule::in(array_keys(Expense::ACCOUNTS))],
             'amount' => ['required', 'numeric', 'min:0.01'],
             'expense_date' => ['required', 'date'],

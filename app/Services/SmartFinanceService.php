@@ -289,7 +289,7 @@ class SmartFinanceService
             ->map(fn (Expense $expense) => [
                 'date' => $expense->expense_date,
                 'type' => $expense->isIncome() ? 'return' : 'expense',
-                'description' => Expense::CATEGORIES[$expense->category] ?? $expense->category,
+                'description' => Expense::categoryLabels()[$expense->category] ?? $expense->category,
                 'amount' => $expense->isIncome() ? (float) $expense->amount : -(float) $expense->amount,
                 'person' => $expense->resolvedBy?->name ?? $expense->requestedBy?->name,
             ]);

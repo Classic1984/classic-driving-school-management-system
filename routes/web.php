@@ -29,6 +29,7 @@ use App\Http\Controllers\EnrollmentController;
 use App\Http\Controllers\EnrollmentUpgradeRequestController;
 use App\Http\Controllers\ExpenseApprovalController;
 use App\Http\Controllers\ExpenseBudgetController;
+use App\Http\Controllers\ExpenseCategoryController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\FinanceController;
 use App\Http\Controllers\FinancialStatementController;
@@ -196,6 +197,11 @@ Route::middleware(['auth', 'not-instructor', 'not-student'])->group(function () 
     Route::middleware('director')->group(function () {
         Route::get('expenses/budgets', [ExpenseBudgetController::class, 'index'])->name('expenses.budgets.index');
         Route::post('expenses/budgets', [ExpenseBudgetController::class, 'store'])->name('expenses.budgets.store');
+
+        Route::get('expenses/categories', [ExpenseCategoryController::class, 'index'])->name('expenses.categories.index');
+        Route::post('expenses/categories', [ExpenseCategoryController::class, 'store'])->name('expenses.categories.store');
+        Route::patch('expenses/categories/{category}', [ExpenseCategoryController::class, 'update'])->name('expenses.categories.update');
+        Route::patch('expenses/categories/{category}/toggle', [ExpenseCategoryController::class, 'toggle'])->name('expenses.categories.toggle');
     });
 
     Route::middleware('expense-manager')->group(function () {

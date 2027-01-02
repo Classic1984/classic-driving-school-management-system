@@ -209,6 +209,12 @@
                             {{ __('Budgets') }}
                         </x-responsive-nav-link>
                     </div>
+                    <div class="relative">
+                        <span class="absolute -left-[21px] top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-gold-400 ring-4 ring-navy"></span>
+                        <x-responsive-nav-link :icon="$icons['document-folded']" :href="route('expenses.categories.index')" :active="request()->routeIs('expenses.categories.*')">
+                            {{ __('Categories') }}
+                        </x-responsive-nav-link>
+                    </div>
                 @endif
             </div>
         @endif

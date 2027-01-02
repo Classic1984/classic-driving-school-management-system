@@ -30,15 +30,15 @@
         $banknoteIconPath = 'M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-9-10.5h16.5a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H3.75a1.5 1.5 0 0 1-1.5-1.5v-9a1.5 1.5 0 0 1 1.5-1.5Z';
         $heartIconPath = 'M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z';
 
-        $categoryIconByLabel = collect(\App\Models\Expense::CATEGORIES)->mapWithKeys(fn ($label, $key) => [$label => match (true) {
-            in_array($key, ['fuel'], true) => $boltIconPath,
-            in_array($key, ['hospital', 'laboratory'], true) => $heartIconPath,
-            in_array($key, ['gift'], true) => $giftIconPath,
-            in_array($key, ['house_materials'], true) => $homeIconPath,
-            in_array($key, ['office_accessory', 'electricity', 'office_rent', 'office_tools_repair', 'internet', 'marketing'], true) => $lightBulbIconPath,
-            in_array($key, ['salary', 'debt', 'dssp_payment', 'investment_saving', 'saving'], true) => $banknoteIconPath,
+        $categoryIconByLabel = collect(\App\Models\Expense::categoryLabels())->mapWithKeys(fn ($label, $key) => [$label => match (true) {
+            in_array($key, ['fuel_and_diesel', 'generator_fuel'], true) => $boltIconPath,
+            in_array($key, ['staff_medical_assistance'], true) => $heartIconPath,
+            in_array($key, ['donations_and_goodwill'], true) => $giftIconPath,
+            in_array($key, ['office_rent', 'parking_space_rent', 'property_maintenance', 'building_repairs', 'painting', 'furniture_repairs', 'security_infrastructure'], true) => $homeIconPath,
+            in_array($key, ['electricity_bills', 'electricity', 'water_bills', 'water_supply', 'internet_subscription', 'internet_services', 'office_repairs_and_maintenance', 'generator_maintenance', 'plumbing', 'electrical_installation'], true) => $lightBulbIconPath,
+            in_array($key, ['staff_salaries', 'loan_interest', 'bank_charges', 'pos_transaction_charges', 'payment_gateway_charges', 'transfer_fees', 'account_maintenance_charges', 'frsc_related_expenses', 'statutory_charges'], true) => $banknoteIconPath,
             in_array($key, ['investment_return'], true) => $trendUpIconPath,
-            in_array($key, ['car_repair', 'car_bodywork', 'new_car', 'new_engine', 'vehicle_insurance', 'vehicle_registration'], true) => $vehicleIconPath,
+            str_starts_with($key, 'vehicle_') || in_array($key, ['engine_oil_and_lubricants', 'vehicle_servicing', 'tyre_purchase_and_replacement', 'tyre_repairs_and_vulcanizing', 'battery_purchase_and_replacement', 'brake_system_repairs', 'suspension_and_steering_repairs', 'engine_repairs', 'electrical_repairs', 'air_conditioning_repairs', 'car_washing_and_detailing', 'insurance', 'roadside_repairs_and_towing'], true) => $vehicleIconPath,
             default => $shoppingBagIconPath,
         }])->all();
 

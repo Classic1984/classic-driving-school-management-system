@@ -20,11 +20,11 @@ class FinancialStatementTest extends TestCase
     {
         $student = Student::factory()->create();
         Payment::factory()->create(['student_id' => $student->id, 'amount' => 100000, 'status' => 'paid', 'payment_date' => '2026-05-01']);
-        Expense::factory()->create(['category' => 'fuel', 'amount' => 20000, 'status' => 'paid', 'expense_date' => '2026-05-02']);
+        Expense::factory()->create(['category' => 'fuel_and_diesel', 'amount' => 20000, 'status' => 'paid', 'expense_date' => '2026-05-02']);
         Expense::factory()->create(['category' => 'office_rent', 'amount' => 15000, 'status' => 'paid', 'expense_date' => '2026-05-03']);
         Expense::factory()->create(['category' => 'investment_return', 'amount' => 5000, 'status' => 'paid', 'expense_date' => '2026-05-04']);
         // A pending expense never shows up in a financial statement.
-        Expense::factory()->pending()->create(['category' => 'salary', 'amount' => 999999, 'expense_date' => '2026-05-05']);
+        Expense::factory()->pending()->create(['category' => 'staff_salaries', 'amount' => 999999, 'expense_date' => '2026-05-05']);
 
         $statement = GeneralLedgerService::incomeStatement(2026);
 
@@ -32,10 +32,10 @@ class FinancialStatementTest extends TestCase
         $this->assertEquals(5000.0, $statement['revenue']['Investment/Saving Return']);
         $this->assertEquals(105000.0, $statement['total_revenue']);
 
-        $this->assertEquals(20000.0, $statement['expenses']['Fuel']);
-        $this->assertEquals(15000.0, $statement['expenses']['Office Rent']);
+        $this->assertEquals(20000.0, $statement['expenses']['Fuel and diesel']);
+        $this->assertEquals(15000.0, $statement['expenses']['Office rent']);
         $this->assertEquals(35000.0, $statement['total_expenses']);
-        $this->assertArrayNotHasKey('Salary', $statement['expenses']);
+        $this->assertArrayNotHasKey('Staff salaries', $statement['expenses']);
 
         $this->assertEquals(70000.0, $statement['net_income']);
     }

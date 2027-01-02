@@ -59,38 +59,43 @@
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-100">
-                        @foreach ($categories as $row)
+                        @foreach ($groups as $groupName => $rows)
                             <tr>
-                                <td class="px-6 py-3 font-medium text-gray-800">{{ $row['label'] }}</td>
-                                <td class="px-6 py-3">
-                                    <form method="post" action="{{ route('expenses.budgets.store') }}" class="flex items-center gap-2">
-                                        @csrf
-                                        <input type="hidden" name="category" value="{{ $row['category'] }}">
-                                        <input type="hidden" name="month" value="{{ $month }}">
-                                        <input type="hidden" name="year" value="{{ $year }}">
-                                        <span class="text-gray-400">₦</span>
-                                        <input type="number" step="0.01" min="0" name="amount" value="{{ $row['budget'] ?: '' }}" placeholder="{{ __('Not set') }}" class="w-28 rounded-lg border-gray-300 text-sm">
-                                        <button type="submit" class="text-xs font-semibold text-gold-600 hover:underline">{{ __('Save') }}</button>
-                                    </form>
-                                </td>
-                                <td class="px-6 py-3 text-gray-700">₦{{ number_format($row['actual'], 2) }}</td>
-                                <td class="px-6 py-3 text-gray-700">₦{{ number_format($row['committed'], 2) }}</td>
-                                <td class="px-6 py-3 {{ $row['budget'] > 0 && $row['available'] < 0 ? 'text-red-600 font-semibold' : 'text-gray-700' }}">
-                                    {{ $row['budget'] > 0 ? '₦'.number_format($row['available'], 2) : '—' }}
-                                </td>
-                                <td class="px-6 py-3">
-                                    @if ($row['budget'] > 0)
-                                        <div class="flex items-center gap-2">
-                                            <div class="h-2 w-24 rounded-full bg-gray-100 overflow-hidden">
-                                                <div class="h-full {{ $levelStyles[$row['level']]['bar'] }}" style="width: {{ min($row['percentage'], 100) }}%"></div>
-                                            </div>
-                                            <span class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold {{ $levelStyles[$row['level']]['badge'] }}">{{ $row['percentage'] }}%</span>
-                                        </div>
-                                    @else
-                                        <span class="text-xs text-gray-400">{{ __('No budget set') }}</span>
-                                    @endif
-                                </td>
+                                <td colspan="6" class="px-6 py-2 bg-gray-50 text-xs font-bold uppercase tracking-wider text-gray-500">{{ __($groupName) }}</td>
                             </tr>
+                            @foreach ($rows as $row)
+                                <tr>
+                                    <td class="px-6 py-3 font-medium text-gray-800">{{ $row['label'] }}</td>
+                                    <td class="px-6 py-3">
+                                        <form method="post" action="{{ route('expenses.budgets.store') }}" class="flex items-center gap-2">
+                                            @csrf
+                                            <input type="hidden" name="category" value="{{ $row['category'] }}">
+                                            <input type="hidden" name="month" value="{{ $month }}">
+                                            <input type="hidden" name="year" value="{{ $year }}">
+                                            <span class="text-gray-400">₦</span>
+                                            <input type="number" step="0.01" min="0" name="amount" value="{{ $row['budget'] ?: '' }}" placeholder="{{ __('Not set') }}" class="w-28 rounded-lg border-gray-300 text-sm">
+                                            <button type="submit" class="text-xs font-semibold text-gold-600 hover:underline">{{ __('Save') }}</button>
+                                        </form>
+                                    </td>
+                                    <td class="px-6 py-3 text-gray-700">₦{{ number_format($row['actual'], 2) }}</td>
+                                    <td class="px-6 py-3 text-gray-700">₦{{ number_format($row['committed'], 2) }}</td>
+                                    <td class="px-6 py-3 {{ $row['budget'] > 0 && $row['available'] < 0 ? 'text-red-600 font-semibold' : 'text-gray-700' }}">
+                                        {{ $row['budget'] > 0 ? '₦'.number_format($row['available'], 2) : '—' }}
+                                    </td>
+                                    <td class="px-6 py-3">
+                                        @if ($row['budget'] > 0)
+                                            <div class="flex items-center gap-2">
+                                                <div class="h-2 w-24 rounded-full bg-gray-100 overflow-hidden">
+                                                    <div class="h-full {{ $levelStyles[$row['level']]['bar'] }}" style="width: {{ min($row['percentage'], 100) }}%"></div>
+                                                </div>
+                                                <span class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold {{ $levelStyles[$row['level']]['badge'] }}">{{ $row['percentage'] }}%</span>
+                                            </div>
+                                        @else
+                                            <span class="text-xs text-gray-400">{{ __('No budget set') }}</span>
+                                        @endif
+                                    </td>
+                                </tr>
+                            @endforeach
                         @endforeach
                     </tbody>
                 </table>

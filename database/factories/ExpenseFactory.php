@@ -23,7 +23,7 @@ class ExpenseFactory extends Factory
     public function definition(): array
     {
         return [
-            'category' => fake()->randomElement(array_keys(Expense::CATEGORIES)),
+            'category' => fake()->randomElement(array_keys(Expense::categoryLabels())),
             'amount' => fake()->randomFloat(2, 10, 2000),
             'expense_date' => fake()->date(),
             'description' => fake()->optional()->sentence(),

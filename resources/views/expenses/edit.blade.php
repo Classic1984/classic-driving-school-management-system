@@ -26,7 +26,7 @@
                         </span>
                         <div class="min-w-0 flex-1">
                             <h3 class="text-xl sm:text-2xl font-extrabold text-white truncate">{{ __('Edit Expense') }}</h3>
-                            <p class="text-sm text-gray-400 truncate">{{ \App\Models\Expense::CATEGORIES[$expense->category] ?? $expense->category }}</p>
+                            <p class="text-sm text-gray-400 truncate">{{ \App\Models\Expense::categoryLabels()[$expense->category] ?? $expense->category }}</p>
                         </div>
                     </div>
                 </div>

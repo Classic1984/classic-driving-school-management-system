@@ -16,7 +16,7 @@ class ExpenseManagementModuleTest extends TestCase
     private function payload(array $overrides = []): array
     {
         return array_merge([
-            'category' => 'fuel',
+            'category' => 'fuel_and_diesel',
             'amount' => 5000,
             'expense_date' => now()->toDateString(),
             'vendor' => 'Total Filling Station',
@@ -42,7 +42,7 @@ class ExpenseManagementModuleTest extends TestCase
         $accountant = User::factory()->accountant()->create();
 
         $response = $this->actingAs($accountant)->post('/expenses', [
-            'category' => 'fuel',
+            'category' => 'fuel_and_diesel',
             'amount' => 5000,
             'expense_date' => now()->toDateString(),
             'action' => 'draft',
@@ -144,7 +144,7 @@ class ExpenseManagementModuleTest extends TestCase
         $vehicle = Vehicle::factory()->create();
 
         $this->actingAs($director)->post('/expenses', $this->payload([
-            'category' => 'car_repair',
+            'category' => 'engine_repairs',
             'vehicle_id' => $vehicle->id,
             'department' => 'fleet',
         ]))->assertSessionHasNoErrors();
@@ -163,22 +163,22 @@ class ExpenseManagementModuleTest extends TestCase
         $this->actingAs($director)->get('/expenses/budgets')->assertOk();
 
         $this->actingAs($director)->post('/expenses/budgets', [
-            'category' => 'fuel',
+            'category' => 'fuel_and_diesel',
             'month' => now()->month,
             'year' => now()->year,
             'amount' => 100000,
         ])->assertRedirect();
 
-        $this->assertDatabaseHas('expense_budgets', ['category' => 'fuel', 'amount' => 100000]);
+        $this->assertDatabaseHas('expense_budgets', ['category' => 'fuel_and_diesel', 'amount' => 100000]);
     }
 
     public function test_budget_usage_is_computed_from_actual_and_committed_expenses(): void
     {
-        ExpenseBudget::factory()->create(['category' => 'fuel', 'month' => now()->month, 'year' => now()->year, 'amount' => 100000]);
-        Expense::factory()->create(['category' => 'fuel', 'status' => 'paid', 'amount' => 40000, 'expense_date' => now()->toDateString()]);
-        Expense::factory()->pending()->create(['category' => 'fuel', 'amount' => 30000, 'expense_date' => now()->toDateString()]);
+        ExpenseBudget::factory()->create(['category' => 'fuel_and_diesel', 'month' => now()->month, 'year' => now()->year, 'amount' => 100000]);
+        Expense::factory()->create(['category' => 'fuel_and_diesel', 'status' => 'paid', 'amount' => 40000, 'expense_date' => now()->toDateString()]);
+        Expense::factory()->pending()->create(['category' => 'fuel_and_diesel', 'amount' => 30000, 'expense_date' => now()->toDateString()]);
 
-        $usage = ExpenseBudget::usageFor('fuel', now()->month, now()->year);
+        $usage = ExpenseBudget::usageFor('fuel_and_diesel', now()->month, now()->year);
 
         $this->assertSame(40000.0, $usage['actual']);
         $this->assertSame(30000.0, $usage['committed']);
@@ -190,8 +190,8 @@ class ExpenseManagementModuleTest extends TestCase
     public function test_approving_an_over_budget_pending_expense_requires_a_justification(): void
     {
         $director = User::factory()->director()->create();
-        ExpenseBudget::factory()->create(['category' => 'fuel', 'month' => now()->month, 'year' => now()->year, 'amount' => 10000]);
-        $expense = Expense::factory()->pending()->create(['category' => 'fuel', 'amount' => 15000, 'expense_date' => now()->toDateString()]);
+        ExpenseBudget::factory()->create(['category' => 'fuel_and_diesel', 'month' => now()->month, 'year' => now()->year, 'amount' => 10000]);
+        $expense = Expense::factory()->pending()->create(['category' => 'fuel_and_diesel', 'amount' => 15000, 'expense_date' => now()->toDateString()]);
 
         $this->actingAs($director)->patch("/expenses/{$expense->id}/approve", [])
             ->assertSessionHasErrors('budget_override_justification');
@@ -206,8 +206,8 @@ class ExpenseManagementModuleTest extends TestCase
     public function test_approving_a_within_budget_pending_expense_needs_no_justification(): void
     {
         $director = User::factory()->director()->create();
-        ExpenseBudget::factory()->create(['category' => 'fuel', 'month' => now()->month, 'year' => now()->year, 'amount' => 100000]);
-        $expense = Expense::factory()->pending()->create(['category' => 'fuel', 'amount' => 5000, 'expense_date' => now()->toDateString()]);
+        ExpenseBudget::factory()->create(['category' => 'fuel_and_diesel', 'month' => now()->month, 'year' => now()->year, 'amount' => 100000]);
+        $expense = Expense::factory()->pending()->create(['category' => 'fuel_and_diesel', 'amount' => 5000, 'expense_date' => now()->toDateString()]);
 
         $this->actingAs($director)->patch("/expenses/{$expense->id}/approve", [])
             ->assertSessionHasNoErrors();

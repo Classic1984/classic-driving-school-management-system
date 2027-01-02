@@ -124,7 +124,7 @@
                     <svg class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gold-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $funnelIconPath }}" /></svg>
                     <x-select name="category" onchange="this.form.submit()" class="pl-9 pr-8 text-sm font-medium">
                         <option value="">{{ __('All Categories') }}</option>
-                        @foreach (\App\Models\Expense::CATEGORIES as $value => $label)
+                        @foreach (\App\Models\Expense::categoryLabels() as $value => $label)
                             <option value="{{ $value }}" @selected($category === $value)>{{ $label }}</option>
                         @endforeach
                     </x-select>
@@ -161,7 +161,7 @@
                                             <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg {{ $expense->isIncome() ? 'bg-green-50 text-green-600' : 'bg-gold-50 text-gold-500' }}">
                                                 <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $categoryIcon[$expense->category] ?? $shoppingBagIconPath }}" /></svg>
                                             </span>
-                                            <span class="text-gray-700">{{ \App\Models\Expense::CATEGORIES[$expense->category] ?? $expense->category }}</span>
+                                            <span class="text-gray-700">{{ \App\Models\Expense::categoryLabels()[$expense->category] ?? $expense->category }}</span>
                                         </div>
                                     </td>
                                     <td class="px-4 py-3 text-sm align-top font-semibold {{ $expense->isIncome() ? 'text-green-600' : 'text-gray-800' }}">{{ $expense->isIncome() ? '+' : '' }}₦{{ number_format($expense->amount, 2) }}</td>
