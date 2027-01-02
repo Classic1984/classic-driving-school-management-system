@@ -19,8 +19,8 @@
     <div class="py-6">
         <div class="max-w-4xl mx-auto sm:px-6 lg:px-8 space-y-6">
             <div class="flex items-center gap-4">
-                <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gold-50">
-                    <svg class="h-7 w-7 text-gold-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $clipboardCheckIconPath }}" /></svg>
+                <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gold-100 text-gold-600">
+                    <svg class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $clipboardCheckIconPath }}" /></svg>
                 </span>
                 <div>
                     <p class="text-sm text-gray-500">{{ __('Training Log for') }}</p>
@@ -34,71 +34,51 @@
                 <p class="text-sm font-medium text-green-600">{{ __('Training login updated successfully.') }}</p>
             @endif
 
-            <div class="bg-white shadow-sm ring-1 ring-gray-200 rounded-xl p-6">
-                <div class="flex items-center gap-4 mb-4">
-                    <span class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-gold-50 text-gold-500">
-                        <svg class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $personIconPath }}" /></svg>
+            <div class="bg-white shadow-sm ring-1 ring-gray-200 rounded-xl overflow-hidden">
+                <div class="flex items-center gap-3 bg-navy-900 px-5 py-3">
+                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gold-100 text-gold-600">
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $personIconPath }}" /></svg>
                     </span>
-                    <div>
-                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide bg-gold-100 text-gold-800">{{ __('Student Information') }}</span>
-                        <span class="mt-1 block h-0.5 w-8 rounded-full bg-gold-400"></span>
-                    </div>
+                    <h3 class="font-bold text-white">{{ __('Student Information') }}</h3>
                 </div>
 
-                <dl class="divide-y divide-gray-100">
-                    <div class="py-3 grid grid-cols-3 gap-4 items-center">
-                        <dt class="text-sm text-gray-500 flex items-center gap-2">
-                            <svg class="h-4 w-4 text-gray-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $idCardIconPath }}" /></svg>
-                            {{ __('Student ID') }}
-                        </dt>
-                        <dd class="text-sm text-gray-900 col-span-2 font-mono font-semibold">{{ $student->student_id_number }}</dd>
+                <dl class="divide-y divide-gray-100 px-6">
+                    <div class="py-3 flex items-center justify-between gap-4">
+                        <dt class="text-sm text-gray-500">{{ __('Student ID') }}</dt>
+                        <dd class="text-sm text-gray-900 font-mono font-semibold">{{ $student->student_id_number }}</dd>
                     </div>
-                    <div class="py-3 grid grid-cols-3 gap-4 items-center">
-                        <dt class="text-sm text-gray-500 flex items-center gap-2">
-                            <svg class="h-4 w-4 text-gray-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $personIconPath }}" /></svg>
-                            {{ __('Name') }}
-                        </dt>
-                        <dd class="text-sm text-gray-900 col-span-2">{{ $student->name }}</dd>
+                    <div class="py-3 flex items-center justify-between gap-4">
+                        <dt class="text-sm text-gray-500">{{ __('Name') }}</dt>
+                        <dd class="text-sm text-gray-900 font-semibold">{{ $student->name }}</dd>
                     </div>
-                    <div class="py-3 grid grid-cols-3 gap-4 items-center">
-                        <dt class="text-sm text-gray-500 flex items-center gap-2">
-                            <svg class="h-4 w-4 text-gray-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $calendarIconPath }}" /></svg>
-                            {{ __('Date of Birth') }}
-                        </dt>
-                        <dd class="text-sm text-gray-900 col-span-2">{{ optional($student->date_of_birth)->format('l, M j, Y') ?? '—' }}</dd>
+                    <div class="py-3 flex items-center justify-between gap-4">
+                        <dt class="text-sm text-gray-500">{{ __('Date of Birth') }}</dt>
+                        <dd class="text-sm text-gray-900">{{ optional($student->date_of_birth)->format('l, M j, Y') ?? '—' }}</dd>
                     </div>
-                    <div class="py-3 grid grid-cols-3 gap-4 items-center">
-                        <dt class="text-sm text-gray-500 flex items-center gap-2">
-                            <svg class="h-4 w-4 text-gray-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $bookIconPath }}" /></svg>
-                            {{ __('Course') }}
-                        </dt>
-                        <dd class="text-sm text-gray-900 col-span-2">{{ $student->courses->pluck('name')->implode(', ') ?: '—' }}</dd>
+                    <div class="py-3 flex items-center justify-between gap-4">
+                        <dt class="text-sm text-gray-500">{{ __('Course') }}</dt>
+                        <dd class="text-sm text-gray-900 text-right">{{ $student->courses->pluck('name')->implode(', ') ?: '—' }}</dd>
                     </div>
-                    <div class="py-3 grid grid-cols-3 gap-4 items-center">
-                        <dt class="text-sm text-gray-500 flex items-center gap-2">
-                            <svg class="h-4 w-4 text-gray-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $phoneIconPath }}" /></svg>
-                            {{ __('Phone') }}
-                        </dt>
-                        <dd class="text-sm text-gray-900 col-span-2">{{ $student->phone }}</dd>
+                    <div class="py-3 flex items-center justify-between gap-4">
+                        <dt class="text-sm text-gray-500">{{ __('Phone') }}</dt>
+                        <dd class="text-sm text-gray-900">{{ $student->phone }}</dd>
                     </div>
-                    <div class="py-3 grid grid-cols-3 gap-4 items-center">
-                        <dt class="text-sm text-gray-500 flex items-center gap-2">
-                            <svg class="h-4 w-4 text-gray-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $envelopeIconPath }}" /></svg>
-                            {{ __('Email') }}
-                        </dt>
-                        <dd class="text-sm text-gray-900 col-span-2">{{ $student->email }}</dd>
+                    <div class="py-3 flex items-center justify-between gap-4">
+                        <dt class="text-sm text-gray-500">{{ __('Email') }}</dt>
+                        <dd class="text-sm text-gray-900">{{ $student->email }}</dd>
                     </div>
                 </dl>
             </div>
 
-            <div class="bg-white shadow-sm ring-1 ring-gray-200 border-l-4 border-blue-500 rounded-xl p-6">
-                <div class="flex items-center gap-3 mb-4">
-                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+            <div class="bg-white shadow-sm ring-1 ring-gray-200 rounded-xl overflow-hidden">
+                <div class="flex items-center gap-3 bg-navy-900 px-5 py-3">
+                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gold-100 text-gold-600">
                         <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $calendarIconPath }}" /></svg>
                     </span>
-                    <h3 class="text-lg font-bold text-gray-900">{{ __('Training Log History') }}</h3>
+                    <h3 class="font-bold text-white">{{ __('Training Log History') }}</h3>
                 </div>
 
+                <div class="p-6">
                 <div class="sm:hidden space-y-3">
                     @forelse ($student->attendances as $index => $attendance)
                         <div class="rounded-xl ring-1 ring-gray-200 p-4">
@@ -140,8 +120,8 @@
 
                 <div class="hidden sm:block overflow-x-auto">
                     <table class="min-w-full divide-y divide-gray-200">
-                        <thead>
-                            <tr class="bg-gold-50/60 rounded-xl text-left text-xs font-semibold uppercase tracking-wider text-gold-800">
+                        <thead class="bg-gray-50">
+                            <tr class="text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
                                 <th class="px-2 py-2">{{ __('S/N') }}</th>
                                 <th class="px-2 py-2">{{ __('Date of Training') }}</th>
                                 <th class="px-2 py-2">{{ __('Time') }}</th>
@@ -198,6 +178,7 @@
                             @endforelse
                         </tbody>
                     </table>
+                </div>
                 </div>
             </div>
 
@@ -273,7 +254,7 @@
                             </div>
 
                             <div class="sm:col-span-2">
-                                <button type="submit" class="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-gold-500 hover:bg-gold-600 px-4 py-3 text-sm font-bold text-navy transition">
+                                <button type="submit" class="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-navy hover:bg-navy-700 px-4 py-3 text-sm font-bold text-gold-400 transition">
                                     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5" /></svg>
                                     {{ __('Save Training Log') }}
                                 </button>
@@ -286,7 +267,9 @@
             @endif
 
             <div class="flex items-center gap-4">
-                <a href="{{ route('enrolled-trainees.index') }}" class="text-sm text-gray-600 hover:underline">{{ __('Back to Enrolled Trainees') }}</a>
+                <a href="{{ route('enrolled-trainees.index') }}" class="inline-flex items-center gap-2 rounded-lg ring-1 ring-gray-300 hover:bg-gray-50 px-4 py-2 text-sm font-semibold text-gray-700 transition">
+                    {{ __('Back to Enrolled Trainees') }}
+                </a>
             </div>
         </div>
     </div>
