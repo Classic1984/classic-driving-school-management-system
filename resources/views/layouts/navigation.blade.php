@@ -156,7 +156,7 @@
             @if (auth()->user()->isDirector())
                 <div class="relative">
                     <span class="absolute -left-[21px] top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-gold-400 ring-4 ring-navy"></span>
-                    <x-responsive-nav-link :icon="$icons['document-report']" :href="route('finance.summary')" :active="request()->routeIs('finance.*') || (request()->routeIs('expenses.*') && request()->query('category') !== 'investment_return')">
+                    <x-responsive-nav-link :icon="$icons['document-report']" :href="route('finance.summary')" :active="request()->routeIs('finance.*')">
                         {{ __('Financial Reports') }}
                     </x-responsive-nav-link>
                 </div>
@@ -192,6 +192,26 @@
                 </div>
             @endif
         </div>
+
+        @if (auth()->user()->isDirector() || auth()->user()->isAccountant())
+            {!! $sectionBar($icons['cash'], 'Daily Expense Management') !!}
+            <div class="relative ml-[13px] space-y-1 border-l-2 border-gold-500/30 py-1 pl-4">
+                <div class="relative">
+                    <span class="absolute -left-[21px] top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-gold-400 ring-4 ring-navy"></span>
+                    <x-responsive-nav-link :icon="$icons['cash']" :href="route('expenses.index')" :active="request()->routeIs('expenses.*') && ! request()->routeIs('expenses.budgets.*') && ! (request()->routeIs('expenses.create') && request()->query('category') === 'investment_return')">
+                        {{ __('Expenses') }}
+                    </x-responsive-nav-link>
+                </div>
+                @if (auth()->user()->isDirector())
+                    <div class="relative">
+                        <span class="absolute -left-[21px] top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-gold-400 ring-4 ring-navy"></span>
+                        <x-responsive-nav-link :icon="$icons['chart-bar']" :href="route('expenses.budgets.index')" :active="request()->routeIs('expenses.budgets.*')">
+                            {{ __('Budgets') }}
+                        </x-responsive-nav-link>
+                    </div>
+                @endif
+            </div>
+        @endif
 
         {!! $sectionBar($icons['cube'], 'Other Services') !!}
         <div class="relative ml-[13px] space-y-1 border-l-2 border-gold-500/30 py-1 pl-4">
