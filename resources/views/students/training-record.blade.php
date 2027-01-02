@@ -109,7 +109,7 @@
                 @php $attendancesByDay = $student->attendances->groupBy(fn ($a) => $a->date->toDateString()); @endphp
 
                 <div class="p-6">
-                <div class="sm:hidden space-y-4">
+                <div class="space-y-4">
                     @forelse ($attendancesByDay as $dayAttendances)
                         <div class="rounded-xl bg-gold-50/40 ring-1 ring-gold-200 p-3">
                             <div class="flex items-center gap-2 px-1 pb-2">
@@ -174,77 +174,6 @@
                     @empty
                         <p class="text-center text-sm text-gray-500">{{ __('No training logins yet.') }}</p>
                     @endforelse
-                </div>
-
-                <div class="hidden sm:block overflow-x-auto">
-                    <table class="min-w-full divide-y divide-gray-200">
-                        <thead class="bg-gray-50">
-                            <tr class="text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                                <th class="px-2 py-2">{{ __('S/N') }}</th>
-                                <th class="px-2 py-2">{{ __('Time') }}</th>
-                                <th class="px-2 py-2">{{ __('Session') }}</th>
-                                <th class="px-2 py-2">{{ __('Type') }}</th>
-                                <th class="px-2 py-2">{{ __('Duration') }}</th>
-                                <th class="px-2 py-2">{{ __('Instructor') }}</th>
-                                <th class="px-2 py-2">{{ __('Vehicle') }}</th>
-                                <th class="px-2 py-2">{{ __('Logged By') }}</th>
-                                <th class="px-2 py-2"></th>
-                            </tr>
-                        </thead>
-                        @forelse ($attendancesByDay as $dayAttendances)
-                            <tbody class="divide-y divide-gray-100">
-                                <tr class="bg-gold-50/60">
-                                    <td colspan="9" class="px-2 py-1.5 text-xs font-bold uppercase tracking-wider text-navy-900">
-                                        {{ $dayAttendances->first()->date->format('l, M j, Y') }}
-                                    </td>
-                                </tr>
-                                @php $rowNumber ??= 0; @endphp
-                                @foreach ($dayAttendances as $attendance)
-                                    @php $rowNumber++; @endphp
-                                    <tr>
-                                        <td class="px-2 py-2 text-sm">{{ $rowNumber }}</td>
-                                        <td class="px-2 py-2 text-sm">{{ $attendance->created_at->format('H:i') }}</td>
-                                        <td class="px-2 py-2 text-sm">{{ $attendance->sessionPeriod() ?? '—' }}</td>
-                                        <td class="px-2 py-2 text-sm">
-                                            @if ($attendance->type)
-                                                <x-badge color="blue" class="capitalize">{{ $attendance->type }}</x-badge>
-                                            @else
-                                                —
-                                            @endif
-                                        </td>
-                                        <td class="px-2 py-2 text-sm">{{ $attendance->duration ?? '—' }}</td>
-                                        <td class="px-2 py-2 text-sm">
-                                            @if ($attendance->instructor)
-                                                {{ $attendance->instructor->name }}
-                                            @else
-                                                <x-badge color="gray">{{ __('None') }}</x-badge>
-                                            @endif
-                                        </td>
-                                        <td class="px-2 py-2 text-sm">{{ $attendance->vehicle?->name ?? '—' }}</td>
-                                        <td class="px-2 py-2 text-sm">{{ $attendance->loggedBy?->name ?? '—' }}</td>
-                                        <td class="px-2 py-2 text-sm text-right whitespace-nowrap space-x-2">
-                                            @if (auth()->user()->canManageCourses())
-                                                <a href="{{ route('attendances.edit', $attendance) }}?redirect_to=training_record" class="text-gold-600 hover:underline">{{ __('Edit') }}</a>
-                                            @endif
-                                            @if (auth()->user()->isAdmin())
-                                                <form method="post" action="{{ route('attendances.destroy', $attendance) }}" class="inline" onsubmit="return confirm('{{ __('Are you sure you want to remove this training login?') }}');">
-                                                    @csrf
-                                                    @method('delete')
-                                                    <button type="submit" class="text-red-600 hover:underline">{{ __('Delete') }}</button>
-                                                </form>
-                                            @endif
-                                        </td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        @empty
-                            <tbody>
-                                <tr>
-                                    <td colspan="9" class="px-2 py-3 text-sm text-gray-500">{{ __('No training logins yet.') }}</td>
-                                </tr>
-                            </tbody>
-                        @endforelse
-                    </table>
                 </div>
                 </div>
             </div>
