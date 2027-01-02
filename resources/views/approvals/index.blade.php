@@ -101,7 +101,7 @@
                                     <p class="text-sm font-semibold text-gray-800">
                                         {{ $index + 1 }}.
                                         @if ($approval['type'] === 'expense')
-                                            {{ __('Expense') }} — {{ \App\Models\Expense::CATEGORIES[$item->category] ?? $item->category }}
+                                            {{ __('Expense') }} — {{ \App\Models\Expense::categoryLabels()[$item->category] ?? $item->category }}
                                         @else
                                             <a href="{{ route('students.show', $item->student) }}" class="text-gold-600 hover:underline">{{ $item->student->name }}</a>
                                             @if ($approval['type'] === 'discount')
@@ -166,12 +166,12 @@
                                     @if ($budgetUsage['level'] === 'over')
                                         <p class="mt-2 inline-flex items-center gap-1.5 rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-semibold text-red-700">
                                             <span class="h-1.5 w-1.5 rounded-full bg-red-500"></span>
-                                            {{ __('Over the :category budget for :month (:percent% used) — approving requires a justification', ['category' => \App\Models\Expense::CATEGORIES[$item->category] ?? $item->category, 'month' => $item->expense_date->format('F Y'), 'percent' => $budgetUsage['percentage']]) }}
+                                            {{ __('Over the :category budget for :month (:percent% used) — approving requires a justification', ['category' => \App\Models\Expense::categoryLabels()[$item->category] ?? $item->category, 'month' => $item->expense_date->format('F Y'), 'percent' => $budgetUsage['percentage']]) }}
                                         </p>
                                     @elseif ($budgetUsage['level'] === 'warning')
                                         <p class="mt-2 inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-700">
                                             <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
-                                            {{ __(':percent% of the :category budget for :month already used', ['category' => \App\Models\Expense::CATEGORIES[$item->category] ?? $item->category, 'month' => $item->expense_date->format('F Y'), 'percent' => $budgetUsage['percentage']]) }}
+                                            {{ __(':percent% of the :category budget for :month already used', ['category' => \App\Models\Expense::categoryLabels()[$item->category] ?? $item->category, 'month' => $item->expense_date->format('F Y'), 'percent' => $budgetUsage['percentage']]) }}
                                         </p>
                                     @endif
                                 @else
@@ -279,7 +279,7 @@
 
                                     <h2 class="text-lg font-medium text-gray-900">{{ __('Approve over-budget expense?') }}</h2>
                                     <p class="mt-1 text-sm text-gray-600">
-                                        {{ __('This would push :category spending for :month to :percent% of its budget. Record a justification to approve it anyway.', ['category' => \App\Models\Expense::CATEGORIES[$item->category] ?? $item->category, 'month' => $item->expense_date->format('F Y'), 'percent' => $budgetUsage['percentage']]) }}
+                                        {{ __('This would push :category spending for :month to :percent% of its budget. Record a justification to approve it anyway.', ['category' => \App\Models\Expense::categoryLabels()[$item->category] ?? $item->category, 'month' => $item->expense_date->format('F Y'), 'percent' => $budgetUsage['percentage']]) }}
                                     </p>
 
                                     <div class="mt-4">

@@ -139,8 +139,8 @@ class FinanceController extends Controller
     protected function computeOverall(): array
     {
         $income = Payment::where('status', 'paid')->sum('amount')
-            + Expense::paid()->whereIn('category', Expense::INCOME_CATEGORIES)->sum('amount');
-        $expenses = Expense::paid()->whereNotIn('category', Expense::INCOME_CATEGORIES)->sum('amount');
+            + Expense::paid()->whereIn('category', Expense::incomeCategorySlugs())->sum('amount');
+        $expenses = Expense::paid()->whereNotIn('category', Expense::incomeCategorySlugs())->sum('amount');
 
         return [
             'income' => $income,

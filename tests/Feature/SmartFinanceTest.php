@@ -170,7 +170,7 @@ class SmartFinanceTest extends TestCase
     {
         $this->setAllocation();
         Payment::factory()->create(['amount' => 100000, 'payment_date' => now()->toDateString(), 'status' => 'paid']);
-        Expense::factory()->create(['category' => 'fuel', 'account' => 'operating', 'amount' => 10000, 'status' => 'paid']);
+        Expense::factory()->create(['category' => 'fuel_and_diesel', 'account' => 'operating', 'amount' => 10000, 'status' => 'paid']);
 
         $balances = SmartFinanceService::balances();
 
@@ -192,7 +192,7 @@ class SmartFinanceTest extends TestCase
     public function test_an_unpaid_expense_does_not_affect_balances(): void
     {
         $this->setAllocation();
-        Expense::factory()->pending()->create(['category' => 'fuel', 'account' => 'operating', 'amount' => 10000]);
+        Expense::factory()->pending()->create(['category' => 'fuel_and_diesel', 'account' => 'operating', 'amount' => 10000]);
 
         $balances = SmartFinanceService::balances();
 
@@ -206,7 +206,7 @@ class SmartFinanceTest extends TestCase
         $this->setAllocation(['effective_from' => now()->subYear()->toDateString()]);
         Payment::factory()->create(['amount' => 100000, 'payment_date' => now()->subMonths(2)->toDateString(), 'status' => 'paid']);
         Payment::factory()->create(['amount' => 50000, 'payment_date' => now()->toDateString(), 'status' => 'paid']);
-        Expense::factory()->create(['category' => 'fuel', 'account' => 'operating', 'amount' => 5000, 'status' => 'paid', 'expense_date' => now()->subMonths(2)->toDateString()]);
+        Expense::factory()->create(['category' => 'fuel_and_diesel', 'account' => 'operating', 'amount' => 5000, 'status' => 'paid', 'expense_date' => now()->subMonths(2)->toDateString()]);
 
         $monthActivity = SmartFinanceService::periodActivity('month');
 
@@ -245,7 +245,7 @@ class SmartFinanceTest extends TestCase
         $director = User::factory()->director()->create();
 
         $this->actingAs($director)->post(route('expenses.store'), [
-            'category' => 'fuel',
+            'category' => 'fuel_and_diesel',
             'account' => 'operating',
             'amount' => 1000000,
             'expense_date' => now()->toDateString(),
@@ -254,7 +254,7 @@ class SmartFinanceTest extends TestCase
             'department' => 'administration',
         ])->assertSessionHasNoErrors();
 
-        $this->assertDatabaseHas('expenses', ['category' => 'fuel', 'amount' => 1000000, 'status' => 'paid']);
+        $this->assertDatabaseHas('expenses', ['category' => 'fuel_and_diesel', 'amount' => 1000000, 'status' => 'paid']);
     }
 
     public function test_a_directors_direct_expense_is_blocked_if_it_would_overdraw_its_account(): void
@@ -265,7 +265,7 @@ class SmartFinanceTest extends TestCase
         // Operating available: ₦40,000.
 
         $this->actingAs($director)->post(route('expenses.store'), [
-            'category' => 'fuel',
+            'category' => 'fuel_and_diesel',
             'account' => 'operating',
             'amount' => 50000,
             'expense_date' => now()->toDateString(),
@@ -274,7 +274,7 @@ class SmartFinanceTest extends TestCase
             'department' => 'administration',
         ])->assertSessionHasErrors('amount');
 
-        $this->assertDatabaseMissing('expenses', ['category' => 'fuel', 'amount' => 50000]);
+        $this->assertDatabaseMissing('expenses', ['category' => 'fuel_and_diesel', 'amount' => 50000]);
     }
 
     public function test_a_directors_direct_expense_within_the_available_balance_succeeds(): void
@@ -284,7 +284,7 @@ class SmartFinanceTest extends TestCase
         Payment::factory()->create(['amount' => 100000, 'payment_date' => now()->toDateString(), 'status' => 'paid']);
 
         $this->actingAs($director)->post(route('expenses.store'), [
-            'category' => 'fuel',
+            'category' => 'fuel_and_diesel',
             'account' => 'operating',
             'amount' => 30000,
             'expense_date' => now()->toDateString(),
@@ -293,7 +293,7 @@ class SmartFinanceTest extends TestCase
             'department' => 'administration',
         ])->assertSessionHasNoErrors();
 
-        $this->assertDatabaseHas('expenses', ['category' => 'fuel', 'amount' => 30000, 'status' => 'paid']);
+        $this->assertDatabaseHas('expenses', ['category' => 'fuel_and_diesel', 'amount' => 30000, 'status' => 'paid']);
     }
 
     public function test_an_investment_return_is_never_blocked_regardless_of_balance(): void
@@ -317,7 +317,7 @@ class SmartFinanceTest extends TestCase
         $this->setAllocation();
         $director = User::factory()->director()->create();
         Payment::factory()->create(['amount' => 100000, 'payment_date' => now()->toDateString(), 'status' => 'paid']);
-        $expense = Expense::factory()->approved()->create(['category' => 'fuel', 'account' => 'operating', 'amount' => 50000]);
+        $expense = Expense::factory()->approved()->create(['category' => 'fuel_and_diesel', 'account' => 'operating', 'amount' => 50000]);
 
         $this->actingAs($director)->patch(route('expenses.pay', $expense))
             ->assertSessionHasErrors();
@@ -330,7 +330,7 @@ class SmartFinanceTest extends TestCase
         $this->setAllocation();
         $director = User::factory()->director()->create();
         Payment::factory()->create(['amount' => 100000, 'payment_date' => now()->toDateString(), 'status' => 'paid']);
-        $expense = Expense::factory()->approved()->create(['category' => 'fuel', 'account' => 'operating', 'amount' => 30000]);
+        $expense = Expense::factory()->approved()->create(['category' => 'fuel_and_diesel', 'account' => 'operating', 'amount' => 30000]);
 
         $this->actingAs($director)->patch(route('expenses.pay', $expense))
             ->assertRedirect(route('expenses.index'));
@@ -367,12 +367,12 @@ class SmartFinanceTest extends TestCase
         $this->setAllocation();
         $director = User::factory()->director()->create();
         Payment::factory()->create(['amount' => 100000, 'payment_date' => now()->toDateString(), 'status' => 'paid']);
-        Expense::factory()->create(['category' => 'fuel', 'account' => 'operating', 'amount' => 10000, 'status' => 'paid']);
+        Expense::factory()->create(['category' => 'fuel_and_diesel', 'account' => 'operating', 'amount' => 10000, 'status' => 'paid']);
 
         $response = $this->actingAs($director)->get(route('smart-finance.show', 'operating'));
 
         $response->assertOk();
-        $response->assertSee('Fuel');
+        $response->assertSee('Fuel and diesel');
     }
 
     // --- Transfers --------------------------------------------------

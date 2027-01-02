@@ -97,12 +97,12 @@ class GeneralLedgerService
 
         $income += (float) Expense::paid()
             ->where('expense_date', '<', $yearStart)
-            ->whereIn('category', Expense::INCOME_CATEGORIES)
+            ->whereIn('category', Expense::incomeCategorySlugs())
             ->sum('amount');
 
         $outflow = (float) Expense::paid()
             ->where('expense_date', '<', $yearStart)
-            ->whereNotIn('category', Expense::INCOME_CATEGORIES)
+            ->whereNotIn('category', Expense::incomeCategorySlugs())
             ->sum('amount');
 
         return round($income - $outflow, 2);
@@ -296,7 +296,7 @@ class GeneralLedgerService
      */
     protected static function expenseEntry(Expense $expense): array
     {
-        $account = Expense::CATEGORIES[$expense->category] ?? ucfirst(str_replace('_', ' ', $expense->category));
+        $account = Expense::categoryLabels()[$expense->category] ?? ucfirst(str_replace('_', ' ', $expense->category));
 
         $entry = [
             'date' => $expense->expense_date,

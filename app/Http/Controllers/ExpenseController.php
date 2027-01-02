@@ -53,11 +53,11 @@ class ExpenseController extends Controller
         // pending or rejected expense hasn't actually left the business
         // (or never will), so these totals only count paid ones - the
         // list above still shows every status.
-        $totalExpenses = (clone $query)->paid()->whereNotIn('category', Expense::INCOME_CATEGORIES)->sum('amount');
+        $totalExpenses = (clone $query)->paid()->whereNotIn('category', Expense::incomeCategorySlugs())->sum('amount');
         $totalTransactions = (clone $query)->paid()->count();
 
-        $totalThisMonth = Expense::paid()->whereMonth('expense_date', now()->month)->whereYear('expense_date', now()->year)->whereNotIn('category', Expense::INCOME_CATEGORIES)->sum('amount');
-        $totalLastMonth = Expense::paid()->whereMonth('expense_date', now()->subMonthNoOverflow()->month)->whereYear('expense_date', now()->subMonthNoOverflow()->year)->whereNotIn('category', Expense::INCOME_CATEGORIES)->sum('amount');
+        $totalThisMonth = Expense::paid()->whereMonth('expense_date', now()->month)->whereYear('expense_date', now()->year)->whereNotIn('category', Expense::incomeCategorySlugs())->sum('amount');
+        $totalLastMonth = Expense::paid()->whereMonth('expense_date', now()->subMonthNoOverflow()->month)->whereYear('expense_date', now()->subMonthNoOverflow()->year)->whereNotIn('category', Expense::incomeCategorySlugs())->sum('amount');
         $percentChange = $totalLastMonth > 0 ? round((($totalThisMonth - $totalLastMonth) / $totalLastMonth) * 100) : null;
 
         return view('expenses.index', compact(
@@ -118,7 +118,7 @@ class ExpenseController extends Controller
             // check the account can actually afford it right here, since
             // there's no later "mark paid" step where this would
             // otherwise be caught (compare ExpenseApprovalController::pay()).
-            if (! in_array($data['category'], Expense::INCOME_CATEGORIES, true)) {
+            if (! in_array($data['category'], Expense::incomeCategorySlugs(), true)) {
                 SmartFinanceService::assertCanAfford($data['account'], (float) $data['amount']);
             }
 

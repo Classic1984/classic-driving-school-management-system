@@ -24,7 +24,7 @@
                         </span>
                         <div class="min-w-0 flex-1">
                             <h3 class="text-2xl font-extrabold text-gray-900">₦{{ number_format($expense->amount, 2) }}</h3>
-                            <p class="text-sm text-gray-500">{{ \App\Models\Expense::CATEGORIES[$expense->category] ?? $expense->category }}</p>
+                            <p class="text-sm text-gray-500">{{ \App\Models\Expense::categoryLabels()[$expense->category] ?? $expense->category }}</p>
                             @if ($expense->reference_number)
                                 <p class="text-xs text-gray-400">{{ $expense->reference_number }}</p>
                             @endif
@@ -59,7 +59,7 @@
                             <svg class="h-4 w-4 text-gold-500 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $tagIconPath }}" /></svg>
                             <div>
                                 <p class="text-xs text-gray-500">{{ __('Category') }}</p>
-                                <p class="text-sm font-bold text-gray-900">{{ \App\Models\Expense::CATEGORIES[$expense->category] ?? $expense->category }}</p>
+                                <p class="text-sm font-bold text-gray-900">{{ \App\Models\Expense::categoryLabels()[$expense->category] ?? $expense->category }}</p>
                             </div>
                         </div>
                         <div class="flex items-start gap-2 rounded-lg bg-gray-50 p-3">
